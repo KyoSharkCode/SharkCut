@@ -250,7 +250,9 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   releases/latest de GitHub (SHARKCUT_UPDATE_FEED la cambia para pruebas), descarga el
   *-Setup.exe con ModelDownload (SHA-256 del `digest`) y lo ejecuta en silencio al cerrar.
   Instalador: installer/SharkCut.iss (Inno Setup, sin administrador). Icono:
-  src/app/icons (tools/icono/generar_icono.py). Licencias de terceros: licenses/.
+  src/app/icons y web/icono.png (tools/icono/generar_icono.py: la aleta entre olas); en la
+  app, qml/LogoAleta.qml (el mismo dibujo) y la aleta suelta en Trazos «aleta» (también el
+  tirador del cabezal). Licencias de terceros: licenses/.
   Publicar: subir la etiqueta vX.Y.Z (igual a la versión de CMake) con
   docs/novedades/X.Y.Z.md; CI crea la versión con el instalador y el .zip (y el código de
   FFmpeg y x264 que exige la GPL: FFMPEG_SOURCE_* y X264_COMMIT en build.yml, a la par que

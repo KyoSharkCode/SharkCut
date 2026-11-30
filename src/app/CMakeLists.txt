@@ -31,6 +31,7 @@ qt_add_qml_module(SharkCut
         qml/DialogoNuevoProyecto.qml
         qml/DialogoCache.qml
         qml/DialogoAtajos.qml
+        qml/LogoAleta.qml
         qml/DialogoNombre.qml
         qml/DialogoSubtitulos.qml
         qml/DialogoAjusteClip.qml

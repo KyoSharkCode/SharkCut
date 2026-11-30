@@ -30,19 +30,7 @@ Popup {
 
         RowLayout {
             spacing: 12
-            Rectangle {
-                implicitWidth: 52
-                implicitHeight: 52
-                radius: 13
-                color: Theme.marca.abisal
-                border.color: Theme.marca.aleta
-                Icono {
-                    anchors.centerIn: parent
-                    nombre: "aleta"
-                    tam: 30
-                    color: Theme.cabezal
-                }
-            }
+            LogoAleta { tam: 52 }
             ColumnLayout {
                 spacing: 1
                 Text {

@@ -46,19 +46,7 @@ Item {
 
                 RowLayout {
                     spacing: 12
-                    Rectangle {
-                        implicitWidth: 44
-                        implicitHeight: 44
-                        radius: 11
-                        color: Theme.marca.abisal
-                        border.color: Theme.marca.aleta
-                        Icono {
-                            anchors.centerIn: parent
-                            nombre: "aleta"
-                            tam: 26
-                            color: Theme.cabezal
-                        }
-                    }
+                    LogoAleta { tam: 44 }
                     ColumnLayout {
                         spacing: 0
                         Text {

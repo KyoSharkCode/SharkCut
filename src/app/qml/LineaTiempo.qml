@@ -2040,7 +2040,7 @@ Rectangle {
                             }
                         }
 
-                        // Cabezal de reproducción
+                        // Cabezal de reproducción (con su aleta arriba, en la regla)
                         Item {
                             x: raiz.editor.currentFrame * raiz.escala
                             y: vista.contentY
@@ -2053,12 +2053,22 @@ Rectangle {
                                 height: parent.height
                                 color: Theme.cabezal
                             }
-                            Rectangle {
-                                x: -6
-                                width: 12
-                                height: 10
-                                radius: 2
-                                color: Theme.cabezal
+                            // Tirador: la aleta del logo (Trazos «aleta», rejilla de 24),
+                            // con el centro de su base sobre la línea y la punta arriba.
+                            Shape {
+                                id: aletaCabezal
+                                readonly property real k: 22 / 24
+                                x: -10.75 * k
+                                y: 1 - 3.4 * k // la punta, un píxel por debajo del borde de la regla
+                                width: 24 * k
+                                height: 24 * k
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    scale: Qt.size(aletaCabezal.k, aletaCabezal.k)
+                                    strokeColor: "transparent"
+                                    fillColor: Theme.cabezal
+                                    PathSvg { path: Trazos.trazos.aleta }
+                                }
                             }
                         }
                     }

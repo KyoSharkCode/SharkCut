@@ -495,6 +495,12 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   marcada, línea de agua) y regenerarlo con tools/icono; actualizar el instalador y la
   página de descarga (web/).
 - **Para:** 0.2.0 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** Kyo eligió entre tres propuestas (2026-11-30) la aleta sólida: silueta llena con
+  curva delantera, punta hacia atrás y borde trasero cóncavo, asomando entre olas, en
+  Bioluz sobre el cuadro abisal con borde Aleta. `tools/icono/generar_icono.py` genera el
+  .svg, el .png y el .ico (16–256 px) y `web/icono.png`; en la app la dibuja
+  `LogoAleta.qml` (barra superior, Proyectos y Acerca de). La aleta suelta (Trazos
+  «aleta») también es la de la página de descarga. Se lee a 16 px y sobre fondo claro.
 
 ### M9 · Botones de zoom arriba a la derecha · FB-019 · S
 - **Hacer:** mover acercar/alejar de la línea de tiempo a su esquina superior derecha.
@@ -551,6 +557,9 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   agarrarlo. Icono nuevo en `Trazos.qml`.
 - **Nota:** conviene hacerlo con el logo nuevo (M8) para que la aleta sea la misma.
 - **Para:** 0.2.0 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** el tirador del cabezal en LineaTiempo.qml es la aleta del logo (Trazos
+  «aleta», 22 px de ancho como el cuadrito de antes) en `Theme.cabezal`, con el centro de
+  su base sobre la línea y la punta hacia atrás.
 
 ### M14 · Propiedades con una pestaña por efecto · FB-036 · M
 - **Hacer:** organizar Propiedades en pestañas: la de base (posición, escala, rotación,

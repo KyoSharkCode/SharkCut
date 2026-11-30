@@ -376,19 +376,7 @@ Window {
             Layout.fillWidth: true
             spacing: 10
 
-            Rectangle {
-                implicitWidth: 26
-                implicitHeight: 26
-                radius: 7
-                color: Theme.marca.abisal
-                border.color: Theme.marca.aleta
-                Icono {
-                    anchors.centerIn: parent
-                    nombre: "aleta"
-                    tam: 16
-                    color: Theme.cabezal
-                }
-            }
+            LogoAleta { tam: 26 }
             Text {
                 text: "SharkCut"
                 color: Theme.texto

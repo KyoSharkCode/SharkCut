@@ -4,7 +4,7 @@ Formato y estados: ver [README.md](README.md).
 
 | ID | Fecha | Área | Tipo | Resumen | Estado |
 |----|-------|------|------|---------|--------|
-| [FB-001](#fb-001) | 2026-10-22 | Marca/logo | Usabilidad | El logo parece un pincho de Geometry Dash, no una aleta | En el plan |
+| [FB-001](#fb-001) | 2026-10-22 | Marca/logo | Usabilidad | El logo parece un pincho de Geometry Dash, no una aleta | Hecho |
 | [FB-002](#fb-002) | 2026-10-22 | Rendimiento | Propuesta | Ondas más rápidas | Hecho |
 | [FB-003](#fb-003) | 2026-10-22 | Línea de tiempo | Propuesta | Atajo Alt+C para cortar en el cabezal | Hecho |
 | [FB-004](#fb-004) | 2026-10-22 | Efectos | Error | Transición y su sonido no se mueven juntos | Hecho |
@@ -35,7 +35,7 @@ Formato y estados: ver [README.md](README.md).
 | [FB-029](#fb-029) | 2026-10-26 | Otro | Propuesta | Apartado de tutorial en la app | En el plan |
 | [FB-030](#fb-030) | 2026-10-26 | Línea de tiempo | Error | El cabezal no llega al final exacto de los clips | Hecho |
 | [FB-031](#fb-031) | 2026-10-26 | Efectos | Propuesta | Clic en una transición la pone en el cabezal | Hecho |
-| [FB-032](#fb-032) | 2026-10-26 | Línea de tiempo | Propuesta | Cabezal con forma de aleta de tiburón | En el plan |
+| [FB-032](#fb-032) | 2026-10-26 | Línea de tiempo | Propuesta | Cabezal con forma de aleta de tiburón | Hecho |
 | [FB-033](#fb-033) | 2026-10-26 | Exportación | Propuesta | Preset de exportación para TikTok | Hecho |
 | [FB-034](#fb-034) | 2026-10-26 | Efectos | Propuesta | Máscaras con formas simples | En el plan |
 | [FB-035](#fb-035) | 2026-10-26 | Propiedades | Propuesta | Propiedades más ancho con línea de tiempo de keyframes | En el plan |
@@ -75,7 +75,7 @@ Formato y estados: ver [README.md](README.md).
   horizontal. Sin la curva trasera marcada ni referencia al agua, se lee como un pico o
   un triángulo. Afecta también al icono del instalador y a la página de descarga (`web/`).
 - **Capturas:** [FB-001-logo-pincho.png](capturas/FB-001-logo-pincho.png)
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md))
+- **Estado:** Hecho ([PLAN-MEJORA.md](PLAN-MEJORA.md), M8)
 
 <a id="fb-002"></a>
 ### FB-002 · Generar las ondas de audio más rápido
@@ -523,7 +523,7 @@ Formato y estados: ver [README.md](README.md).
   tiburón, para darle personalidad.
 - **Contexto:** regla de la línea de tiempo.
 - **Notas:** cambio pequeño de interfaz; mejor con la misma aleta que el logo nuevo (FB-001).
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), M13)
+- **Estado:** Hecho ([PLAN-MEJORA.md](PLAN-MEJORA.md), M13)
 
 <a id="fb-033"></a>
 ### FB-033 · Preset de exportación para TikTok

@@ -269,8 +269,10 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   roadmap.html (= docs/ROADMAP.md, la hoja de ruta, con textos para el público).
   Textos legales: MARCA.md (nombre, logo e icono fuera de la GPL), CONTRIBUTING.md (no se
   aceptan cambios de código), PRIVACIDAD.md; © 2026 KyoSumiVT. «Acerca de»:
-  qml/DialogoAcercaDe.qml (botón en Proyectos). Enlace de Ko-fi: vacío por ahora
-  (enlaceKofi en DialogoAcercaDe.qml y ENLACE_KOFI en web/index.html; vacío = oculto).
+  qml/DialogoAcercaDe.qml (botón en Proyectos). Ko-fi para las donaciones:
+  https://ko-fi.com/kyosumi (enlaceKofi en DialogoAcercaDe.qml y ENLACE_KOFI en
+  web/index.html; vacío = oculto). La página de descarga también enlaza SharkTools (la app
+  que instala y pone al día todas las apps Shark).
 
 ## Reglas
 - Edición no destructiva: nunca modificar los archivos de medios originales.

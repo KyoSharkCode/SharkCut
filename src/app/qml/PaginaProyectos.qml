@@ -14,6 +14,7 @@ Item {
     signal nuevoProyecto()
     signal abrirProyecto()
     signal irAlEditor()
+    signal atajos()
 
     // Al terminar de abrir un reciente, al Editor.
     property bool esperandoApertura: false
@@ -169,6 +170,13 @@ Item {
                     texto: "Hardware y codificadores"
                     ayuda: "La GPU detectada, cómo se decodifica y con qué se exporta"
                     onPulsado: sistema.open()
+                }
+                BotonIcono {
+                    Layout.fillWidth: true
+                    icono: "teclado"
+                    texto: "Atajos de teclado"
+                    ayuda: "Cambia las teclas de cada acción a tu gusto"
+                    onPulsado: pagina.atajos()
                 }
                 BotonIcono {
                     Layout.fillWidth: true

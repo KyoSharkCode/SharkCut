@@ -114,6 +114,11 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   Editor::copySelection/cutSelection/pasteAtPlayhead (Ctrl+C/X/V).
   Un clic fuera de un campo de texto le quita el teclado (FocusRelease en main.cpp): si
   no, los atajos de una tecla dejaban de funcionar.
+  Atajos de teclado personalizables: tabla de acciones en src/core/shortcuts.h
+  (kShortcutActions, ShortcutMap; teclas en el formato portátil de Qt) y el singleton
+  QML `Atajos` (src/app/shortcuts.h, QSettings "atajos/personalizados"). Los Shortcut de
+  Main.qml usan `Atajos.keys.<id>` y las ayudas `Atajos.hints.<id>`: un atajo nuevo va en
+  la tabla, no escrito a mano. Diálogo: qml/DialogoAtajos.qml.
   Ajustes guardados (presets de clips): src/core/clip_preset.h (presetFromClip,
   applyPreset; partes que lleva y animación en µs desde el inicio o el final del clip;
   JSON en project_file.cpp). Se guardan en QSettings "efectos/ajustes" (todos los

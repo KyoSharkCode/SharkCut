@@ -127,6 +127,8 @@ Window {
         onAccepted: editor.exportSrt(pista, selectedFile)
     }
 
+    DialogoAtajos { id: dialogoAtajos }
+
     DialogoNuevoProyecto {
         id: dialogoNuevo
         editor: editor
@@ -291,84 +293,77 @@ Window {
         lineaTiempo.mostrarCabezal()
     }
 
-    // Atajos de teclado (los habituales de los editores de video)
+    // Atajos de teclado: las teclas salen de la tabla de acciones (Atajos, que guarda los
+    // cambios de cada persona; se cambian en el diálogo «Atajos de teclado»). Los de una
+    // tecla no saltan dentro de un campo de texto: el campo se queda la pulsación.
     readonly property bool conSecuencia: !enProyectos && editor.hasSequence
-    Shortcut { sequence: "Space"; enabled: ventana.conSecuencia; onActivated: editor.togglePlay() }
-    Shortcut { sequence: "Left"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(-1)) }
-    Shortcut { sequence: "Right"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(1)) }
-    Shortcut { sequence: "Shift+Left"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(-10)) }
-    Shortcut { sequence: "Shift+Right"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(10)) }
-    // Flechas arriba/abajo: al corte anterior / siguiente.
-    Shortcut { sequence: "Up"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToEdit(-1)) }
-    Shortcut { sequence: "Down"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToEdit(1)) }
+    readonly property var teclas: Atajos.keys
+    // Reproducción
+    Shortcut { sequences: ventana.teclas.reproducir; enabled: ventana.conSecuencia; onActivated: editor.togglePlay() }
+    // J/K/L: atrás, pausa, adelante; otra pulsación dobla la velocidad.
+    Shortcut { sequences: ventana.teclas.atras; enabled: ventana.conSecuencia; onActivated: editor.shuttle(-1) }
+    Shortcut { sequences: ventana.teclas.pausa; enabled: ventana.conSecuencia; onActivated: editor.pause() }
+    Shortcut { sequences: ventana.teclas.adelante; enabled: ventana.conSecuencia; onActivated: editor.shuttle(1) }
+    // Navegación
+    Shortcut { sequences: ventana.teclas.fotogramaAnterior; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(-1)) }
+    Shortcut { sequences: ventana.teclas.fotogramaSiguiente; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(1)) }
+    Shortcut { sequences: ventana.teclas.diezAtras; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(-10)) }
+    Shortcut { sequences: ventana.teclas.diezAdelante; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.step(10)) }
+    Shortcut { sequences: ventana.teclas.corteAnterior; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToEdit(-1)) }
+    Shortcut { sequences: ventana.teclas.corteSiguiente; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToEdit(1)) }
     Shortcut {
-        sequence: "Home"
+        sequences: ventana.teclas.inicio
         enabled: ventana.conSecuencia
         onActivated: ventana.navegar(() => { editor.pause(); editor.seek(0) })
     }
     Shortcut {
-        sequence: "End"
+        sequences: ventana.teclas.final
         enabled: ventana.conSecuencia
         onActivated: ventana.navegar(() => { editor.pause(); editor.seek(editor.frameCount) })
     }
-    Shortcut { sequences: [StandardKey.Open]; onActivated: dialogoAbrirProyecto.open() }
-    Shortcut { sequences: [StandardKey.New]; onActivated: dialogoNuevo.open() }
-    Shortcut { sequences: [StandardKey.Save]; onActivated: ventana.guardar() }
-    Shortcut { sequence: "Ctrl+Shift+S"; onActivated: dialogoGuardarProyecto.open() }
-    Shortcut { sequence: "Ctrl+M"; onActivated: ventana.irA("exportar") }
+    Shortcut { sequences: ventana.teclas.marcadorSiguiente; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToMarker(1)) }
+    Shortcut { sequences: ventana.teclas.marcadorAnterior; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToMarker(-1)) }
+    // Edición (pestaña Editor)
+    Shortcut { sequences: ventana.teclas.dividir; enabled: ventana.enEditor; onActivated: editor.splitAtPlayhead() }
+    Shortcut { sequences: ventana.teclas.quitar; enabled: ventana.enEditor; onActivated: editor.removeSelection() }
+    Shortcut { sequences: ventana.teclas.quitarConRizo; enabled: ventana.enEditor; onActivated: editor.rippleDeleteSelection() }
+    // Recortar con rizo desde el borde anterior hasta el cabezal / desde el cabezal hasta
+    // el borde siguiente.
+    Shortcut { sequences: ventana.teclas.recortarAnterior; enabled: ventana.enEditor; onActivated: editor.rippleTrimPrevious() }
+    Shortcut { sequences: ventana.teclas.recortarSiguiente; enabled: ventana.enEditor; onActivated: editor.rippleTrimNext() }
+    // Copiar, cortar y pegar clips (en el cabezal).
+    Shortcut { sequences: ventana.teclas.copiar; enabled: ventana.enEditor; onActivated: editor.copySelection() }
+    Shortcut { sequences: ventana.teclas.cortar; enabled: ventana.enEditor; onActivated: editor.cutSelection() }
+    Shortcut { sequences: ventana.teclas.pegar; enabled: ventana.enEditor; onActivated: editor.pasteAtPlayhead() }
+    Shortcut { sequences: ventana.teclas.deshacer; enabled: ventana.enEditor; onActivated: editor.undo() }
+    Shortcut { sequences: ventana.teclas.rehacer; enabled: ventana.enEditor; onActivated: editor.redo() }
+    Shortcut { sequences: ventana.teclas.marcador; enabled: ventana.conSecuencia; onActivated: editor.addMarkerAtPlayhead() }
+    // Herramientas
+    Shortcut { sequences: ventana.teclas.seleccion; enabled: ventana.enEditor; onActivated: lineaTiempo.herramienta = "seleccion" }
+    Shortcut { sequences: ventana.teclas.cuchilla; enabled: ventana.enEditor; onActivated: lineaTiempo.herramienta = "cuchilla" }
+    Shortcut { sequences: ventana.teclas.iman; enabled: ventana.enEditor; onActivated: lineaTiempo.iman = !lineaTiempo.iman }
+    // Vista
+    Shortcut { sequences: ventana.teclas.acercar; enabled: ventana.enEditor; onActivated: lineaTiempo.acercar() }
+    Shortcut { sequences: ventana.teclas.alejar; enabled: ventana.enEditor; onActivated: lineaTiempo.alejar() }
+    Shortcut { sequences: ventana.teclas.verTodo; enabled: ventana.enEditor; onActivated: lineaTiempo.encajar() }
+    // Alto de todas las pistas (Ctrl + rueda sobre una cabecera cambia solo esa).
+    Shortcut { sequences: ventana.teclas.pistasAltas; enabled: ventana.enEditor; onActivated: lineaTiempo.altoDeTodas(1) }
+    Shortcut { sequences: ventana.teclas.pistasBajas; enabled: ventana.enEditor; onActivated: lineaTiempo.altoDeTodas(-1) }
+    Shortcut { sequences: ventana.teclas.irProyectos; onActivated: ventana.irA("proyectos") }
+    Shortcut { sequences: ventana.teclas.irEditor; onActivated: ventana.irA("editor") }
+    Shortcut { sequences: ventana.teclas.irExportar; onActivated: ventana.irA("exportar") }
+    // Archivo
+    Shortcut { sequences: ventana.teclas.nuevo; onActivated: dialogoNuevo.open() }
+    Shortcut { sequences: ventana.teclas.abrir; onActivated: dialogoAbrirProyecto.open() }
+    Shortcut { sequences: ventana.teclas.guardar; onActivated: ventana.guardar() }
+    Shortcut { sequences: ventana.teclas.guardarComo; onActivated: dialogoGuardarProyecto.open() }
+    Shortcut { sequences: ventana.teclas.importar; enabled: ventana.enEditor; onActivated: dialogoImportar.open() }
+    Shortcut { sequences: ventana.teclas.paginaExportar; onActivated: ventana.irA("exportar") }
     Shortcut {
-        sequence: "Ctrl+E"
+        sequences: ventana.teclas.exportarRapido
         enabled: editor.frameCount > 0 && !editor.exporting
         onActivated: editor.quickExport()
     }
-    // J/K/L: atrás, pausa, adelante; otra pulsación dobla la velocidad.
-    Shortcut { sequence: "J"; enabled: ventana.conSecuencia; onActivated: editor.shuttle(-1) }
-    Shortcut { sequence: "K"; enabled: ventana.conSecuencia; onActivated: editor.pause() }
-    Shortcut { sequence: "L"; enabled: ventana.conSecuencia; onActivated: editor.shuttle(1) }
-    // Marcadores: M pone uno en el cabezal; Mayús+M va al siguiente y Ctrl+Mayús+M al anterior.
-    Shortcut { sequence: "M"; enabled: ventana.conSecuencia; onActivated: editor.addMarkerAtPlayhead() }
-    Shortcut { sequence: "Shift+M"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToMarker(1)) }
-    Shortcut { sequence: "Ctrl+Shift+M"; enabled: ventana.conSecuencia; onActivated: ventana.navegar(() => editor.goToMarker(-1)) }
-    Shortcut { sequence: "1"; onActivated: ventana.irA("proyectos") }
-    Shortcut { sequence: "2"; onActivated: ventana.irA("editor") }
-    Shortcut { sequence: "3"; onActivated: ventana.irA("exportar") }
-
-    // Edición (pestaña Editor)
-    Shortcut { sequence: "Ctrl+K"; enabled: ventana.enEditor; onActivated: editor.splitAtPlayhead() }
-    Shortcut {
-        sequences: ["Delete", "Backspace"]
-        enabled: ventana.enEditor
-        onActivated: editor.removeSelection()
-    }
-    Shortcut {
-        sequences: ["Shift+Delete", "Shift+Backspace"]
-        enabled: ventana.enEditor
-        onActivated: editor.rippleDeleteSelection()
-    }
-    // Q / W: recortar con rizo desde el borde anterior hasta el cabezal / desde el cabezal
-    // hasta el borde siguiente.
-    // Copiar, cortar y pegar clips (en el cabezal).
-    Shortcut { sequences: [StandardKey.Copy]; enabled: ventana.enEditor; onActivated: editor.copySelection() }
-    Shortcut { sequences: [StandardKey.Cut]; enabled: ventana.enEditor; onActivated: editor.cutSelection() }
-    Shortcut { sequences: [StandardKey.Paste]; enabled: ventana.enEditor; onActivated: editor.pasteAtPlayhead() }
-    Shortcut { sequence: "Q"; enabled: ventana.enEditor; onActivated: editor.rippleTrimPrevious() }
-    Shortcut { sequence: "W"; enabled: ventana.enEditor; onActivated: editor.rippleTrimNext() }
-    Shortcut { sequences: [StandardKey.Undo]; enabled: ventana.enEditor; onActivated: editor.undo() }
-    Shortcut {
-        sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]
-        enabled: ventana.enEditor
-        onActivated: editor.redo()
-    }
-    Shortcut { sequence: "V"; enabled: ventana.enEditor; onActivated: lineaTiempo.herramienta = "seleccion" }
-    Shortcut { sequence: "C"; enabled: ventana.enEditor; onActivated: lineaTiempo.herramienta = "cuchilla" }
-    Shortcut { sequence: "S"; enabled: ventana.enEditor; onActivated: lineaTiempo.iman = !lineaTiempo.iman }
-    Shortcut { sequences: ["+", "="]; enabled: ventana.enEditor; onActivated: lineaTiempo.acercar() }
-    Shortcut { sequence: "-"; enabled: ventana.enEditor; onActivated: lineaTiempo.alejar() }
-    Shortcut { sequence: "\\"; enabled: ventana.enEditor; onActivated: lineaTiempo.encajar() }
-    // Alto de todas las pistas (Ctrl + rueda sobre una cabecera cambia solo esa).
-    Shortcut { sequences: ["Alt++", "Alt+="]; enabled: ventana.enEditor; onActivated: lineaTiempo.altoDeTodas(1) }
-    Shortcut { sequence: "Alt+-"; enabled: ventana.enEditor; onActivated: lineaTiempo.altoDeTodas(-1) }
-    Shortcut { sequence: "Ctrl+I"; enabled: ventana.enEditor; onActivated: dialogoImportar.open() }
 
     ColumnLayout {
         id: contenido
@@ -450,21 +445,26 @@ Window {
                 Layout.rightMargin: 4
             }
             BotonIcono {
+                icono: "teclado"
+                ayuda: "Atajos de teclado"
+                onPulsado: dialogoAtajos.open()
+            }
+            BotonIcono {
                 icono: "nuevo"
                 texto: "Nuevo"
-                ayuda: "Nuevo proyecto (Ctrl+N)"
+                ayuda: "Nuevo proyecto" + Atajos.hints.nuevo
                 onPulsado: dialogoNuevo.open()
             }
             BotonIcono {
                 icono: "abrir"
                 texto: "Abrir"
-                ayuda: "Abrir proyecto (Ctrl+O)"
+                ayuda: "Abrir proyecto" + Atajos.hints.abrir
                 onPulsado: dialogoAbrirProyecto.open()
             }
             BotonIcono {
                 icono: "guardar"
                 texto: "Guardar"
-                ayuda: "Guardar (Ctrl+S) · Guardar como: Ctrl+Mayús+S"
+                ayuda: "Guardar" + Atajos.hints.guardar + " · Guardar como" + Atajos.hints.guardarComo
                 acentuado: editor.modified
                 enabled: !editor.fileBusy
                 onPulsado: ventana.guardar()
@@ -484,6 +484,7 @@ Window {
                 onNuevoProyecto: dialogoNuevo.open()
                 onAbrirProyecto: dialogoAbrirProyecto.open()
                 onIrAlEditor: ventana.irA("editor")
+                onAtajos: dialogoAtajos.open()
             }
 
             // --- Editor ---
@@ -613,7 +614,7 @@ Window {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         horizontalAlignment: Text.AlignHCenter
                                         text: editor.hasSequence
-                                              ? "Importa medios (Ctrl+I) y arrástralos a la línea de tiempo."
+                                              ? "Importa medios" + Atajos.hints.importar + " y arrástralos a la línea de tiempo."
                                               : "Abre una secuencia desde Medios o crea una nueva."
                                         color: Theme.textoSecundario
                                         font.pixelSize: Theme.tamTexto
@@ -640,7 +641,7 @@ Window {
                                 BotonIcono { icono: "anterior"; ayuda: "Fotograma anterior (←) · Mayús+←: 10 atrás · ↑: corte anterior"; onPulsado: ventana.navegar(() => editor.step(-1)) }
                                 BotonIcono {
                                     icono: editor.playing ? "pausa" : "reproducir"
-                                    ayuda: "Reproducir / pausa (Espacio) · J / K / L: atrás, pausa, adelante (otra vez: más rápido)"
+                                    ayuda: "Reproducir / pausa" + Atajos.hints.reproducir + " · atrás" + Atajos.hints.atras + ", pausa" + Atajos.hints.pausa + " y adelante" + Atajos.hints.adelante + " (otra vez: más rápido)"
                                     acentuado: true
                                     implicitWidth: 52
                                     onPulsado: editor.togglePlay()
@@ -828,7 +829,7 @@ Window {
                 visible: !ventana.enExportar
                 icono: "exportar"
                 texto: "Exportar rápido"
-                ayuda: "La secuencia entera con los últimos ajustes de Exportar (Ctrl+E)"
+                ayuda: "La secuencia entera con los últimos ajustes de Exportar" + Atajos.hints.exportarRapido
                 acentuado: true
                 implicitHeight: 36
                 implicitWidth: 160

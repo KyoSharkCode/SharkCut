@@ -42,7 +42,7 @@ Formato y estados: ver [README.md](README.md).
 | [FB-036](#fb-036) | 2026-10-26 | Propiedades | Propuesta | Una pestaña en Propiedades por cada efecto del clip | En el plan |
 | [FB-037](#fb-037) | 2026-10-26 | Línea de tiempo | Propuesta | Pistas más altas o más bajas a gusto | Hecho |
 | [FB-038](#fb-038) | 2026-10-26 | Línea de tiempo | Propuesta | Acelerar o ralentizar un clip | En el plan |
-| [FB-039](#fb-039) | 2026-10-26 | Otro | Propuesta | Atajos de teclado personalizables | En el plan |
+| [FB-039](#fb-039) | 2026-10-26 | Otro | Propuesta | Atajos de teclado personalizables | Hecho |
 | [FB-040](#fb-040) | 2026-10-27 | Medios | Propuesta | Los recursos de SharkCut en su propia carpeta de Medios | Hecho |
 | [FB-041](#fb-041) | 2026-10-27 | Medios | Propuesta | Vista con miniaturas como predeterminada en Medios | Hecho |
 | [FB-042](#fb-042) | 2026-10-27 | Instalación | Propuesta | Varios idiomas, elegibles en el instalador | En el plan |
@@ -629,7 +629,7 @@ Formato y estados: ver [README.md](README.md).
 - **Contexto:** configuración de la app.
 - **Notas:** los teclados 60 % suelen tener las flechas en una capa con Fn, pero usarlas así
   para navegar por cortes es incómodo. Hoy los atajos son fijos.
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), M18)
+- **Estado:** Hecho ([PLAN-MEJORA.md](PLAN-MEJORA.md), M18)
 
 <a id="fb-040"></a>
 ### FB-040 · Los recursos de SharkCut en su propia carpeta de Medios

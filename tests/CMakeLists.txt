@@ -28,6 +28,7 @@ add_executable(sharkcut_tests
     test_effect_clips.cpp
     test_text.cpp
     test_speech.cpp
+    test_shortcuts.cpp
     test_clip.h
     test_clip.cpp
 )

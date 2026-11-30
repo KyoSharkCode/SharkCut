@@ -45,6 +45,7 @@ QtObject {
         "girarIzquierda": "M9 13h11v8H9zM4 9a7 7 0 0 1 12-5M4 3v6h6",
         "girarDerecha": "M4 13h11v8H4zM20 9a7 7 0 0 0-12-5M20 3v6h-6",
         "mas": "M12 5v14M5 12h14",
+        "teclado": "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 9h1M11 9h2M16 9h1M7 12.5h1M11 12.5h2M16 12.5h1M8 16h8",
         "cerrar": "M6 6l12 12M18 6L6 18",
         "transicion": "M4 12h16M14 6l6 6-6 6",
         "video": "M4 5h16v14H4zM4 9h16M4 15h16M8 5v4M16 5v4M8 15v4M16 15v4",

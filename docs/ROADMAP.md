@@ -48,7 +48,7 @@ Cambios grandes o comodidades que pueden esperar.
 
 ## Versiones publicadas
 
-### 0.1.9 · 2026-11-18
+### 0.1.9 · 2026-11-30
 - Fade de entrada, de salida y de corte, como clip o pegado a los clips (M1).
 - Altura de las pistas ajustable (M17).
 - Guía de unión al arrastrar: clips borde con borde y transiciones centradas (M27).

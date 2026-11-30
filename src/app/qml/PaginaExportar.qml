@@ -497,7 +497,7 @@ Item {
                         opacity: enabled ? 1 : 0.4
                         BotonIcono {
                             icono: pagina.editor.playing ? "pausa" : "reproducir"
-                            ayuda: "Reproducir / pausa (Espacio)"
+                            ayuda: "Reproducir / pausa" + Atajos.hints.reproducir
                             acentuado: true
                             implicitWidth: 52
                             onPulsado: pagina.editor.togglePlay()

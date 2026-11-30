@@ -613,6 +613,15 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 - **Nota:** cambia lo decidido en A4 («los atajos configurables quedan fuera»): ahora se
   piden, como mejora aparte.
 - **Para:** 0.2.0 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** tabla única de acciones en `src/core/shortcuts.h` (`kShortcutActions`: id,
+  grupo, nombre y teclas de fábrica en el formato portátil de Qt) y `ShortcutMap` (cambios,
+  choques, restaurar, JSON). En la app, el singleton `Atajos` (src/app/shortcuts.h) guarda
+  los cambios en QSettings "atajos/personalizados" y da `keys` (los `Shortcut` de Main.qml
+  salen de ahí) y `hints` (las ayudas de los botones y menús muestran la tecla actual).
+  Diálogo `DialogoAtajos.qml` (botón en Proyectos y en la barra superior): búsqueda, + graba
+  una tecla (Esc cancela; mientras graba, las pulsaciones no disparan atajos), × la quita,
+  ↺ restaura una acción y «Restaurar todos». Si la tecla ya la usa otra acción, avisa y
+  permite pasarla. Comprobado con Xvfb: Alt+C añadido a «Dividir» corta en el cabezal.
 
 ### M19 · Los recursos de SharkCut en su propia carpeta de Medios · FB-040 · S
 - **Hacer:** los medios que SharkCut añade solo (efectos de sonido, también los que llevan

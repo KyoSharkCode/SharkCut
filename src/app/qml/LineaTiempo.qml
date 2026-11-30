@@ -469,19 +469,19 @@ Rectangle {
 
             BotonIcono {
                 icono: "seleccion"
-                ayuda: "Selección (V): mover clips (también a otra pista) y recortarlos"
+                ayuda: "Selección" + Atajos.hints.seleccion + ": mover clips (también a otra pista) y recortarlos"
                 activo: raiz.herramienta === "seleccion"
                 onPulsado: raiz.herramienta = "seleccion"
             }
             BotonIcono {
                 icono: "cuchilla"
-                ayuda: "Cuchilla (C): dividir donde hagas clic"
+                ayuda: "Cuchilla" + Atajos.hints.cuchilla + ": dividir donde hagas clic"
                 activo: raiz.herramienta === "cuchilla"
                 onPulsado: raiz.herramienta = "cuchilla"
             }
             BotonIcono {
                 icono: "iman"
-                ayuda: "Imán (S): pegar a bordes y al cabezal"
+                ayuda: "Imán" + Atajos.hints.iman + ": pegar a bordes y al cabezal"
                 activo: raiz.iman
                 onPulsado: raiz.iman = !raiz.iman
             }
@@ -493,25 +493,25 @@ Rectangle {
             }
             BotonIcono {
                 icono: "dividir"
-                ayuda: "Dividir en el cabezal (Ctrl+K)"
+                ayuda: "Dividir en el cabezal" + Atajos.hints.dividir
                 enabled: raiz.editor.frameCount > 0
                 onPulsado: raiz.editor.splitAtPlayhead()
             }
             BotonIcono {
                 icono: "quitar"
-                ayuda: "Quitar la selección (Supr)"
+                ayuda: "Quitar la selección" + Atajos.hints.quitar
                 enabled: raiz.editor.selection.length > 0
                 onPulsado: raiz.editor.removeSelection()
             }
             BotonIcono {
                 icono: "deshacer"
-                ayuda: raiz.editor.undoText + " (Ctrl+Z)"
+                ayuda: raiz.editor.undoText + Atajos.hints.deshacer
                 enabled: raiz.editor.canUndo
                 onPulsado: raiz.editor.undo()
             }
             BotonIcono {
                 icono: "rehacer"
-                ayuda: raiz.editor.redoText + " (Ctrl+Mayús+Z)"
+                ayuda: raiz.editor.redoText + Atajos.hints.rehacer
                 enabled: raiz.editor.canRedo
                 onPulsado: raiz.editor.redo()
             }
@@ -566,21 +566,21 @@ Rectangle {
                 // Zoom, en la esquina superior derecha.
                 BotonIcono {
                     icono: "alejar"
-                    ayuda: "Alejar (- o Ctrl + rueda)"
+                    ayuda: "Alejar" + Atajos.hints.alejar + " · Ctrl + rueda"
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.alejar()
                 }
                 BotonIcono {
                     icono: "acercar"
-                    ayuda: "Acercar (+ o Ctrl + rueda)"
+                    ayuda: "Acercar" + Atajos.hints.acercar + " · Ctrl + rueda"
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.acercar()
                 }
                 BotonIcono {
                     icono: "ajustar"
-                    ayuda: "Ver todo (\\) · rueda: moverse en el tiempo · Alt + rueda: entre pistas"
+                    ayuda: "Ver todo" + Atajos.hints.verTodo + " · rueda: moverse en el tiempo · Alt + rueda: entre pistas"
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.encajar()
@@ -2131,7 +2131,7 @@ Rectangle {
             onTriggered: raiz.editor.closeGap(menuPista.pista.index, menuPista.fotograma)
         }
         Action {
-            text: "Pegar en el cabezal (Ctrl+V)"
+            text: "Pegar en el cabezal" + Atajos.hints.pegar
             enabled: raiz.editor.canPaste
             onTriggered: raiz.editor.pasteAtPlayhead()
         }
@@ -2282,15 +2282,15 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Copiar (Ctrl+C)"
+            text: "Copiar" + Atajos.hints.copiar
             onTriggered: raiz.editor.copySelection()
         }
         Action {
-            text: "Cortar (Ctrl+X)"
+            text: "Cortar" + Atajos.hints.cortar
             onTriggered: raiz.editor.cutSelection()
         }
         Action {
-            text: "Pegar en el cabezal (Ctrl+V)"
+            text: "Pegar en el cabezal" + Atajos.hints.pegar
             enabled: raiz.editor.canPaste
             onTriggered: raiz.editor.pasteAtPlayhead()
         }
@@ -2298,15 +2298,15 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Dividir en el cabezal (Ctrl+K)"
+            text: "Dividir en el cabezal" + Atajos.hints.dividir
             onTriggered: raiz.editor.splitAtPlayhead()
         }
         Action {
-            text: "Quitar, dejando el hueco (Supr)"
+            text: "Quitar, dejando el hueco" + Atajos.hints.quitar
             onTriggered: raiz.editor.removeSelection()
         }
         Action {
-            text: "Eliminar con rizo (Mayús+Supr)"
+            text: "Eliminar con rizo" + Atajos.hints.quitarConRizo
             onTriggered: raiz.editor.rippleDeleteSelection()
         }
     }

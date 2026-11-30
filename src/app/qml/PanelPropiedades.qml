@@ -200,7 +200,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Se aplica a todo lo que hay debajo en su tramo. Muévela, córtala (C) o "
+                    text: "Se aplica a todo lo que hay debajo en su tramo. Muévela, córtala" + Atajos.hints.cuchilla + " o "
                           + "recorta sus bordes en la línea de tiempo como un clip; al cambiar la "
                           + "duración vuelve a verse entera. "
                           + (propiedades.sel.linked
@@ -368,7 +368,7 @@ Rectangle {
                     Layout.fillWidth: true
                     icono: "quitar"
                     texto: "Quitar la transición"
-                    ayuda: "Quita la transición y su sonido (Supr)"
+                    ayuda: "Quita la transición y su sonido" + Atajos.hints.quitar
                     onPulsado: panel.editor.removeTransition(propiedades.tr.id)
                 }
             }
@@ -684,7 +684,7 @@ Rectangle {
                     icono: "quitar"
                     texto: propiedades.hayTexto ? "Quitar el texto"
                            : propiedades.sub.count > 1 ? "Quitar los subtítulos" : "Quitar el subtítulo"
-                    ayuda: "Quitar (Supr)"
+                    ayuda: "Quitar" + Atajos.hints.quitar
                     onPulsado: panel.editor.removeSelection()
                 }
             }

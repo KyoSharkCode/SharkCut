@@ -358,7 +358,7 @@ Popup {
                       ? "Al cambiar los fps, los clips, keyframes, transiciones, subtítulos y "
                         + "marcadores mantienen sus segundos. Al cambiar el lienzo, los clips "
                         + "siguen ajustados a él; las posiciones movidas a mano no cambian. "
-                        + "Se puede deshacer (Ctrl+Z)."
+                        + "Se puede deshacer" + Atajos.hints.deshacer + "."
                       : "Editarás en un lienzo " + dialogo.lienzos[dialogo.lienzo].que + " ("
                         + dialogo.tamTexto + "). Los videos de OBS (16:9) se "
                         + "colocan ajustados al lienzo; para reencuadrarlos, usa las propiedades "

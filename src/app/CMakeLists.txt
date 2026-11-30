@@ -30,6 +30,7 @@ qt_add_qml_module(SharkCut
         qml/PanelMedios.qml
         qml/DialogoNuevoProyecto.qml
         qml/DialogoCache.qml
+        qml/DialogoAtajos.qml
         qml/DialogoNombre.qml
         qml/DialogoSubtitulos.qml
         qml/DialogoAjusteClip.qml
@@ -45,6 +46,8 @@ qt_add_qml_module(SharkCut
     SOURCES
         appinfo.h
         appinfo.cpp
+        shortcuts.h
+        shortcuts.cpp
         videoviewer.h
         videoviewer.cpp
         compositionsource.h

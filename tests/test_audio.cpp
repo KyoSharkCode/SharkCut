@@ -563,3 +563,36 @@ TEST_CASE("Files with several audio tracks play each one separately", "[audio][s
     CHECK(half.peaks[100] < main.peaks[100]);
     CHECK(waveformCacheName(clip.path.string(), 1) != waveformCacheName(clip.path.string()));
 }
+
+TEST_CASE("TimelineAudioSource plays faster and slower clips", "[audio][timeline][speed]") {
+    TempClip clip(pcmClip(), "timeline-speed.mkv");
+    // Al doble: 60 fotogramas del medio en 30; el fotograma f suena como el 2f del medio.
+    {
+        Project p = audioProject(clip.path);
+        const ObjectId a = placeClip(p, p.media[0].id, 0, 0, 60);
+        REQUIRE(setClipSpeed(p, a, {2, 1}, true));
+        REQUIRE(p.clip(a)->length == 30);
+        TimelineAudioSource source(p);
+        const std::vector<float> all = readAll(source);
+        CHECK(all.size() == static_cast<std::size_t>(30 * kSamplesPerFrame) * 2);
+        for (int f : {1, 5, 20, 29}) {
+            CAPTURE(f);
+            const auto at = static_cast<std::size_t>(f * kSamplesPerFrame + 200) * 2;
+            CHECK(all[at] == Catch::Approx(audioLevelFor(2 * f)).margin(1e-4));
+        }
+    }
+    // A la mitad: 60 del medio en 120; el fotograma f (par) suena como el f/2.
+    {
+        Project p = audioProject(clip.path);
+        const ObjectId a = placeClip(p, p.media[0].id, 0, 0, 60);
+        REQUIRE(setClipSpeed(p, a, {1, 2}, true));
+        REQUIRE(p.clip(a)->length == 120);
+        TimelineAudioSource source(p);
+        const std::vector<float> all = readAll(source);
+        for (int f : {2, 10, 40, 118}) {
+            CAPTURE(f);
+            const auto at = static_cast<std::size_t>(f * kSamplesPerFrame + 400) * 2;
+            CHECK(all[at] == Catch::Approx(audioLevelFor(f / 2)).margin(1e-4));
+        }
+    }
+}

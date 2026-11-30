@@ -43,6 +43,8 @@ Rectangle {
             return editor.moveGuides(a.grupo, a.delta)
         if (a.tipo === "inicio" || a.tipo === "final")
             return editor.trimGuides(a.id, a.tipo === "inicio", a.valor, a.grupo)
+        if (a.tipo === "estirar")
+            return editor.trimGuides(a.id, a.lado === "inicio", a.valor, a.grupo)
         return []
     }
     property real marcaSoltar: -1 // fotograma donde caería lo que se arrastra encima
@@ -407,6 +409,11 @@ Rectangle {
                                               vista.contentY - d))
     }
 
+    // Velocidad para mostrar: «2×», «0,5×», «1,25×».
+    function textoVelocidad(v) {
+        return (Math.round(v * 100) / 100).toString().replace(".", ",") + "×"
+    }
+
     function textoVolumen(db) {
         if (db <= -60)
             return "−∞ dB"
@@ -469,19 +476,19 @@ Rectangle {
 
             BotonIcono {
                 icono: "seleccion"
-                ayuda: "Selección (V): mover clips (también a otra pista) y recortarlos"
+                ayuda: "Selección" + Atajos.hints.seleccion + ": mover clips (también a otra pista) y recortarlos"
                 activo: raiz.herramienta === "seleccion"
                 onPulsado: raiz.herramienta = "seleccion"
             }
             BotonIcono {
                 icono: "cuchilla"
-                ayuda: "Cuchilla (C): dividir donde hagas clic"
+                ayuda: "Cuchilla" + Atajos.hints.cuchilla + ": dividir donde hagas clic"
                 activo: raiz.herramienta === "cuchilla"
                 onPulsado: raiz.herramienta = "cuchilla"
             }
             BotonIcono {
                 icono: "iman"
-                ayuda: "Imán (S): pegar a bordes y al cabezal"
+                ayuda: "Imán" + Atajos.hints.iman + ": pegar a bordes y al cabezal"
                 activo: raiz.iman
                 onPulsado: raiz.iman = !raiz.iman
             }
@@ -493,25 +500,25 @@ Rectangle {
             }
             BotonIcono {
                 icono: "dividir"
-                ayuda: "Dividir en el cabezal (Ctrl+K)"
+                ayuda: "Dividir en el cabezal" + Atajos.hints.dividir
                 enabled: raiz.editor.frameCount > 0
                 onPulsado: raiz.editor.splitAtPlayhead()
             }
             BotonIcono {
                 icono: "quitar"
-                ayuda: "Quitar la selección (Supr)"
+                ayuda: "Quitar la selección" + Atajos.hints.quitar
                 enabled: raiz.editor.selection.length > 0
                 onPulsado: raiz.editor.removeSelection()
             }
             BotonIcono {
                 icono: "deshacer"
-                ayuda: raiz.editor.undoText + " (Ctrl+Z)"
+                ayuda: raiz.editor.undoText + Atajos.hints.deshacer
                 enabled: raiz.editor.canUndo
                 onPulsado: raiz.editor.undo()
             }
             BotonIcono {
                 icono: "rehacer"
-                ayuda: raiz.editor.redoText + " (Ctrl+Mayús+Z)"
+                ayuda: raiz.editor.redoText + Atajos.hints.rehacer
                 enabled: raiz.editor.canRedo
                 onPulsado: raiz.editor.redo()
             }
@@ -566,21 +573,21 @@ Rectangle {
                 // Zoom, en la esquina superior derecha.
                 BotonIcono {
                     icono: "alejar"
-                    ayuda: "Alejar (- o Ctrl + rueda)"
+                    ayuda: "Alejar" + Atajos.hints.alejar + " · Ctrl + rueda"
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.alejar()
                 }
                 BotonIcono {
                     icono: "acercar"
-                    ayuda: "Acercar (+ o Ctrl + rueda)"
+                    ayuda: "Acercar" + Atajos.hints.acercar + " · Ctrl + rueda"
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.acercar()
                 }
                 BotonIcono {
                     icono: "ajustar"
-                    ayuda: "Ver todo (\\) · rueda: moverse en el tiempo · Alt + rueda: entre pistas"
+                    ayuda: "Ver todo" + Atajos.hints.verTodo + " · rueda: moverse en el tiempo · Alt + rueda: entre pistas"
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.encajar()
@@ -1060,19 +1067,29 @@ Rectangle {
                                         && raiz.editor.selection.indexOf(modelData.link) >= 0))
                                 readonly property bool enArrastre: raiz.arrastre !== null
                                     && raiz.arrastre.grupo.indexOf(modelData.id) >= 0
+                                // Borde que se mueve al recortar o al estirar (Ctrl): "inicio" o "final".
+                                readonly property string bordeVista: !enArrastre ? ""
+                                    : raiz.arrastre.tipo === "estirar" ? raiz.arrastre.lado
+                                    : raiz.arrastre.tipo
                                 readonly property real inicioVista: !enArrastre ? modelData.start
                                     : raiz.arrastre.tipo === "mover" ? modelData.start + raiz.arrastre.delta
-                                    : raiz.arrastre.tipo === "inicio" ? raiz.arrastre.valor
+                                    : bordeVista === "inicio" ? raiz.arrastre.valor
                                     : modelData.start
                                 readonly property real finVista: !enArrastre ? modelData.start + modelData.length
                                     : raiz.arrastre.tipo === "mover"
                                       ? modelData.start + modelData.length + raiz.arrastre.delta
-                                    : raiz.arrastre.tipo === "final" ? raiz.arrastre.valor
+                                    : bordeVista === "final" ? raiz.arrastre.valor
                                     : modelData.start + modelData.length
+                                // Velocidad (al estirar, la que va a tener: el mismo tramo del medio
+                                // en lo que mide ahora).
+                                readonly property real velocidadVista: enArrastre
+                                    && raiz.arrastre.tipo === "estirar"
+                                    ? modelData.mediaSpan / Math.max(1, finVista - inicioVista)
+                                    : (modelData.speed || 1)
                                 // Fotograma del medio al principio de lo que se ve del clip.
                                 readonly property real entradaVista: enArrastre
                                     && raiz.arrastre.tipo === "inicio"
-                                    ? modelData.in + raiz.arrastre.valor - modelData.start
+                                    ? modelData.in + (raiz.arrastre.valor - modelData.start) * velocidadVista
                                     : modelData.in
                                 readonly property int pistaVista: enArrastre
                                     && raiz.arrastre.tipo === "mover" && raiz.arrastre.pistas !== 0
@@ -1117,8 +1134,9 @@ Rectangle {
                                             editor: raiz.editor
                                             mediaId: elemento.modelData.media
                                             audioStream: elemento.modelData.audioStream
-                                            firstFrame: elemento.entradaVista + izquierda / raiz.escala
-                                            framesPerPixel: 1 / raiz.escala
+                                            firstFrame: elemento.entradaVista
+                                                        + izquierda * elemento.velocidadVista / raiz.escala
+                                            framesPerPixel: elemento.velocidadVista / raiz.escala
                                             fps: raiz.editor.fps
                                             gainDb: elemento.modelData.volumeDb
                                             color: Theme.clipAudioClaro
@@ -1213,6 +1231,16 @@ Rectangle {
                                             styleColor: Theme.visorFondo
                                             font.pixelSize: Theme.tamTextoPequeno
                                             elide: Text.ElideRight
+                                        }
+                                        // Velocidad distinta de la normal (también mientras se estira).
+                                        Text {
+                                            visible: Math.abs(elemento.velocidadVista - 1) > 0.0005
+                                            text: raiz.textoVelocidad(elemento.velocidadVista)
+                                            color: elemento.enArrastre ? Theme.aviso : Theme.texto
+                                            style: elemento.esVideo ? Text.Outline : Text.Normal
+                                            styleColor: Theme.visorFondo
+                                            font.pixelSize: 10
+                                            font.bold: true
                                         }
                                         Text {
                                             visible: !elemento.esVideo && elemento.modelData.volumeDb !== 0
@@ -1485,15 +1513,23 @@ Rectangle {
                                         hoverEnabled: true
                                         cursorShape: Qt.SizeHorCursor
                                         property real xInicial: 0
+                                        // Con Ctrl al pulsar: estirar (cambia la velocidad) en vez de recortar.
+                                        property bool estirando: false
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            color: Theme.acento
+                                            color: borde.estirando && borde.pressed ? Theme.aviso : Theme.acento
                                             opacity: borde.containsMouse || borde.pressed ? 0.5 : 0
                                         }
+                                        ToolTip.visible: containsMouse && !pressed
+                                        ToolTip.delay: 900
+                                        ToolTip.text: "Arrastra para recortar · Ctrl + arrastrar: cambiar la velocidad"
                                         onPressed: (m) => {
                                             raiz.editor.select(elemento.modelData.id, false)
                                             xInicial = mapToItem(contenido, m.x, 0).x
+                                            estirando = (m.modifiers & Qt.ControlModifier) !== 0
+                                                        && elemento.modelData.mediaSpan > 0
+                                                        && !elemento.modelData.effect && !elemento.modelData.text
                                         }
                                         onPositionChanged: (m) => raiz.arrastrarCon(mapToItem(vista, m.x, 0).x, m, () => pressed, (m) => {
                                             if (!pressed)
@@ -1503,6 +1539,12 @@ Rectangle {
                                             const grupo = c.link !== 0 ? [c.id, c.link] : [c.id]
                                             const base = lado === "inicio" ? c.start : c.start + c.length
                                             let f = raiz.ajustar(base + Math.round(dx / raiz.escala), grupo)
+                                            if (estirando) {
+                                                f = raiz.editor.limitStretch(c.id, lado === "inicio", f)
+                                                raiz.arrastre = { tipo: "estirar", lado: lado, id: c.id, grupo: grupo,
+                                                                  delta: 0, valor: f, pistas: 0, video: elemento.esVideo }
+                                                return
+                                            }
                                             f = lado === "inicio" ? raiz.editor.limitTrimStart(c.id, f)
                                                                   : raiz.editor.limitTrimEnd(c.id, f)
                                             raiz.arrastre = { tipo: lado, id: c.id, grupo: grupo, delta: 0,
@@ -1513,7 +1555,10 @@ Rectangle {
                                             raiz.arrastre = null
                                             if (a === null)
                                                 return
-                                            if (lado === "inicio")
+                                            if (a.tipo === "estirar")
+                                                Qt.callLater(raiz.editor.stretchClip, elemento.modelData.id,
+                                                             a.lado === "inicio", a.valor)
+                                            else if (lado === "inicio")
                                                 Qt.callLater(raiz.editor.trimStart, elemento.modelData.id, a.valor)
                                             else
                                                 Qt.callLater(raiz.editor.trimEnd, elemento.modelData.id, a.valor)
@@ -2040,25 +2085,42 @@ Rectangle {
                             }
                         }
 
-                        // Cabezal de reproducción
+                        // Cabezal de reproducción (con su aleta arriba, en la regla)
                         Item {
                             x: raiz.editor.currentFrame * raiz.escala
                             y: vista.contentY
                             width: 1
                             height: vista.height
                             z: 7
+                            // Línea: empieza en la base de la aleta (no la atraviesa).
                             Rectangle {
                                 x: -1
+                                y: aletaCabezal.base - 1
                                 width: 2
-                                height: parent.height
+                                height: parent.height - y
                                 color: Theme.cabezal
                             }
-                            Rectangle {
-                                x: -6
-                                width: 12
-                                height: 10
-                                radius: 2
-                                color: Theme.cabezal
+                            // Tirador: la aleta del logo (Trazos «aleta», rejilla de 24) volteada,
+                            // con la punta hacia atrás según avanza el cabezal (como un tiburón
+                            // que nada hacia la derecha) y el centro de su base sobre la línea.
+                            Shape {
+                                id: aletaCabezal
+                                readonly property real k: 28 / 24
+                                // Dónde queda la base, bajo el borde de la regla.
+                                readonly property real base: y + 18.76 * k
+                                // Centro de la base en la rejilla: x = 10,75; volteada, 24 − 10,75.
+                                x: -13.25 * k
+                                y: 1 - 3.4 * k // la punta, un píxel por debajo del borde de la regla
+                                width: 24 * k
+                                height: 24 * k
+                                preferredRendererType: Shape.CurveRenderer
+                                transform: Scale { origin.x: aletaCabezal.width / 2; xScale: -1 }
+                                ShapePath {
+                                    scale: Qt.size(aletaCabezal.k, aletaCabezal.k)
+                                    strokeColor: "transparent"
+                                    fillColor: Theme.cabezal
+                                    PathSvg { path: Trazos.trazos.aleta }
+                                }
                             }
                         }
                     }
@@ -2131,7 +2193,7 @@ Rectangle {
             onTriggered: raiz.editor.closeGap(menuPista.pista.index, menuPista.fotograma)
         }
         Action {
-            text: "Pegar en el cabezal (Ctrl+V)"
+            text: "Pegar en el cabezal" + Atajos.hints.pegar
             enabled: raiz.editor.canPaste
             onTriggered: raiz.editor.pasteAtPlayhead()
         }
@@ -2282,15 +2344,15 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Copiar (Ctrl+C)"
+            text: "Copiar" + Atajos.hints.copiar
             onTriggered: raiz.editor.copySelection()
         }
         Action {
-            text: "Cortar (Ctrl+X)"
+            text: "Cortar" + Atajos.hints.cortar
             onTriggered: raiz.editor.cutSelection()
         }
         Action {
-            text: "Pegar en el cabezal (Ctrl+V)"
+            text: "Pegar en el cabezal" + Atajos.hints.pegar
             enabled: raiz.editor.canPaste
             onTriggered: raiz.editor.pasteAtPlayhead()
         }
@@ -2298,15 +2360,15 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Dividir en el cabezal (Ctrl+K)"
+            text: "Dividir en el cabezal" + Atajos.hints.dividir
             onTriggered: raiz.editor.splitAtPlayhead()
         }
         Action {
-            text: "Quitar, dejando el hueco (Supr)"
+            text: "Quitar, dejando el hueco" + Atajos.hints.quitar
             onTriggered: raiz.editor.removeSelection()
         }
         Action {
-            text: "Eliminar con rizo (Mayús+Supr)"
+            text: "Eliminar con rizo" + Atajos.hints.quitarConRizo
             onTriggered: raiz.editor.rippleDeleteSelection()
         }
     }

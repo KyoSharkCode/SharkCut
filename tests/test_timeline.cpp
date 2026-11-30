@@ -2,6 +2,7 @@
 #include "core/edit.h"
 #include "core/history.h"
 #include "core/project.h"
+#include "core/project_file.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -1329,4 +1330,136 @@ TEST_CASE("Attached fades go with their clip to another track", "[timeline][tran
     CHECK(ref->track == p.findClip(b)->track);
     CHECK(p.transition(t)->from == b);
     checkInvariants(p);
+}
+
+TEST_CASE("Clip speed maps the timeline to the media", "[timeline][speed]") {
+    CHECK(speedFromValue(1.5) == Speed{3, 2});
+    CHECK(speedFromValue(0.01) == kMinSpeed);
+    CHECK(speedFromValue(50.0) == kMaxSpeed);
+    CHECK(speedFromValue(-1.0) == Speed{});
+    CHECK(normalizeSpeed({4, 2}) == Speed{2, 1});
+
+    Clip c;
+    c.start = 100;
+    c.in = 50;
+    c.length = 40;
+    c.speed = {2, 1};
+    CHECK(c.mediaFrameAt(100) == 50);
+    CHECK(c.mediaFrameAt(110) == 70);
+    CHECK(c.out() == 130);
+    CHECK(c.timelineFrameOf(70) == 110);
+    CHECK(c.timelineFrameOf(71) == 111); // la primera en la que ya se ve
+    c.speed = {1, 2};
+    CHECK(c.mediaFrameAt(101) == 50); // a cámara lenta se repite
+    CHECK(c.mediaFrameAt(102) == 51);
+    CHECK(c.out() == 70);
+    CHECK(c.timelineFrameOf(51) == 102);
+
+    // El instante del medio es exacto: a cámara lenta, entre dos fotogramas del proyecto.
+    const FrameRate rate{60, 1};
+    CHECK(clipMediaTimeUs(c, 101, rate) == 841'667); // 50,5 fotogramas a 60 fps
+    c.speed = {2, 1};
+    CHECK(clipMediaTimeUs(c, 110, rate) == frameToMicroseconds(70, rate));
+}
+
+TEST_CASE("Clip speed changes the duration, with or without ripple", "[timeline][speed]") {
+    Project p;
+    const ObjectId m = addMedia(p, media("a.mp4", 60, true, true));
+    const ObjectId a = placeClip(p, m, 0, 0, 300);
+    const ObjectId b = placeClip(p, m, 300, 1000, 300);
+    const ObjectId marker = addMarker(p, 450);
+    REQUIRE(a != 0);
+    REQUIRE(b != 0);
+
+    // Al doble, con rizo: A dura 150 y B y el marcador vienen detrás.
+    Project ripple = p;
+    REQUIRE(setClipSpeed(ripple, a, {2, 1}, true));
+    CHECK(ripple.clip(a)->length == 150);
+    CHECK(ripple.clip(a)->speed == Speed{2, 1});
+    CHECK(ripple.clip(ripple.clip(a)->link)->speed == Speed{2, 1}); // y su audio
+    CHECK(ripple.clip(ripple.clip(a)->link)->length == 150);
+    CHECK(ripple.clip(b)->start == 150);
+    CHECK(ripple.markers[0].frame == 300);
+    checkInvariants(ripple);
+    // A la mitad, con rizo: dura 600 y B se aparta.
+    REQUIRE(setClipSpeed(ripple, a, {1, 2}, true));
+    CHECK(ripple.clip(a)->length == 600);
+    CHECK(ripple.clip(b)->start == 600);
+    checkInvariants(ripple);
+
+    // Sin rizo: al acelerar queda un hueco; al ralentizar llega hasta B.
+    Project fixed = p;
+    REQUIRE(setClipSpeed(fixed, a, {2, 1}, false));
+    CHECK(fixed.clip(a)->length == 150);
+    CHECK(fixed.clip(b)->start == 300);
+    REQUIRE(setClipSpeed(fixed, a, {1, 2}, false));
+    CHECK(fixed.clip(a)->length == 300); // no pisa B: se ve menos del medio
+    CHECK(fixed.clip(a)->out() == 150);
+    CHECK(fixed.markers[0].id == marker);
+    CHECK(fixed.markers[0].frame == 450);
+    checkInvariants(fixed);
+
+    // Lo mismo no cambia nada.
+    CHECK_FALSE(setClipSpeed(fixed, a, {1, 2}, true));
+}
+
+TEST_CASE("Speed keeps splits and trims inside the media", "[timeline][speed]") {
+    Project p;
+    const ObjectId m = addMedia(p, media("a.mp4", 10, true, true)); // 600 fotogramas
+    const ObjectId a = placeClip(p, m, 0, 100, 200);
+    REQUIRE(setClipSpeed(p, a, {2, 1}, true)); // 100 fotogramas, medio 100–300
+    REQUIRE(splitAt(p, 40));
+    const Clip& left = video(p)[0];
+    const Clip& right = video(p)[1];
+    CHECK(left.out() == 180);
+    CHECK(right.in == 180); // el trozo derecho sigue donde iba
+    CHECK(right.speed == Speed{2, 1});
+    // Alargar el final: como mucho hasta el final del medio (600, al doble).
+    CHECK(limitTrimEnd(p, right.id, 10'000) == right.start + (600 - 180) / 2);
+    // Alargar el inicio del primero: como mucho hasta el inicio del medio.
+    CHECK(limitTrimStart(p, left.id, -10'000) == 0);
+    p = Project{};
+    const ObjectId m2 = addMedia(p, media("a.mp4", 10, true, true));
+    const ObjectId c = placeClip(p, m2, 100, 100, 200);
+    REQUIRE(setClipSpeed(p, c, {2, 1}, false));
+    CHECK(limitTrimStart(p, c, 0) == 50); // 50 fotogramas al doble = 100 del medio
+    REQUIRE(trimStart(p, c, 60));
+    CHECK(p.clip(c)->in == 20);
+    CHECK(p.clip(c)->out() == 300);
+    checkInvariants(p);
+}
+
+TEST_CASE("Stretching an edge changes the speed and keeps the content", "[timeline][speed]") {
+    Project p;
+    const ObjectId m = addMedia(p, media("a.mp4", 60, true, true));
+    const ObjectId a = placeClip(p, m, 0, 0, 300);
+    placeClip(p, m, 500, 1000, 100);
+    // El final hasta 150: el doble de rápido, el mismo tramo del medio.
+    REQUIRE(stretchClip(p, a, false, 150));
+    CHECK(p.clip(a)->length == 150);
+    CHECK(p.clip(a)->speed == Speed{2, 1});
+    CHECK(p.clip(a)->out() == 300);
+    CHECK(p.clip(p.clip(a)->link)->speed == Speed{2, 1});
+    // Hasta 10× como mucho y sin pisar el siguiente.
+    CHECK(limitStretch(p, a, false, 1) == 30);
+    CHECK(limitStretch(p, a, false, 10'000) == 500);
+    // El inicio: el final no se mueve.
+    REQUIRE(stretchClip(p, a, true, 50));
+    CHECK(p.clip(a)->start == 50);
+    CHECK(p.clip(a)->end() == 150);
+    CHECK(p.clip(a)->speed == Speed{3, 1});
+    CHECK(p.clip(a)->in == 0);
+    checkInvariants(p);
+}
+
+TEST_CASE("Clip speed is saved with the project", "[timeline][speed][project]") {
+    Project p;
+    const ObjectId m = addMedia(p, media("a.mp4", 60, true, true));
+    const ObjectId a = placeClip(p, m, 0, 0, 300);
+    REQUIRE(setClipSpeed(p, a, {3, 2}, true));
+    const std::string json = projectToJson(p, {});
+    CHECK(json.find("\"speed\"") != std::string::npos);
+    const Project loaded = projectFromJson(json, {});
+    CHECK(loaded.tracks == p.tracks);
+    CHECK(loaded.clip(a)->speed == Speed{3, 2});
 }

@@ -4,7 +4,7 @@ Formato y estados: ver [README.md](README.md).
 
 | ID | Fecha | Área | Tipo | Resumen | Estado |
 |----|-------|------|------|---------|--------|
-| [FB-001](#fb-001) | 2026-10-22 | Marca/logo | Usabilidad | El logo parece un pincho de Geometry Dash, no una aleta | En el plan |
+| [FB-001](#fb-001) | 2026-10-22 | Marca/logo | Usabilidad | El logo parece un pincho de Geometry Dash, no una aleta | Hecho |
 | [FB-002](#fb-002) | 2026-10-22 | Rendimiento | Propuesta | Ondas más rápidas | Hecho |
 | [FB-003](#fb-003) | 2026-10-22 | Línea de tiempo | Propuesta | Atajo Alt+C para cortar en el cabezal | Hecho |
 | [FB-004](#fb-004) | 2026-10-22 | Efectos | Error | Transición y su sonido no se mueven juntos | Hecho |
@@ -35,14 +35,14 @@ Formato y estados: ver [README.md](README.md).
 | [FB-029](#fb-029) | 2026-10-26 | Otro | Propuesta | Apartado de tutorial en la app | En el plan |
 | [FB-030](#fb-030) | 2026-10-26 | Línea de tiempo | Error | El cabezal no llega al final exacto de los clips | Hecho |
 | [FB-031](#fb-031) | 2026-10-26 | Efectos | Propuesta | Clic en una transición la pone en el cabezal | Hecho |
-| [FB-032](#fb-032) | 2026-10-26 | Línea de tiempo | Propuesta | Cabezal con forma de aleta de tiburón | En el plan |
+| [FB-032](#fb-032) | 2026-10-26 | Línea de tiempo | Propuesta | Cabezal con forma de aleta de tiburón | Hecho |
 | [FB-033](#fb-033) | 2026-10-26 | Exportación | Propuesta | Preset de exportación para TikTok | Hecho |
 | [FB-034](#fb-034) | 2026-10-26 | Efectos | Propuesta | Máscaras con formas simples | En el plan |
 | [FB-035](#fb-035) | 2026-10-26 | Propiedades | Propuesta | Propiedades más ancho con línea de tiempo de keyframes | En el plan |
 | [FB-036](#fb-036) | 2026-10-26 | Propiedades | Propuesta | Una pestaña en Propiedades por cada efecto del clip | En el plan |
 | [FB-037](#fb-037) | 2026-10-26 | Línea de tiempo | Propuesta | Pistas más altas o más bajas a gusto | Hecho |
 | [FB-038](#fb-038) | 2026-10-26 | Línea de tiempo | Propuesta | Acelerar o ralentizar un clip | En el plan |
-| [FB-039](#fb-039) | 2026-10-26 | Otro | Propuesta | Atajos de teclado personalizables | En el plan |
+| [FB-039](#fb-039) | 2026-10-26 | Otro | Propuesta | Atajos de teclado personalizables | Hecho |
 | [FB-040](#fb-040) | 2026-10-27 | Medios | Propuesta | Los recursos de SharkCut en su propia carpeta de Medios | Hecho |
 | [FB-041](#fb-041) | 2026-10-27 | Medios | Propuesta | Vista con miniaturas como predeterminada en Medios | Hecho |
 | [FB-042](#fb-042) | 2026-10-27 | Instalación | Propuesta | Varios idiomas, elegibles en el instalador | En el plan |
@@ -75,7 +75,7 @@ Formato y estados: ver [README.md](README.md).
   horizontal. Sin la curva trasera marcada ni referencia al agua, se lee como un pico o
   un triángulo. Afecta también al icono del instalador y a la página de descarga (`web/`).
 - **Capturas:** [FB-001-logo-pincho.png](capturas/FB-001-logo-pincho.png)
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md))
+- **Estado:** Hecho ([PLAN-MEJORA.md](PLAN-MEJORA.md), M8)
 
 <a id="fb-002"></a>
 ### FB-002 · Generar las ondas de audio más rápido
@@ -523,7 +523,7 @@ Formato y estados: ver [README.md](README.md).
   tiburón, para darle personalidad.
 - **Contexto:** regla de la línea de tiempo.
 - **Notas:** cambio pequeño de interfaz; mejor con la misma aleta que el logo nuevo (FB-001).
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), M13)
+- **Estado:** Hecho ([PLAN-MEJORA.md](PLAN-MEJORA.md), M13)
 
 <a id="fb-033"></a>
 ### FB-033 · Preset de exportación para TikTok
@@ -615,7 +615,10 @@ Formato y estados: ver [README.md](README.md).
   arrastrar su borde.
 - **Decisión (Kyo):** las rampas de velocidad serán un efecto aparte que se aplica y se
   ajusta como los demás efectos.
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), B5)
+- **Decisión (Kyo, 2026-11-30):** la velocidad constante entra en la 0.2.0 (de 0,1× a 10×,
+  el sonido cambia de tono, rizo si el imán está encendido, Ctrl + arrastrar el borde para
+  estirar); las rampas y conservar el tono, en la 0.2.2.
+- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), M29, M30 y M32)
 
 <a id="fb-039"></a>
 ### FB-039 · Atajos de teclado personalizables
@@ -629,7 +632,7 @@ Formato y estados: ver [README.md](README.md).
 - **Contexto:** configuración de la app.
 - **Notas:** los teclados 60 % suelen tener las flechas en una capa con Fn, pero usarlas así
   para navegar por cortes es incómodo. Hoy los atajos son fijos.
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), M18)
+- **Estado:** Hecho ([PLAN-MEJORA.md](PLAN-MEJORA.md), M18)
 
 <a id="fb-040"></a>
 ### FB-040 · Los recursos de SharkCut en su propia carpeta de Medios

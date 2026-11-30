@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <iterator>
+#include <numeric>
 
 namespace sharkcut {
 
@@ -180,6 +181,7 @@ std::vector<Clip> continuousClips(const Track& track) {
         if (!joined.empty()) {
             Clip& last = joined.back();
             if (last.media == clip.media && last.end() == clip.start && last.out() == clip.in &&
+                last.speed == clip.speed &&
                 last.effect == clip.effect && last.volumeDb == clip.volumeDb) {
                 last.length += clip.length;
                 continue;
@@ -196,7 +198,40 @@ std::int64_t Project::mediaFrames(const MediaItem& item) const {
 }
 
 std::int64_t Project::mediaTimeUs(const Clip& clip, std::int64_t frame) const {
-    return frameToMicroseconds(clip.in + (frame - clip.start), settings.frameRate);
+    return clipMediaTimeUs(clip, frame, settings.frameRate);
+}
+
+std::int64_t clipMediaTimeUs(const Clip& clip, std::int64_t frame, FrameRate rate) {
+    if (clip.speed.normal()) {
+        return frameToMicroseconds(clip.in + (frame - clip.start), rate);
+    }
+    // Con otra velocidad, el instante exacto (sin redondear a fotogramas del proyecto): a
+    // cámara lenta, un medio con más fps que la secuencia muestra sus fotogramas de en medio.
+    const std::int64_t scaled = clip.in * clip.speed.den + (frame - clip.start) * clip.speed.num;
+    return mulDiv(scaled, 1'000'000 * rate.den, rate.num * clip.speed.den, Rounding::Nearest);
+}
+
+Speed normalizeSpeed(Speed speed) {
+    if (speed.num <= 0 || speed.den <= 0) {
+        return {};
+    }
+    const std::int64_t g = std::gcd(speed.num, speed.den);
+    speed = {speed.num / g, speed.den / g};
+    // Fuera de los límites, el límite (comparando en cruz, sin decimales).
+    if (speed.num * kMinSpeed.den < kMinSpeed.num * speed.den) {
+        return kMinSpeed;
+    }
+    if (speed.num * kMaxSpeed.den > kMaxSpeed.num * speed.den) {
+        return kMaxSpeed;
+    }
+    return speed;
+}
+
+Speed speedFromValue(double value) {
+    if (!std::isfinite(value) || value <= 0.0) {
+        return {};
+    }
+    return normalizeSpeed({std::llround(value * 1000.0), 1000});
 }
 
 std::int64_t Project::mediaFrameIndex(const Clip& clip, std::int64_t frame) const {

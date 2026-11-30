@@ -56,7 +56,7 @@ ClipPreset presetFromClip(const Clip& clip, std::int64_t frame, FrameRate rate,
             continue;
         }
         for (const Keyframe& k : clip.animation.keys[i]) {
-            const std::int64_t timeline = clip.start + (k.frame - clip.in);
+            const std::int64_t timeline = clip.timelineFrameOf(k.frame);
             preset.keys[i].push_back(
                 {rescale(timeline - anchorFrame, rate.frameDuration(), kMicroseconds), k.value,
                  k.easing});
@@ -96,7 +96,7 @@ bool applyPreset(Project& project, ObjectId id, const ClipPreset& preset) {
         for (const PresetKeyframe& k : preset.keys[i]) {
             const std::int64_t frame =
                 anchorFrame + rescale(k.offsetUs, kMicroseconds, rate.frameDuration());
-            keys.push_back({clip.in + (frame - clip.start), k.value, k.easing});
+            keys.push_back({clip.mediaFrameAt(frame), k.value, k.easing});
         }
         std::stable_sort(keys.begin(), keys.end(),
                          [](const Keyframe& a, const Keyframe& b) { return a.frame < b.frame; });

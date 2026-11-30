@@ -5,29 +5,71 @@ de pruebas ([FEEDBACK.md](feedback/FEEDBACK.md)), organizado en
 [PLAN-MEJORA.md](feedback/PLAN-MEJORA.md), donde está el detalle de cada punto (su código,
 p. ej. M19, lleva a él).
 
-Las próximas versiones salen de dos o tres puntos cada una; la siguiente es la 0.2.0. Lo
+Las próximas versiones salen de dos o tres puntos cada una; la siguiente es la 0.2.1. Lo
 que aún no tiene versión («Más adelante») puede cambiar de orden con el feedback nuevo. La página de descarga lo muestra en `web/roadmap.html`: al cambiar este archivo,
 actualizar también esa página.
 
-Última actualización: 2026-11-18.
+Última actualización: 2026-11-30.
 
 ---
 
 ## Próximas versiones
 
-### 0.2.0 · Nueva aleta y atajos a tu gusto
-| Punto | Qué trae | Tamaño |
-|-------|----------|--------|
-| M8 | Logo más reconocible como aleta de tiburón. | Medio |
-| M13 | Cabezal con forma de aleta de tiburón (la misma del logo). | Pequeño |
-| M18 | Atajos de teclado personalizables. | Medio |
-
 ### 0.2.1 · Propiedades a fondo
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M14 | Propiedades con una pestaña por cada efecto del clip (va primero: las máscaras usan su pestaña). | Medio |
-| M15 | Línea de tiempo de keyframes dentro de Propiedades. | Grande |
+| M15 | Línea de tiempo de keyframes dentro de Propiedades, con zoom. | Grande |
 | M16 | Máscaras con formas simples (rectángulo, elipse…). | Medio–grande |
+
+### 0.2.2 · Velocidad a fondo
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| M30 | Rampas de velocidad (normal → lenta → normal). | Grande |
+| M31 | Congelar un fotograma. | Medio |
+| M32 | Opción para conservar el tono del sonido al cambiar la velocidad. | Medio |
+
+### 0.2.3 · Transiciones con dirección
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| M33 | Pan en las cuatro direcciones. | Pequeño |
+| M34 | Entrada y salida también para Zoom, Rotate, Shake y las demás. | Medio |
+
+### 0.2.4 · Transiciones nuevas
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| M35 | Glitch, Spin, Whip y Slide, con sus sonidos. | Grande |
+
+### 0.2.5 · Herramientas para VODs
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| M36 | Detectar silencios y quitarlos de una vez. | Grande |
+| M37 | Marcadores automáticos en los momentos destacados. | Medio |
+
+### 0.2.6 · Audio
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| M38 | Fundidos de entrada y salida del audio de un clip. | Pequeño |
+| M39 | Keyframes de volumen. | Medio |
+| M40 | Efectos de sonido nuevos: Riser, Glitch y Transición musical. | Medio |
+
+### 0.2.7 · Color
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| M41 | LUTs básicas. | Medio |
+| M42 | Brillo, contraste y saturación. | Pequeño |
+
+### 0.2.8 · Tu espacio de trabajo
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| B1 | Paneles que se pueden mover y cambiar de tamaño, con diseños guardados. | Grande |
+| B2 | Carpetas vinculadas que se comparten entre proyectos. | Medio |
+
+### 0.2.9 · Bienvenida
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| B4 | Tutorial dentro de la app. | Grande |
+| B3 | Descargas opcionales en el instalador (como el modelo de subtítulos). | Medio |
 
 ---
 
@@ -37,18 +79,19 @@ Cambios grandes o comodidades que pueden esperar.
 
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
-| B1 | Paneles que se pueden mover y cambiar de tamaño, con diseños guardados. | Grande |
-| B2 | Carpetas vinculadas que se comparten entre proyectos. | Medio |
-| B3 | Descargas opcionales en el instalador (como el modelo de subtítulos). | Medio |
-| B4 | Tutorial dentro de la app. | Grande |
-| B5 | Velocidad de los clips: acelerar, ralentizar y rampas de velocidad. | Grande |
-| B6 | Varios idiomas, elegibles en el instalador. | Grande |
+| B6 | Varios idiomas, elegibles en el instalador (propuesto para la 0.3.0). | Grande |
 
 ---
 
 ## Versiones publicadas
 
-### 0.1.9 · 2026-11-18
+### 0.2.0 · 2026-11-30
+- Logo nuevo: la aleta de tiburón entre olas (M8).
+- Cabezal con forma de aleta (M13).
+- Atajos de teclado personalizables (M18).
+- Velocidad de los clips, de 0,1× a 10×, también con Ctrl + arrastrar el borde (M29).
+
+### 0.1.9 · 2026-11-30
 - Fade de entrada, de salida y de corte, como clip o pegado a los clips (M1).
 - Altura de las pistas ajustable (M17).
 - Guía de unión al arrastrar: clips borde con borde y transiciones centradas (M27).

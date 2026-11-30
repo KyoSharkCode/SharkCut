@@ -495,6 +495,12 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   marcada, línea de agua) y regenerarlo con tools/icono; actualizar el instalador y la
   página de descarga (web/).
 - **Para:** 0.2.0 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** Kyo eligió entre tres propuestas (2026-11-30) la aleta sólida: silueta llena con
+  curva delantera, punta hacia atrás y borde trasero cóncavo, asomando entre olas, en
+  Bioluz sobre el cuadro abisal con borde Aleta. `tools/icono/generar_icono.py` genera el
+  .svg, el .png y el .ico (16–256 px) y `web/icono.png`; en la app la dibuja
+  `LogoAleta.qml` (barra superior, Proyectos y Acerca de). La aleta suelta (Trazos
+  «aleta») también es la de la página de descarga. Se lee a 16 px y sobre fondo claro.
 
 ### M9 · Botones de zoom arriba a la derecha · FB-019 · S
 - **Hacer:** mover acercar/alejar de la línea de tiempo a su esquina superior derecha.
@@ -551,6 +557,10 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   agarrarlo. Icono nuevo en `Trazos.qml`.
 - **Nota:** conviene hacerlo con el logo nuevo (M8) para que la aleta sea la misma.
 - **Para:** 0.2.0 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** el tirador del cabezal en LineaTiempo.qml es la aleta del logo (Trazos
+  «aleta», 28 px de rejilla) en `Theme.cabezal`, volteada para que la punta quede hacia
+  atrás mientras el cabezal avanza a la derecha (petición de Kyo: si no, «camina de
+  espaldas»), con el centro de su base sobre la línea, que empieza en ella y no la cruza.
 
 ### M14 · Propiedades con una pestaña por efecto · FB-036 · M
 - **Hacer:** organizar Propiedades en pestañas: la de base (posición, escala, rotación,
@@ -613,6 +623,15 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 - **Nota:** cambia lo decidido en A4 («los atajos configurables quedan fuera»): ahora se
   piden, como mejora aparte.
 - **Para:** 0.2.0 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** tabla única de acciones en `src/core/shortcuts.h` (`kShortcutActions`: id,
+  grupo, nombre y teclas de fábrica en el formato portátil de Qt) y `ShortcutMap` (cambios,
+  choques, restaurar, JSON). En la app, el singleton `Atajos` (src/app/shortcuts.h) guarda
+  los cambios en QSettings "atajos/personalizados" y da `keys` (los `Shortcut` de Main.qml
+  salen de ahí) y `hints` (las ayudas de los botones y menús muestran la tecla actual).
+  Diálogo `DialogoAtajos.qml` (botón en Proyectos y en la barra superior): búsqueda, + graba
+  una tecla (Esc cancela; mientras graba, las pulsaciones no disparan atajos), × la quita,
+  ↺ restaura una acción y «Restaurar todos». Si la tecla ya la usa otra acción, avisa y
+  permite pasarla. Comprobado con Xvfb: Alt+C añadido a «Dividir» corta en el cabezal.
 
 ### M19 · Los recursos de SharkCut en su propia carpeta de Medios · FB-040 · S
 - **Hacer:** los medios que SharkCut añade solo (efectos de sonido, también los que llevan
@@ -804,6 +823,96 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   dibuja la línea (`Theme.keyframeIgual`). Un tramo con la curva «mantener» entre dos
   valores distintos no cuenta (sus valores no son iguales).
 
+### M29 · Velocidad de los clips · FB-038 · L
+- **Hacer:** velocidad constante por clip (acelerar o ralentizar), lo que queda del B5
+  para la 0.2.0. Ver el B5 para todo lo que toca.
+- **Decidido con Kyo (2026-11-30):**
+  - De 0,1× a 10×, con botones rápidos (0,25× · 0,5× · 1,5× · 2× · 4×) y cualquier valor
+    escrito, en una sección «Velocidad» de Propiedades.
+  - El sonido cambia de tono con la velocidad (lo sencillo y lo habitual); conservarlo
+    será una opción en la 0.2.2 (M32).
+  - Con el imán encendido, lo que va detrás se mueve con el clip (como el rizo); con el
+    imán apagado no se mueve nada: al acelerar queda un hueco y al ralentizar el clip solo
+    crece hasta el siguiente.
+  - Ctrl + arrastrar el borde de un clip cambia su velocidad en vez de recortarlo (el
+    mismo contenido en más o menos tiempo).
+- **Para:** 0.2.0 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** `Clip::speed` (`Speed`, fracción reducida de 1/10 a 10/1; archivo versión 14,
+  `speed: [num, den]`). Todo lo que pasa entre la línea de tiempo y el medio usa
+  `Clip::mediaSpan`, `mediaFrameAt`, `timelineFrameOf` y `clipMediaTimeUs` (instante exacto:
+  a cámara lenta, un medio con más fps que la secuencia muestra sus fotogramas de en medio):
+  dividir, recortar (límites del medio), keyframes, ajustes guardados, punto de anclaje,
+  croma, visor y exportación. `setClipSpeed` (rizo con `shiftFrom` si el imán está
+  encendido; si el hueco tiene algo de otra pista, se queda el hueco) y `stretchClip` /
+  `limitStretch` (Ctrl + arrastrar un borde). Audio: TimelineAudioSource lee el medio a otro
+  ritmo con interpolación lineal (el tono cambia), sin saltar en el archivo entre tramos
+  (guarda las dos últimas muestras). Interfaz: sección «Velocidad» en Propiedades, etiqueta
+  «2×» en el clip (en ámbar mientras se estira) y la onda sigue la velocidad. Comprobado
+  con Xvfb y exportando.
+
+### M30 · Rampas de velocidad · FB-038 · L
+- **Hacer:** el efecto «Rampa de velocidad» descrito en el B5 (normal → lenta → normal,
+  dónde empieza y acaba el tramo lento, la velocidad mínima y lo suave del cambio), con su
+  pestaña de Propiedades (M14).
+- **Para:** 0.2.2 (decidido con Kyo, 2026-11-30).
+
+### M31 · Congelar un fotograma · nueva · M
+- **Hacer:** congelar la imagen del cabezal durante un tiempo (un clip de imagen fija del
+  fotograma, como en los momentos «pausa dramática» de los shorts).
+- **Para:** 0.2.2 (propuesta aprobada por Kyo, 2026-11-30).
+
+### M32 · Conservar el tono al cambiar la velocidad · FB-038 · M
+- **Hacer:** opción por clip para que la voz no suene aguda o grave al acelerar o
+  ralentizar (estirar el audio sin cambiar el tono).
+- **Para:** 0.2.2 (decidido con Kyo, 2026-11-30).
+
+### M33 · Pan en las cuatro direcciones · plan, sección 6 · S
+- **Hacer:** Pan izquierda, derecha, arriba y abajo con el mismo shader (dirección como
+  parámetro), agrupadas como Fade.
+- **Para:** 0.2.3 (decidido con Kyo, 2026-11-30).
+
+### M34 · Entrada y salida para las demás transiciones · FB-007 · M
+- **Hacer:** las variantes de entrada y salida (M1) también para Zoom, Rotate, Shake y las
+  demás, agrupadas en la pestaña Transiciones.
+- **Para:** 0.2.3 (propuesta aprobada por Kyo, 2026-11-30).
+
+### M35 · Transiciones nuevas: Glitch, Spin, Whip y Slide · plan, sección 6 · L
+- **Hacer:** la «prioridad 2» del plan de transiciones, con sus sonidos.
+- **Para:** 0.2.4 (decidido con Kyo, 2026-11-30).
+
+### M36 · Detectar silencios en los VODs · plan, fase 6 · L
+- **Hacer:** buscar los tramos sin voz de un clip (umbral y duración mínima) y quitarlos
+  de una vez (con rizo), revisándolos antes.
+- **Para:** 0.2.5 (decidido con Kyo, 2026-11-30).
+
+### M37 · Marcadores automáticos · plan, fase 6 · M
+- **Hacer:** poner marcadores solos en los momentos destacados de un VOD (picos de audio,
+  gritos, risas…), para encontrar los clips para shorts.
+- **Para:** 0.2.5 (decidido con Kyo, 2026-11-30).
+
+### M38 · Fundidos del audio de un clip · nueva · S
+- **Hacer:** entrada y salida suaves del volumen de un clip de audio (asas en sus esquinas
+  en la línea de tiempo).
+- **Para:** 0.2.6 (propuesta aprobada por Kyo, 2026-11-30).
+
+### M39 · Keyframes de volumen · nueva · M
+- **Hacer:** animar el volumen de un clip de audio como las propiedades de video (◆ y su
+  línea en el clip).
+- **Para:** 0.2.6 (propuesta aprobada por Kyo, 2026-11-30).
+
+### M40 · Sonidos: Riser, Glitch y Transición musical · plan, sección 7 · M
+- **Hacer:** las categorías de efectos de sonido del plan que faltan, registradas en
+  presets/sfx/LICENCIAS.md.
+- **Para:** 0.2.6 (decidido con Kyo, 2026-11-30).
+
+### M41 · LUTs básicas · plan, fase 4 · M
+- **Hacer:** aplicar una LUT (.cube) a un clip desde Efectos, con su intensidad.
+- **Para:** 0.2.7 (decidido con Kyo, 2026-11-30).
+
+### M42 · Brillo, contraste y saturación · nueva · S
+- **Hacer:** ajustes de color básicos por clip, con keyframes, en layer.frag.
+- **Para:** 0.2.7 (propuesta aprobada por Kyo, 2026-11-30).
+
 ---
 
 ## Prioridad baja (más adelante)
@@ -813,16 +922,19 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   (Archivo, Editar, Ventana…) con «Diseño predeterminado» y «Guardar diseño».
 - **Nota:** es un cambio grande de la interfaz; conviene hacerlo de una vez cuando la
   lista de paneles esté estable.
+- **Para:** 0.2.8 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B2 · Carpetas vinculadas entre proyectos · FB-011 · M
 - **Hacer:** botón + en Medios/Transiciones/Efectos para vincular carpetas de uso
   frecuente, guardadas para todos los proyectos; avisar si una carpeta ya no está.
+- **Para:** 0.2.8 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B3 · Descargas opcionales en el instalador · FB-018 · M
 - **Hacer:** casilla en el instalador para descargar el modelo de transcripción (y
   futuras descargas), con la misma comprobación SHA-256.
 - **Nota:** PLAN.md decidió no meter los modelos en el instalador; una descarga opcional
   durante la instalación es compatible con eso.
+- **Para:** 0.2.9 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B4 · Apartado de tutorial · FB-029 · L
 - **Hacer:** un apartado de tutorial dentro de la app para quien empieza: lo básico
@@ -830,6 +942,7 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   anclaje, proxies, subtítulos) y la lista de atajos.
 - **Nota:** recoge lo que piden A8 (punto de anclaje confuso) y A4 (atajos que no se
   ven) a mayor escala; se diseña con Kyo cuando toque.
+- **Para:** 0.2.9 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B5 · Velocidad de los clips (acelerar y ralentizar) · FB-038 · L
 - **Hacer:** velocidad por clip (p. ej. 25 %, 50 %, 200 %, 400 % o un valor libre) en
@@ -842,6 +955,8 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   la reproducción, la exportación y el archivo .sharkp (nueva versión). Ralentizar repite
   fotogramas (sin interpolar por ahora).
 - **Decidido con Kyo (2026-10-26):** se deja para el final, por su tamaño.
+- **Decidido con Kyo (2026-11-30):** se adelanta y se parte en dos: la velocidad constante
+  es M29 (0.2.0) y las rampas y la opción de conservar el tono, M30 y M32 (0.2.2).
 - **Idea de Kyo:** estirar el clip con Alt + arrastrar su borde para cambiar la velocidad
   (un borde normal sigue recortando). Es sencillo una vez exista la velocidad por clip.
 - **Decidido con Kyo (2026-10-26):** las rampas de velocidad (la velocidad cambia de forma
@@ -858,6 +973,7 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 - **Decidido con Kyo (2026-10-27):** más adelante, cuando el producto esté más maduro.
 - **Cuidado:** hoy los textos están escritos en español directamente en QML y C++; habría
   que pasarlos a las herramientas de traducción de Qt (qsTr/tr y archivos .ts).
+- **Para:** 0.3.0 (propuesto a Kyo, 2026-11-30: toca todos los textos de la app).
 
 ---
 
@@ -866,5 +982,5 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 | Prioridad | Puntos | Entradas |
 |-----------|--------|----------|
 | Alta | A1–A17 | FB-002, 003, 004, 005, 006, 010, 012, 017, 020, 023, 025, 026, 028, 030, 044, 046, 047 |
-| Media | M1–M28 | FB-001, 007, 008, 009, 013, 014, 015, 019, 020, 021, 022, 024, 027, 031, 032, 033, 034, 035, 036, 037, 039, 040, 041, 043, 048, 050, 051, 052, 053 |
+| Media | M1–M42 | FB-001, 007, 008, 009, 013, 014, 015, 019, 020, 021, 022, 024, 027, 031, 032, 033, 034, 035, 036, 037, 039, 040, 041, 043, 048, 050, 051, 052, 053 |
 | Baja | B1–B6 | FB-011, 016, 018, 029, 038, 042 |

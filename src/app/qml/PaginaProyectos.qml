@@ -14,6 +14,7 @@ Item {
     signal nuevoProyecto()
     signal abrirProyecto()
     signal irAlEditor()
+    signal atajos()
 
     // Al terminar de abrir un reciente, al Editor.
     property bool esperandoApertura: false
@@ -45,19 +46,7 @@ Item {
 
                 RowLayout {
                     spacing: 12
-                    Rectangle {
-                        implicitWidth: 44
-                        implicitHeight: 44
-                        radius: 11
-                        color: Theme.marca.abisal
-                        border.color: Theme.marca.aleta
-                        Icono {
-                            anchors.centerIn: parent
-                            nombre: "aleta"
-                            tam: 26
-                            color: Theme.cabezal
-                        }
-                    }
+                    LogoAleta { tam: 44 }
                     ColumnLayout {
                         spacing: 0
                         Text {
@@ -169,6 +158,13 @@ Item {
                     texto: "Hardware y codificadores"
                     ayuda: "La GPU detectada, cómo se decodifica y con qué se exporta"
                     onPulsado: sistema.open()
+                }
+                BotonIcono {
+                    Layout.fillWidth: true
+                    icono: "teclado"
+                    texto: "Atajos de teclado"
+                    ayuda: "Cambia las teclas de cada acción a tu gusto"
+                    onPulsado: pagina.atajos()
                 }
                 BotonIcono {
                     Layout.fillWidth: true

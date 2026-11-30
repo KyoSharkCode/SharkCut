@@ -23,6 +23,9 @@ class AudioDecoder;
 // En cada corte se aplica un fundido muy corto (2 ms) para que no se oiga un chasquido;
 // si el clip siguiente de la misma pista continúa exactamente el mismo audio (un clip
 // dividido) con el mismo volumen, no.
+//
+// Un clip con otra velocidad lee su medio más deprisa o más despacio, con interpolación
+// lineal entre muestras: el tono cambia con la velocidad (como una cinta).
 class TimelineAudioSource : public AudioSource {
 public:
     // Trabaja sobre una copia: las ediciones posteriores no le afectan. Los archivos se
@@ -45,6 +48,7 @@ private:
         std::int64_t sourceFirst = 0; // muestra del medio que suena en `start`
         ObjectId media = 0;
         int audioStream = -1; // pista de audio del archivo (Clip::audioStream)
+        Speed speed{};        // la del clip
         float gain = 1.0f;
         bool fadeIn = false;
         bool fadeOut = false;
@@ -59,6 +63,15 @@ private:
     // Suma el tramo [from, to) del segmento a `out`.
     void mixSegment(std::size_t track, const Segment& segment, std::int64_t from, std::int64_t to,
                     float* out);
+    // Lee en m_scratch las muestras del medio del tramo [from, to) de un segmento con otra
+    // velocidad (ya interpoladas). Devuelve false si no hay de dónde leer.
+    bool readScaled(std::size_t track, const Segment& segment, std::int64_t from, std::int64_t to);
+    // Las dos últimas muestras que se leyeron de cada decodificador para un clip con otra
+    // velocidad: el tramo siguiente empieza en ellas (sin volver atrás en el archivo).
+    struct Carry {
+        std::int64_t index = -1; // muestra del medio de la primera de las dos
+        float frames[2][2]{};
+    };
 
     Project m_project;
     AudioStreamInfo m_info;
@@ -66,6 +79,8 @@ private:
     std::map<DecoderKey, std::unique_ptr<AudioDecoder>> m_decoders;
     std::set<Source> m_unavailable; // los que no se pudieron abrir
     std::vector<float> m_scratch;
+    std::vector<float> m_source; // muestras del medio de un tramo con otra velocidad
+    std::map<DecoderKey, Carry> m_carry;
     std::int64_t m_total = 0;
     std::int64_t m_position = 0;
 };

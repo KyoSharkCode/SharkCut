@@ -41,6 +41,7 @@ TimelineAudioSource::TimelineAudioSource(Project project) : m_project(std::move(
             segment.sourceFirst = samplesOf(clip.in);
             segment.media = clip.media;
             segment.audioStream = clip.audioStream;
+            segment.speed = clip.speed;
             segment.gain = static_cast<float>(gainFromDb(clip.volumeDb));
             if (segment.end > segment.start) {
                 segments.push_back(segment);
@@ -49,11 +50,16 @@ TimelineAudioSource::TimelineAudioSource(Project project) : m_project(std::move(
         // Fundidos en los cortes, salvo donde el audio continúa sin interrupción.
         for (std::size_t i = 0; i < segments.size(); ++i) {
             Segment& s = segments[i];
+            // Donde acabaría el anterior en su medio (con su velocidad), a una muestra.
+            const auto continues = [&s](const Segment& p) {
+                const std::int64_t reached =
+                    p.sourceFirst * p.speed.den + (p.end - p.start) * p.speed.num;
+                return std::abs(reached - s.sourceFirst * p.speed.den) <= p.speed.den;
+            };
             const bool continuesPrevious =
                 i > 0 && segments[i - 1].end == s.start && segments[i - 1].media == s.media &&
                 segments[i - 1].audioStream == s.audioStream && segments[i - 1].gain == s.gain &&
-                segments[i - 1].sourceFirst + (segments[i - 1].end - segments[i - 1].start) ==
-                    s.sourceFirst;
+                segments[i - 1].speed == s.speed && continues(segments[i - 1]);
             s.fadeIn = !continuesPrevious;
             if (i > 0) {
                 segments[i - 1].fadeOut = !continuesPrevious;
@@ -109,25 +115,34 @@ void TimelineAudioSource::seekToSample(std::int64_t sample) {
 
 void TimelineAudioSource::mixSegment(std::size_t track, const Segment& segment, std::int64_t from,
                                      std::int64_t to, float* out) {
-    AudioDecoder* source = decoder(track, segment.media, segment.audioStream);
-    if (!source || segment.gain <= 0.0f) {
+    if (segment.gain <= 0.0f) {
         return; // silencio: no suma nada
     }
-    const std::int64_t wanted = segment.sourceFirst + (from - segment.start);
-    if (source->position() != wanted) {
-        source->seekToSample(wanted);
-    }
-    const auto count = static_cast<std::size_t>(to - from);
-    m_scratch.assign(count * kAudioChannels, 0.0f);
-    std::size_t remaining = count;
-    float* cursor = m_scratch.data();
-    while (remaining > 0) {
-        const std::size_t got = source->read(cursor, remaining);
-        if (got == 0) {
-            break; // el medio se acaba antes que el clip: el resto, silencio
+    if (!segment.speed.normal()) {
+        if (!readScaled(track, segment, from, to)) {
+            return;
         }
-        remaining -= got;
-        cursor += got * kAudioChannels;
+    } else {
+        AudioDecoder* source = decoder(track, segment.media, segment.audioStream);
+        if (!source) {
+            return; // silencio: no suma nada
+        }
+        const std::int64_t wanted = segment.sourceFirst + (from - segment.start);
+        if (source->position() != wanted) {
+            source->seekToSample(wanted);
+        }
+        const auto count = static_cast<std::size_t>(to - from);
+        m_scratch.assign(count * kAudioChannels, 0.0f);
+        std::size_t remaining = count;
+        float* cursor = m_scratch.data();
+        while (remaining > 0) {
+            const std::size_t got = source->read(cursor, remaining);
+            if (got == 0) {
+                break; // el medio se acaba antes que el clip: el resto, silencio
+            }
+            remaining -= got;
+            cursor += got * kAudioChannels;
+        }
     }
 
     // Volumen del clip y fundidos de los cortes.
@@ -145,6 +160,87 @@ void TimelineAudioSource::mixSegment(std::size_t track, const Segment& segment, 
                 m_scratch[offset + static_cast<std::size_t>(c)] * gain;
         }
     }
+}
+
+bool TimelineAudioSource::readScaled(std::size_t track, const Segment& segment, std::int64_t from,
+                                     std::int64_t to) {
+    AudioDecoder* source = decoder(track, segment.media, segment.audioStream);
+    if (!source) {
+        return false;
+    }
+    const std::int64_t num = segment.speed.num;
+    const std::int64_t den = segment.speed.den;
+    // Posición del medio en la muestra `t` de la línea de tiempo, en 1/den de muestra.
+    const auto position = [&](std::int64_t t) {
+        return segment.sourceFirst * den + (t - segment.start) * num;
+    };
+    // Muestras del medio [first, first + need): la última hace falta para interpolar.
+    const std::int64_t first = floorDiv(position(from), den);
+    const std::int64_t need = floorDiv(position(to - 1), den) + 2 - first;
+    m_source.assign(static_cast<std::size_t>(need) * kAudioChannels, 0.0f);
+
+    Carry& carry = m_carry[DecoderKey{track, segment.media, segment.audioStream}];
+    const std::int64_t at = source->position();
+    std::int64_t have = 0;
+    if (carry.index >= 0 && at == carry.index + 2 && first >= carry.index && first <= at) {
+        // Empieza en lo último que se leyó: se toma de ahí, sin volver atrás.
+        have = std::min<std::int64_t>(at - first, need);
+        for (std::int64_t i = 0; i < have; ++i) {
+            for (int c = 0; c < kAudioChannels; ++c) {
+                m_source[static_cast<std::size_t>(i * kAudioChannels + c)] =
+                    carry.frames[first - carry.index + i][c];
+            }
+        }
+    } else if (at > first || first - at > kAudioSampleRate) {
+        source->seekToSample(first);
+    } else {
+        // Un poco más adelante (al acelerar): se lee y se descarta, sin saltar.
+        std::int64_t skip = first - at;
+        float discard[256 * kAudioChannels];
+        while (skip > 0) {
+            const std::size_t got =
+                source->read(discard, static_cast<std::size_t>(std::min<std::int64_t>(skip, 256)));
+            if (got == 0) {
+                break;
+            }
+            skip -= static_cast<std::int64_t>(got);
+        }
+    }
+    float* cursor = m_source.data() + have * kAudioChannels;
+    std::int64_t remaining = need - have;
+    while (remaining > 0) {
+        const std::size_t got = source->read(cursor, static_cast<std::size_t>(remaining));
+        if (got == 0) {
+            break; // el medio se acaba antes que el clip: el resto, silencio
+        }
+        remaining -= static_cast<std::int64_t>(got);
+        cursor += got * kAudioChannels;
+    }
+    if (need >= 2) {
+        carry.index = first + need - 2;
+        for (int k = 0; k < 2; ++k) {
+            for (int c = 0; c < kAudioChannels; ++c) {
+                carry.frames[k][c] =
+                    m_source[static_cast<std::size_t>((need - 2 + k) * kAudioChannels + c)];
+            }
+        }
+    }
+
+    // Cada muestra de la línea de tiempo, entre las dos del medio que la rodean.
+    const auto count = static_cast<std::size_t>(to - from);
+    m_scratch.assign(count * kAudioChannels, 0.0f);
+    for (std::int64_t t = from; t < to; ++t) {
+        const std::int64_t p = position(t);
+        const std::int64_t i = floorDiv(p, den) - first;
+        const float frac = static_cast<float>(p - floorDiv(p, den) * den) / static_cast<float>(den);
+        for (int c = 0; c < kAudioChannels; ++c) {
+            const float a = m_source[static_cast<std::size_t>(i * kAudioChannels + c)];
+            const float b = m_source[static_cast<std::size_t>((i + 1) * kAudioChannels + c)];
+            m_scratch[static_cast<std::size_t>((t - from) * kAudioChannels + c)] =
+                a + (b - a) * frac;
+        }
+    }
+    return true;
 }
 
 std::size_t TimelineAudioSource::read(float* out, std::size_t frames) {

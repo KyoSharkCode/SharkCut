@@ -617,6 +617,9 @@ json tracksToJson(const std::vector<Track>& tracks) {
             if (!video && clip.audioStream >= 0) {
                 entry["audioStream"] = clip.audioStream;
             }
+            if (!clip.speed.normal()) {
+                entry["speed"] = json::array({clip.speed.num, clip.speed.den});
+            }
             if (video && clip.effect) {
                 entry["effect"] = effectToJson(*clip.effect);
             }
@@ -685,6 +688,11 @@ std::vector<Track> tracksFromJson(const json& value) {
             clip.volumeDb = c.value("volumeDb", 0.0);
             if (track.kind == TrackKind::Audio) {
                 clip.audioStream = std::max(-1, c.value("audioStream", -1));
+            }
+            if (const auto s = c.find("speed");
+                s != c.end() && s->is_array() && s->size() == 2 && (*s)[0].is_number_integer() &&
+                (*s)[1].is_number_integer()) {
+                clip.speed = normalizeSpeed({(*s)[0].get<std::int64_t>(), (*s)[1].get<std::int64_t>()});
             }
             if (const auto e = c.find("effect"); e != c.end() && track.kind == TrackKind::Video) {
                 clip.effect = effectFromJson(*e);

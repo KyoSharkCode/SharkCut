@@ -29,6 +29,8 @@ add_library(sharkcut_core STATIC
     project_file.cpp
     export_settings.h
     export_settings.cpp
+    shortcuts.h
+    shortcuts.cpp
 )
 
 target_include_directories(sharkcut_core PUBLIC ${PROJECT_SOURCE_DIR}/src)

@@ -191,7 +191,7 @@ ColumnLayout {
         BotonIcono {
             icono: "importar"
             texto: "Importar…"
-            ayuda: "Importar medios (Ctrl+I)"
+            ayuda: "Importar medios" + Atajos.hints.importar
             acentuado: true
             onPulsado: biblioteca.importar()
         }

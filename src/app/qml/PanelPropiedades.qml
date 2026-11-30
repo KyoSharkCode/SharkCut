@@ -10,6 +10,8 @@ Rectangle {
     id: panel
 
     required property Editor editor
+    // El imán de la línea de tiempo: con él encendido, cambiar la velocidad mueve lo de detrás.
+    property bool iman: true
 
     color: Theme.panel
     radius: Theme.radio
@@ -200,7 +202,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Se aplica a todo lo que hay debajo en su tramo. Muévela, córtala (C) o "
+                    text: "Se aplica a todo lo que hay debajo en su tramo. Muévela, córtala" + Atajos.hints.cuchilla + " o "
                           + "recorta sus bordes en la línea de tiempo como un clip; al cambiar la "
                           + "duración vuelve a verse entera. "
                           + (propiedades.sel.linked
@@ -368,7 +370,7 @@ Rectangle {
                     Layout.fillWidth: true
                     icono: "quitar"
                     texto: "Quitar la transición"
-                    ayuda: "Quita la transición y su sonido (Supr)"
+                    ayuda: "Quita la transición y su sonido" + Atajos.hints.quitar
                     onPulsado: panel.editor.removeTransition(propiedades.tr.id)
                 }
             }
@@ -684,7 +686,7 @@ Rectangle {
                     icono: "quitar"
                     texto: propiedades.hayTexto ? "Quitar el texto"
                            : propiedades.sub.count > 1 ? "Quitar los subtítulos" : "Quitar el subtítulo"
-                    ayuda: "Quitar (Supr)"
+                    ayuda: "Quitar" + Atajos.hints.quitar
                     onPulsado: panel.editor.removeSelection()
                 }
             }
@@ -779,6 +781,66 @@ Rectangle {
                            + " s (ahora: " + panel.editor.stillSeconds.toFixed(2) + " s)"
                     enabled: Math.abs(duracionImagen.segundos - panel.editor.stillSeconds) > 0.005
                     onPulsado: panel.editor.stillSeconds = duracionImagen.segundos
+                }
+            }
+            // Velocidad del clip (y su audio enlazado): de 0,1× a 10×. Con el imán encendido,
+            // lo que va detrás se mueve con su final. Ctrl + arrastrar un borde también la cambia.
+            ColumnLayout {
+                id: velocidad
+                readonly property real valor: propiedades.sel.speed || 1
+                readonly property var clip: propiedades.hayVideo ? propiedades.sel.video : propiedades.sel.audio
+                visible: propiedades.uno && propiedades.sel.speedEditable === true
+                enabled: propiedades.hayVideo ? propiedades.videoEditable : !propiedades.sel.audioLocked
+                opacity: enabled ? 1 : 0.45
+                Layout.fillWidth: true
+                spacing: 6
+                function poner(v) {
+                    panel.editor.setClipSpeed(velocidad.clip, v, panel.iman)
+                }
+                Text {
+                    Layout.topMargin: 4
+                    text: "VELOCIDAD"
+                    color: Theme.textoDesactivado
+                    font.pixelSize: Theme.tamTextoPequeno
+                    font.letterSpacing: 1
+                }
+                CampoNumero {
+                    etiqueta: "Velocidad"
+                    unidad: "×"
+                    decimales: 2
+                    paso: 0.01
+                    desde: 0.1
+                    hasta: 10
+                    valor: velocidad.valor
+                    onCambiado: (v) => velocidad.poner(v)
+                }
+                // Botones rápidos.
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Repeater {
+                        model: [0.25, 0.5, 1, 1.5, 2, 4]
+                        delegate: BotonIcono {
+                            required property real modelData
+                            Layout.fillWidth: true
+                            implicitHeight: 26
+                            texto: modelData.toString().replace(".", ",") + "×"
+                            activo: Math.abs(velocidad.valor - modelData) < 0.0005
+                            ayuda: modelData === 1 ? "Velocidad normal" : "A " + texto
+                            onPulsado: velocidad.poner(modelData)
+                        }
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: (panel.iman ? "Con el imán, lo que va detrás se mueve con el clip. "
+                                      : "Sin el imán no se mueve nada: al ralentizar, el clip llega "
+                                        + "como mucho al siguiente. ")
+                          + "Ctrl + arrastrar un borde en la línea de tiempo también la cambia. "
+                          + "El sonido cambia de tono con la velocidad."
+                    color: Theme.textoSecundario
+                    font.pixelSize: Theme.tamTextoPequeno
                 }
             }
             ColumnLayout {

@@ -73,9 +73,8 @@ void clearRange(Project& project, std::size_t trackIndex, std::int64_t start, st
                 right.id = newId(project); // el clip se partió en dos
                 splits[clip.id] = {right.id, clip.link};
             }
-            const std::int64_t cut = end - clip.start;
             right.start = end;
-            right.in = clip.in + cut;
+            right.in = clip.mediaFrameAt(end);
             right.length = clip.end() - end;
             result.push_back(right);
         }
@@ -84,7 +83,8 @@ void clearRange(Project& project, std::size_t trackIndex, std::int64_t start, st
 }
 
 bool sameRange(const Clip& a, const Clip& b) {
-    return a.media == b.media && a.start == b.start && a.in == b.in && a.length == b.length;
+    return a.media == b.media && a.start == b.start && a.in == b.in && a.length == b.length &&
+           a.speed == b.speed;
 }
 
 // Transición-clip (en una pista de video) y su sonido: enlazados sin compartir tramo.
@@ -708,7 +708,7 @@ bool splitAt(Project& project, std::int64_t frame, const std::vector<ObjectId>& 
             Clip right = clip;
             right.id = newId(project);
             right.start = frame;
-            right.in = clip.in + (frame - clip.start);
+            right.in = clip.mediaFrameAt(frame);
             right.length = clip.end() - frame;
             splits[clip.id] = {right.id, clip.link};
             track.clips[i].length = frame - clip.start;
@@ -747,7 +747,8 @@ std::int64_t limitTrimStart(const Project& project, ObjectId clip, std::int64_t 
         const Clip& c = track.clips[ref->index];
         current = c.start;
         if (!isStill(project, c)) {
-            lo = std::max(lo, c.start - c.in); // no antes del inicio del medio
+            // No antes del inicio del medio (con la velocidad del clip).
+            lo = std::max(lo, c.timelineFrameOf(0));
         }
         if (ref->index > 0) {
             lo = std::max(lo, track.clips[ref->index - 1].end()); // ni sobre el anterior
@@ -771,8 +772,8 @@ bool trimStart(Project& project, ObjectId clip, std::int64_t start) {
     }
     for (ObjectId id : trimGroup(project, clip)) {
         Clip& c = *findMutable(project, id);
+        c.in = c.mediaFrameAt(c.start + delta);
         c.start += delta;
-        c.in += delta;
         c.length -= delta;
     }
     fixLinks(project, {});
@@ -793,7 +794,8 @@ std::int64_t limitTrimEnd(const Project& project, ObjectId clip, std::int64_t en
         if (c.isEffect()) {
             hi = std::min(hi, c.start + c.effect->durationFrames - c.in); // fin del efecto
         } else if (const MediaItem* item = project.findMedia(c.media); item && !item->still) {
-            hi = std::min(hi, c.start + project.mediaFrames(*item) - c.in); // fin del medio
+            // Fin del medio: el último fotograma cuya posición aún cae dentro.
+            hi = std::min(hi, c.timelineFrameOf(project.mediaFrames(*item) + 1) - 1);
         }
         if (ref->index + 1 < track.clips.size()) {
             hi = std::min(hi, track.clips[ref->index + 1].start); // sin pisar el siguiente
@@ -816,6 +818,183 @@ bool trimEnd(Project& project, ObjectId clip, std::int64_t end) {
     }
     for (ObjectId id : trimGroup(project, clip)) {
         findMutable(project, id)->length += delta;
+    }
+    fixLinks(project, {});
+    return true;
+}
+
+namespace {
+
+// ¿Tiene velocidad? Los clips que leen un medio que no es una imagen fija.
+bool hasSpeed(const Project& project, const Clip& clip) {
+    return clip.hasMedia() && !isStill(project, clip);
+}
+
+// Rizo de la velocidad: todo lo que empieza en `from` o después (salvo `exclude`) en las
+// pistas sin bloquear, y los marcadores y subtítulos, se desplaza `delta` fotogramas.
+void shiftFrom(Project& project, std::int64_t from, std::int64_t delta,
+               const std::vector<ObjectId>& exclude) {
+    for (Track& track : project.tracks) {
+        if (track.locked) {
+            continue;
+        }
+        for (Clip& clip : track.clips) {
+            if (clip.start >= from && !contains(exclude, clip.id)) {
+                clip.start += delta;
+            }
+        }
+    }
+    for (Marker& marker : project.markers) {
+        if (marker.frame >= from) {
+            marker.frame += delta;
+        }
+    }
+    for (CaptionTrack& track : project.captionTracks) {
+        if (track.locked) {
+            continue;
+        }
+        for (Caption& caption : track.captions) {
+            if (caption.start >= from) {
+                caption.start += delta;
+            }
+        }
+    }
+}
+
+// ¿Se puede traer lo de detrás desde `oldEnd` hasta `newEnd` sin que nada se pise? No, si
+// en ese tramo hay algo (salvo `exclude`) en una pista sin bloquear.
+bool canPull(const Project& project, std::int64_t newEnd, std::int64_t oldEnd,
+             const std::vector<ObjectId>& exclude) {
+    for (const Track& track : project.tracks) {
+        if (track.locked) {
+            continue;
+        }
+        for (const Clip& clip : track.clips) {
+            if (!contains(exclude, clip.id) && clip.start < oldEnd && clip.end() > newEnd) {
+                return false;
+            }
+        }
+    }
+    for (const CaptionTrack& track : project.captionTracks) {
+        if (track.locked) {
+            continue;
+        }
+        for (const Caption& caption : track.captions) {
+            if (caption.start < oldEnd && caption.end() > newEnd) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+} // namespace
+
+bool setClipSpeed(Project& project, ObjectId clip, Speed speed, bool ripple) {
+    speed = normalizeSpeed(speed);
+    const Clip* target = project.clip(clip);
+    if (!target || !hasSpeed(project, *target) || target->speed == speed) {
+        return false;
+    }
+    const std::vector<ObjectId> group = trimGroup(project, clip);
+    if (anyLocked(project, group)) {
+        return false;
+    }
+    const std::int64_t start = target->start;
+    const std::int64_t oldEnd = target->end();
+    // El mismo tramo del medio, en el tiempo que le toca a la velocidad nueva.
+    const std::int64_t span = std::max<std::int64_t>(1, target->out() - target->in);
+    std::int64_t length = std::max<std::int64_t>(1, floorDiv(span * speed.den, speed.num));
+    const std::int64_t delta = length - target->length;
+    if (ripple && delta < 0 && !canPull(project, start + length, oldEnd, group)) {
+        ripple = false; // algo ocupa el hueco en otra pista: se queda el hueco
+    }
+    if (!ripple) {
+        // Sin rizo, al alargarse llega como mucho al clip siguiente de su pista.
+        for (ObjectId id : group) {
+            const auto ref = project.findClip(id);
+            const Track& track = project.tracks[ref->track];
+            if (ref->index + 1 < track.clips.size()) {
+                length = std::min(length, track.clips[ref->index + 1].start - start);
+            }
+        }
+        length = std::max<std::int64_t>(1, length);
+    }
+    for (ObjectId id : group) {
+        Clip& c = *findMutable(project, id);
+        c.speed = speed;
+        c.length = length;
+    }
+    if (ripple && delta != 0) {
+        shiftFrom(project, oldEnd, delta, group);
+        // Un marcador que estaba en el tramo que se acorta puede quedar detrás de otro.
+        std::stable_sort(project.markers.begin(), project.markers.end(),
+                         [](const Marker& a, const Marker& b) { return a.frame < b.frame; });
+    }
+    fixLinks(project, {});
+    return true;
+}
+
+std::int64_t limitStretch(const Project& project, ObjectId clip, bool atStart, std::int64_t frame) {
+    const Clip* target = project.clip(clip);
+    if (!target) {
+        return frame;
+    }
+    const std::int64_t current = atStart ? target->start : target->end();
+    const std::vector<ObjectId> group = trimGroup(project, clip);
+    if (!hasSpeed(project, *target) || anyLocked(project, group)) {
+        return current;
+    }
+    // Entre 0,1× y 10×: el tramo del medio en como mucho 10 veces su duración y como
+    // poco una décima.
+    const std::int64_t span = std::max<std::int64_t>(1, target->out() - target->in);
+    const std::int64_t minLength =
+        std::max<std::int64_t>(1, -floorDiv(-span * kMaxSpeed.den, kMaxSpeed.num));
+    const std::int64_t maxLength = floorDiv(span * kMinSpeed.den, kMinSpeed.num);
+    std::int64_t lo = 0;
+    std::int64_t hi = std::numeric_limits<std::int64_t>::max();
+    if (atStart) {
+        lo = target->end() - maxLength;
+        hi = target->end() - minLength;
+    } else {
+        lo = target->start + minLength;
+        hi = target->start + maxLength;
+    }
+    for (ObjectId id : group) {
+        const auto ref = project.findClip(id);
+        const Track& track = project.tracks[ref->track];
+        if (atStart && ref->index > 0) {
+            lo = std::max(lo, track.clips[ref->index - 1].end()); // sin pisar el anterior
+        }
+        if (!atStart && ref->index + 1 < track.clips.size()) {
+            hi = std::min(hi, track.clips[ref->index + 1].start); // ni el siguiente
+        }
+    }
+    lo = std::max<std::int64_t>(lo, 0);
+    if (lo > hi) {
+        return current;
+    }
+    return std::clamp(frame, lo, hi);
+}
+
+bool stretchClip(Project& project, ObjectId clip, bool atStart, std::int64_t frame) {
+    const Clip* target = project.clip(clip);
+    if (!target) {
+        return false;
+    }
+    const std::int64_t edge = limitStretch(project, clip, atStart, frame);
+    const std::int64_t start = atStart ? edge : target->start;
+    const std::int64_t end = atStart ? target->end() : edge;
+    if (start == target->start && end == target->end()) {
+        return false;
+    }
+    const std::int64_t span = std::max<std::int64_t>(1, target->out() - target->in);
+    const Speed speed = normalizeSpeed({span, end - start});
+    for (ObjectId id : trimGroup(project, clip)) {
+        Clip& c = *findMutable(project, id);
+        c.start = start;
+        c.length = end - start;
+        c.speed = speed;
     }
     fixLinks(project, {});
     return true;

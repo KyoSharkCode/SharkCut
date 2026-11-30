@@ -30,8 +30,7 @@ struct Editor::AnchorJob {
     std::int64_t to = 0;
     sharkcut::FrameRate sequenceRate{};
     sharkcut::FrameRate mediaRate{};
-    std::int64_t targetIn = 0;
-    std::int64_t targetStart = 0;
+    sharkcut::Clip targetClip{}; // el clip seguido (su tramo y su velocidad)
     std::string path; // el proxy si está listo (mismos fotogramas), si no el original
     sharkcut::TrackBox box;
     std::shared_ptr<std::atomic<bool>> cancelled = std::make_shared<std::atomic<bool>>(false);
@@ -41,8 +40,7 @@ struct Editor::AnchorJob {
 
     // Fotograma del video seguido que se ve en el fotograma `frame` de la línea de tiempo.
     std::int64_t mediaFrame(std::int64_t frame) const {
-        const std::int64_t us =
-            sharkcut::frameToMicroseconds(targetIn + (frame - targetStart), sequenceRate);
+        const std::int64_t us = sharkcut::clipMediaTimeUs(targetClip, frame, sequenceRate);
         return sharkcut::microsecondsToFrame(us, mediaRate);
     }
 };
@@ -161,8 +159,7 @@ void Editor::startAnchor(double left, double top, double width, double height) {
     job->to = to;
     job->sequenceRate = p.settings.frameRate;
     job->mediaRate = item->frameRate;
-    job->targetIn = target->in;
-    job->targetStart = target->start;
+    job->targetClip = *target;
     const QString proxy = m_proxies.readyPath(QString::fromStdString(item->path));
     job->path = proxy.isEmpty() ? item->path : proxy.toStdString();
     job->box = {u0, v0, u1 - u0, v1 - v0};

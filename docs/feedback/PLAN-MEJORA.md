@@ -837,6 +837,18 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   - Ctrl + arrastrar el borde de un clip cambia su velocidad en vez de recortarlo (el
     mismo contenido en más o menos tiempo).
 - **Para:** 0.2.0 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
+- **Hecho:** `Clip::speed` (`Speed`, fracción reducida de 1/10 a 10/1; archivo versión 14,
+  `speed: [num, den]`). Todo lo que pasa entre la línea de tiempo y el medio usa
+  `Clip::mediaSpan`, `mediaFrameAt`, `timelineFrameOf` y `clipMediaTimeUs` (instante exacto:
+  a cámara lenta, un medio con más fps que la secuencia muestra sus fotogramas de en medio):
+  dividir, recortar (límites del medio), keyframes, ajustes guardados, punto de anclaje,
+  croma, visor y exportación. `setClipSpeed` (rizo con `shiftFrom` si el imán está
+  encendido; si el hueco tiene algo de otra pista, se queda el hueco) y `stretchClip` /
+  `limitStretch` (Ctrl + arrastrar un borde). Audio: TimelineAudioSource lee el medio a otro
+  ritmo con interpolación lineal (el tono cambia), sin saltar en el archivo entre tramos
+  (guarda las dos últimas muestras). Interfaz: sección «Velocidad» en Propiedades, etiqueta
+  «2×» en el clip (en ámbar mientras se estira) y la onda sigue la velocidad. Comprobado
+  con Xvfb y exportando.
 
 ### M30 · Rampas de velocidad · FB-038 · L
 - **Hacer:** el efecto «Rampa de velocidad» descrito en el B5 (normal → lenta → normal,

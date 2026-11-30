@@ -32,8 +32,9 @@ namespace sharkcut {
 // sólidos (medios con ruta "sharkcut-color:…") y tinte (transform.effects.tint*). 12: textos
 // libres (clip.text, sin medio) y pista de audio del archivo de cada clip
 // (clip.audioStream). 13: alto de cada pista (track.height) y variante de las transiciones
-// (entrada, salida o corte). Abre también la 1 a la 12.
-inline constexpr int kProjectFileVersion = 13;
+// (entrada, salida o corte). 14: velocidad de cada clip (clip.speed, [num, den]). Abre
+// también la 1 a la 13.
+inline constexpr int kProjectFileVersion = 14;
 inline constexpr std::string_view kProjectExtension = ".sharkp";
 
 class ProjectError : public std::runtime_error {

@@ -18,15 +18,16 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   quedan en la GPU siempre que sea posible.
 - Audio: miniaudio 0.11.25 (WASAPI) + FFmpeg/swresample; el audio es el reloj maestro.
 - Compilación: CMake (presets) + Ninja. Tests: Catch2 v3 + ctest.
-- Archivo de proyecto: `.sharkp` (JSON con campo `version`; hoy la 13, que abre la 1, la 2
+- Archivo de proyecto: `.sharkp` (JSON con campo `version`; hoy la 14, que abre la 1, la 2
   y la 3 como un proyecto de una secuencia; los marcadores son un campo opcional de la 4,
   la pantalla verde del clip, `transform.chromaKey`, llegó con la 5, las pistas de
   subtítulos, `captionTracks` de cada secuencia, con la 6, los keyframes de cada clip,
   `animation`, con la 7, los efectos de imagen, `transform.effects`, con la 8 y las
   transiciones como clips, `effect` del clip, con la 9, las imágenes fijas, `still` del
   medio, con la 10, los colores sólidos y el tinte con la 11, y los textos libres, `text` del
-  clip, y la pista de audio del archivo de cada clip, `audioStream`, con la 12, y el alto de
-  cada pista, `height`, y la variante de las transiciones, `variant`, con la 13).
+  clip, y la pista de audio del archivo de cada clip, `audioStream`, con la 12, el alto de
+  cada pista, `height`, y la variante de las transiciones, `variant`, con la 13, y la
+  velocidad de cada clip, `speed`, con la 14).
   Autoguardado: copias de recuperación en la carpeta de datos de la app (recuperacion/).
 - Tiempos internos en enteros (fotogramas/ticks) con aritmética racional,
   nunca segundos en coma flotante.
@@ -110,6 +111,12 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   mediaFrameIndex es siempre 0 y sus clips se alargan sin límite (`in` puede ser < 0).
   Duración al importarlas: Editor::stillSeconds (QSettings "medios/duracionImagen").
   No adoptan lienzo ni fps y no tienen proxy.
+  Velocidad de los clips: Clip::speed (Speed, fracción de 1/10 a 10/1). Nada de
+  `in + (frame - start)` a mano: Clip::mediaSpan/mediaFrameAt/timelineFrameOf y
+  clipMediaTimeUs (project.h). setClipSpeed (rizo si el imán está encendido) y
+  stretchClip (Ctrl + arrastrar un borde) en edit.h; el audio se lee a otro ritmo con
+  interpolación en TimelineAudioSource (el tono cambia). Interfaz: «Velocidad» en
+  PanelPropiedades y la etiqueta «2×» del clip en LineaTiempo.
   Copiar y pegar clips: copyClips/pasteClips (edit.h, Clipboard con sus medios) y
   Editor::copySelection/cutSelection/pasteAtPlayhead (Ctrl+C/X/V).
   Un clic fuera de un campo de texto le quita el teclado (FocusRelease en main.cpp): si

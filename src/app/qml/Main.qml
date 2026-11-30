@@ -509,6 +509,7 @@ Window {
                         Layout.preferredWidth: 310
                         Layout.fillHeight: true
                         editor: editor
+                        iman: lineaTiempo.iman
                     }
 
                     // Programa: visor + controles

@@ -253,6 +253,30 @@ struct TextClip {
     friend bool operator==(const TextClip&, const TextClip&) = default;
 };
 
+// División entera hacia abajo (también con negativos), para pasar entre la línea de
+// tiempo y el medio con la velocidad de un clip.
+constexpr std::int64_t floorDiv(std::int64_t a, std::int64_t b) {
+    const std::int64_t q = a / b;
+    return (a % b != 0 && ((a < 0) != (b < 0))) ? q - 1 : q;
+}
+
+// Velocidad de un clip: num/den del medio por cada fotograma de la línea de tiempo (2/1 =
+// el doble de rápido, 1/2 = cámara lenta). Siempre reducida, de kMinSpeed a kMaxSpeed.
+struct Speed {
+    std::int64_t num = 1;
+    std::int64_t den = 1;
+
+    bool normal() const { return num == den; }
+    double value() const { return static_cast<double>(num) / static_cast<double>(den); }
+    friend bool operator==(const Speed&, const Speed&) = default;
+};
+inline constexpr Speed kMinSpeed{1, 10};
+inline constexpr Speed kMaxSpeed{10, 1};
+// Reducida y dentro de los límites (si no se puede, la normal).
+Speed normalizeSpeed(Speed speed);
+// De un número escrito (1,5 → 3/2), con milésimas.
+Speed speedFromValue(double value);
+
 struct Clip {
     ObjectId id = 0;
     ObjectId media = 0;
@@ -261,8 +285,11 @@ struct Clip {
     // Los enlazados se mueven, se copian y se quitan juntos.
     ObjectId link = 0;
     std::int64_t start = 0;    // primer fotograma en la línea de tiempo
-    std::int64_t in = 0;       // desfase dentro del medio
-    std::int64_t length = 0;   // fotogramas (siempre > 0)
+    std::int64_t in = 0;       // desfase dentro del medio (en fotogramas del proyecto)
+    std::int64_t length = 0;   // fotogramas en la línea de tiempo (siempre > 0)
+    // Velocidad (solo clips con medio): `length` fotogramas de la línea de tiempo muestran
+    // mediaSpan(length) del medio. El video y el audio enlazados llevan la misma.
+    Speed speed{};
     ClipTransform transform;   // solo clips de video
     ClipAnimation animation{}; // solo clips de video
     double volumeDb = 0.0;     // solo clips de audio
@@ -280,9 +307,18 @@ struct Clip {
     std::optional<TextClip> text{};
 
     std::int64_t end() const { return start + length; } // primer fotograma excluido
-    std::int64_t out() const { return in + length; }    // fin del tramo en el medio
+    // Fotogramas del medio que pasan en `frames` de la línea de tiempo (con la velocidad).
+    std::int64_t mediaSpan(std::int64_t frames) const {
+        return speed.normal() ? frames : floorDiv(frames * speed.num, speed.den);
+    }
+    std::int64_t out() const { return in + mediaSpan(length); } // fin del tramo en el medio
     // Posición en el medio de un fotograma de la línea de tiempo (la de los keyframes).
-    std::int64_t mediaFrameAt(std::int64_t frame) const { return in + (frame - start); }
+    std::int64_t mediaFrameAt(std::int64_t frame) const { return in + mediaSpan(frame - start); }
+    // Primer fotograma de la línea de tiempo en el que se ve la posición `mediaFrame`.
+    std::int64_t timelineFrameOf(std::int64_t mediaFrame) const {
+        return speed.normal() ? start + (mediaFrame - in)
+                              : start - floorDiv(-(mediaFrame - in) * speed.den, speed.num);
+    }
     bool isEffect() const { return effect.has_value(); }
     bool isText() const { return text.has_value(); }
     // Lee un medio (ni transición-clip ni texto).
@@ -290,6 +326,10 @@ struct Clip {
 
     friend bool operator==(const Clip&, const Clip&) = default;
 };
+
+// Instante del medio (µs) que se ve en el fotograma `frame` de la línea de tiempo, con la
+// velocidad del clip (`rate`: los fps de la secuencia).
+std::int64_t clipMediaTimeUs(const Clip& clip, std::int64_t frame, FrameRate rate);
 
 // Transición en el corte entre dos clips seguidos de una pista de video (A termina
 // justo donde empieza B). Ocupa [corte − before, corte + after): en ese tramo A sigue

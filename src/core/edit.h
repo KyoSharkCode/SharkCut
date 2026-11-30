@@ -137,6 +137,20 @@ bool trimStart(Project& project, ObjectId clip, std::int64_t start);
 std::int64_t limitTrimEnd(const Project& project, ObjectId clip, std::int64_t end);
 bool trimEnd(Project& project, ObjectId clip, std::int64_t end);
 
+// Velocidad de un clip con medio (no una imagen fija) y su enlazado: el mismo tramo del
+// medio en más o menos tiempo, desde el mismo inicio (de kMinSpeed a kMaxSpeed). Con
+// `ripple` (el imán encendido), lo que empieza después de su final, en todas las pistas sin
+// bloquear, y los marcadores y subtítulos, se desplazan con él; si al acortarse el hueco
+// tiene algo de otra pista, se queda el hueco. Sin `ripple` no se mueve nada más: al
+// alargarse llega como mucho al clip siguiente (y se ve menos del medio).
+bool setClipSpeed(Project& project, ObjectId clip, Speed speed, bool ripple);
+
+// Estirar (Ctrl + arrastrar un borde): el mismo tramo del medio en el tiempo que va hasta
+// `frame` desde el otro borde, que no se mueve; cambia la velocidad. limitStretch() da el
+// borde posible (de 0,1× a 10×, sin pisar el clip de al lado).
+std::int64_t limitStretch(const Project& project, ObjectId clip, bool atStart, std::int64_t frame);
+bool stretchClip(Project& project, ObjectId clip, bool atStart, std::int64_t frame);
+
 // Desplaza los clips (y sus enlazados) `delta` fotogramas y, los de tipo `shiftKind`,
 // `trackShift` pistas (+1 = una pista más arriba en video, más abajo en audio),
 // sobrescribiendo lo que haya en el destino. Los enlazados del otro tipo se quedan en

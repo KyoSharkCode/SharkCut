@@ -253,7 +253,8 @@ QString aspectLabel(int w, int h) {
 
 // Mismo tramo del mismo medio (los ids pueden cambiar: dividir crea uno nuevo).
 bool sameTiming(const Clip& a, const Clip& b) {
-    return a.media == b.media && a.start == b.start && a.in == b.in && a.length == b.length;
+    return a.media == b.media && a.start == b.start && a.in == b.in && a.length == b.length &&
+           a.speed == b.speed;
 }
 
 // ¿Se lee lo mismo en las dos pistas? Las dos mitades de un corte cuentan como el clip
@@ -516,6 +517,9 @@ QVariantMap Editor::clipEntry(std::size_t track, const Clip& clip) const {
     entry[QStringLiteral("start")] = static_cast<qint64>(clip.start);
     entry[QStringLiteral("length")] = static_cast<qint64>(clip.length);
     entry[QStringLiteral("in")] = static_cast<qint64>(clip.in);
+    // Velocidad (1 = normal) y el tramo del medio que muestra (para la onda y al estirar).
+    entry[QStringLiteral("speed")] = clip.speed.value();
+    entry[QStringLiteral("mediaSpan")] = static_cast<qint64>(clip.out() - clip.in);
     entry[QStringLiteral("volumeDb")] = clip.volumeDb;
     entry[QStringLiteral("audioStream")] = clip.audioStream;
     sharkcut::ClipTransform placement = clip.transform;
@@ -539,7 +543,7 @@ QVariantMap Editor::clipEntry(std::size_t track, const Clip& clip) const {
         std::vector<std::int64_t> frames;
         for (const auto& keys : clip.animation.keys) {
             for (const sharkcut::Keyframe& k : keys) {
-                const std::int64_t f = clip.start + (k.frame - clip.in);
+                const std::int64_t f = clip.timelineFrameOf(k.frame);
                 if (f >= clip.start && f < clip.end()) {
                     frames.push_back(f);
                 }
@@ -557,8 +561,8 @@ QVariantMap Editor::clipEntry(std::size_t track, const Clip& clip) const {
     QVariantList unchanged;
     if (!clip.animation.empty()) {
         for (const auto& [a, b] : sharkcut::unchangedSpans(clip.animation)) {
-            const std::int64_t from = std::max(clip.start, clip.start + (a - clip.in));
-            const std::int64_t to = std::min(clip.end() - 1, clip.start + (b - clip.in));
+            const std::int64_t from = std::max(clip.start, clip.timelineFrameOf(a));
+            const std::int64_t to = std::min(clip.end() - 1, clip.timelineFrameOf(b));
             if (from < to) {
                 unchanged.append(QVariant(QVariantList{static_cast<qint64>(from),
                                                        static_cast<qint64>(to)}));
@@ -826,6 +830,9 @@ QVariantMap Editor::selectedClip() const {
     const MediaItem* item = p.findMedia(first->media);
     // Imagen fija (o texto): su duración se cambia desde Propiedades.
     result[QStringLiteral("still")] = (item && item->still) || first->isText();
+    // Velocidad: solo los clips que leen un medio que no es una imagen fija.
+    result[QStringLiteral("speed")] = first->speed.value();
+    result[QStringLiteral("speedEditable")] = first->hasMedia() && item && !item->still;
     result[QStringLiteral("name")] =
         item ? QString::fromStdString(item->name) : QStringLiteral("?");
     if (first->isText()) {
@@ -3157,6 +3164,23 @@ void Editor::trimEnd(qint64 clipId, qint64 frame) {
     });
 }
 
+void Editor::setClipSpeed(qint64 clipId, double speed, bool ripple) {
+    const sharkcut::Speed value = sharkcut::speedFromValue(speed);
+    edit(QStringLiteral("Velocidad del clip"), [clipId, value, ripple](Project& p) {
+        return sharkcut::setClipSpeed(p, static_cast<ObjectId>(clipId), value, ripple);
+    });
+}
+
+void Editor::stretchClip(qint64 clipId, bool atStart, qint64 frame) {
+    edit(QStringLiteral("Estirar el clip"), [clipId, atStart, frame](Project& p) {
+        return sharkcut::stretchClip(p, static_cast<ObjectId>(clipId), atStart, frame);
+    });
+}
+
+qint64 Editor::limitStretch(qint64 clipId, bool atStart, qint64 frame) const {
+    return sharkcut::limitStretch(project(), static_cast<ObjectId>(clipId), atStart, frame);
+}
+
 qint64 Editor::limitTrimStart(qint64 clipId, qint64 frame) const {
     return sharkcut::limitTrimStart(project(), static_cast<ObjectId>(clipId), frame);
 }
@@ -3495,8 +3519,7 @@ void Editor::detectKeyColor(qint64 clipId, bool fallbackToGreen) {
     // El fotograma que se ve, o el primero del clip si el cabezal está fuera de él.
     const std::int64_t frame =
         std::clamp<std::int64_t>(m_currentFrame, clip->start, clip->end() - 1);
-    const std::int64_t us = sharkcut::frameToMicroseconds(clip->in + (frame - clip->start),
-                                                          project().settings.frameRate);
+    const std::int64_t us = project().mediaTimeUs(*clip, frame);
     const std::string path = item->path;
     const quint64 projectUid = m_activeProject;
     m_detectingKey = true;

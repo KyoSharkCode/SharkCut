@@ -119,7 +119,7 @@ void Editor::goToKeyframe(qint64 clipId, const QString& property, int direction)
     }
     if (best) {
         pause();
-        seek(clip->start + (*best - clip->in));
+        seek(clip->timelineFrameOf(*best));
     }
 }
 

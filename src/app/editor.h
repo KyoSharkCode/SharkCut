@@ -471,6 +471,12 @@ public:
     Q_INVOKABLE void trimEnd(qint64 clipId, qint64 frame);
     Q_INVOKABLE qint64 limitTrimStart(qint64 clipId, qint64 frame) const;
     Q_INVOKABLE qint64 limitTrimEnd(qint64 clipId, qint64 frame) const;
+    // Velocidad del clip y su enlazado (de 0,1 a 10; 1 = normal). Con `ripple` (el imán
+    // encendido) lo que va detrás se mueve con su final; sin él no se mueve nada.
+    Q_INVOKABLE void setClipSpeed(qint64 clipId, double speed, bool ripple);
+    // Ctrl + arrastrar un borde: el mismo contenido hasta `frame` (cambia la velocidad).
+    Q_INVOKABLE void stretchClip(qint64 clipId, bool atStart, qint64 frame);
+    Q_INVOKABLE qint64 limitStretch(qint64 clipId, bool atStart, qint64 frame) const;
     // Mueve el clip (o toda la selección, si el clip está en ella) `delta` fotogramas y,
     // los clips del tipo de `clipId`, `trackShift` pistas (+1 = V2 → V3 o A1 → A2).
     Q_INVOKABLE void moveClips(qint64 clipId, qint64 delta, int trackShift = 0);

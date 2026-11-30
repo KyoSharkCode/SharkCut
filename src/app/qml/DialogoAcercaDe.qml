@@ -8,7 +8,7 @@ Popup {
     id: dialogo
 
     // Página de Ko-fi para apoyar SharkCut. Mientras esté vacía, no se muestra el botón.
-    readonly property string enlaceKofi: ""
+    readonly property string enlaceKofi: "https://ko-fi.com/kyosumi"
     readonly property string repositorio: "https://github.com/KyoSharkCode/SharkCut"
 
     parent: Overlay.overlay

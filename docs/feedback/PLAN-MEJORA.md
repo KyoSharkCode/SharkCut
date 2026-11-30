@@ -558,8 +558,9 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 - **Nota:** conviene hacerlo con el logo nuevo (M8) para que la aleta sea la misma.
 - **Para:** 0.2.0 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
 - **Hecho:** el tirador del cabezal en LineaTiempo.qml es la aleta del logo (Trazos
-  «aleta», 22 px de ancho como el cuadrito de antes) en `Theme.cabezal`, con el centro de
-  su base sobre la línea y la punta hacia atrás.
+  «aleta», 28 px de rejilla) en `Theme.cabezal`, volteada para que la punta quede hacia
+  atrás mientras el cabezal avanza a la derecha (petición de Kyo: si no, «camina de
+  espaldas»), con el centro de su base sobre la línea, que empieza en ella y no la cruza.
 
 ### M14 · Propiedades con una pestaña por efecto · FB-036 · M
 - **Hacer:** organizar Propiedades en pestañas: la de base (posición, escala, rotación,

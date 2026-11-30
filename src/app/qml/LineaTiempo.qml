@@ -2047,22 +2047,29 @@ Rectangle {
                             width: 1
                             height: vista.height
                             z: 7
+                            // Línea: empieza en la base de la aleta (no la atraviesa).
                             Rectangle {
                                 x: -1
+                                y: aletaCabezal.base - 1
                                 width: 2
-                                height: parent.height
+                                height: parent.height - y
                                 color: Theme.cabezal
                             }
-                            // Tirador: la aleta del logo (Trazos «aleta», rejilla de 24),
-                            // con el centro de su base sobre la línea y la punta arriba.
+                            // Tirador: la aleta del logo (Trazos «aleta», rejilla de 24) volteada,
+                            // con la punta hacia atrás según avanza el cabezal (como un tiburón
+                            // que nada hacia la derecha) y el centro de su base sobre la línea.
                             Shape {
                                 id: aletaCabezal
-                                readonly property real k: 22 / 24
-                                x: -10.75 * k
+                                readonly property real k: 28 / 24
+                                // Dónde queda la base, bajo el borde de la regla.
+                                readonly property real base: y + 18.76 * k
+                                // Centro de la base en la rejilla: x = 10,75; volteada, 24 − 10,75.
+                                x: -13.25 * k
                                 y: 1 - 3.4 * k // la punta, un píxel por debajo del borde de la regla
                                 width: 24 * k
                                 height: 24 * k
                                 preferredRendererType: Shape.CurveRenderer
+                                transform: Scale { origin.x: aletaCabezal.width / 2; xScale: -1 }
                                 ShapePath {
                                     scale: Qt.size(aletaCabezal.k, aletaCabezal.k)
                                     strokeColor: "transparent"

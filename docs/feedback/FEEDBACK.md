@@ -615,7 +615,10 @@ Formato y estados: ver [README.md](README.md).
   arrastrar su borde.
 - **Decisión (Kyo):** las rampas de velocidad serán un efecto aparte que se aplica y se
   ajusta como los demás efectos.
-- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), B5)
+- **Decisión (Kyo, 2026-11-30):** la velocidad constante entra en la 0.2.0 (de 0,1× a 10×,
+  el sonido cambia de tono, rizo si el imán está encendido, Ctrl + arrastrar el borde para
+  estirar); las rampas y conservar el tono, en la 0.2.2.
+- **Estado:** En el plan ([PLAN-MEJORA.md](PLAN-MEJORA.md), M29, M30 y M32)
 
 <a id="fb-039"></a>
 ### FB-039 · Atajos de teclado personalizables

@@ -5,7 +5,7 @@ de pruebas ([FEEDBACK.md](feedback/FEEDBACK.md)), organizado en
 [PLAN-MEJORA.md](feedback/PLAN-MEJORA.md), donde está el detalle de cada punto (su código,
 p. ej. M19, lleva a él).
 
-Las próximas versiones salen de dos o tres puntos cada una; la siguiente es la 0.2.0. Lo
+Las próximas versiones salen de dos o tres puntos cada una; la siguiente es la 0.2.1. Lo
 que aún no tiene versión («Más adelante») puede cambiar de orden con el feedback nuevo. La página de descarga lo muestra en `web/roadmap.html`: al cambiar este archivo,
 actualizar también esa página.
 
@@ -14,14 +14,6 @@ actualizar también esa página.
 ---
 
 ## Próximas versiones
-
-### 0.2.0 · Nueva aleta, atajos a tu gusto y velocidad
-| Punto | Qué trae | Tamaño |
-|-------|----------|--------|
-| M8 | Logo nuevo: la aleta de tiburón entre olas. | Medio |
-| M13 | Cabezal con forma de aleta (la misma del logo). | Pequeño |
-| M18 | Atajos de teclado personalizables. | Medio |
-| M29 | Velocidad de los clips: de 0,1× a 10×, también con Ctrl + arrastrar el borde. | Grande |
 
 ### 0.2.1 · Propiedades a fondo
 | Punto | Qué trae | Tamaño |
@@ -92,6 +84,12 @@ Cambios grandes o comodidades que pueden esperar.
 ---
 
 ## Versiones publicadas
+
+### 0.2.0 · 2026-11-30
+- Logo nuevo: la aleta de tiburón entre olas (M8).
+- Cabezal con forma de aleta (M13).
+- Atajos de teclado personalizables (M18).
+- Velocidad de los clips, de 0,1× a 10×, también con Ctrl + arrastrar el borde (M29).
 
 ### 0.1.9 · 2026-11-30
 - Fade de entrada, de salida y de corte, como clip o pegado a los clips (M1).

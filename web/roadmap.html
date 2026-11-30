@@ -162,19 +162,6 @@
   </div>
 
   <ol class="ruta" id="ruta">
-    <li class="parada salto" data-version="0.2.0">
-      <div class="marcador"></div>
-      <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.0</span><span class="chip">Gran salto</span></div>
-        <p class="tema">Nueva aleta, atajos a tu gusto y velocidad 🦈</p>
-        <ul class="puntos">
-          <li><b>Logo renovado:</b> una aleta de tiburón entre olas, reconocible hasta en la barra de tareas.</li>
-          <li><b>Cabezal con forma de aleta,</b> la misma del logo, nadando hacia delante.</li>
-          <li><b>Atajos de teclado personalizables,</b> ideales para teclados compactos.</li>
-          <li><b>Velocidad de los clips:</b> acelera o ralentiza de 0,1× a 10×, o estira el clip con Ctrl + arrastrar su borde.</li>
-        </ul>
-      </div>
-    </li>
     <li class="parada" data-version="0.2.1">
       <div class="marcador"></div>
       <div class="tarjeta">
@@ -286,6 +273,15 @@
   <h2>Ya publicadas ✨</h2>
   <div class="historial">
     <details open>
+      <summary>0.2.0 <span class="fecha">30 de noviembre de 2026</span></summary>
+      <ul>
+        <li>Logo renovado: una aleta de tiburón entre olas, reconocible hasta en la barra de tareas.</li>
+        <li>Cabezal con forma de aleta, nadando hacia delante mientras reproduces.</li>
+        <li>Atajos de teclado personalizables, ideales para teclados compactos.</li>
+        <li>Velocidad de los clips: acelera o ralentiza de 0,1× a 10×, o estira un clip con Ctrl + arrastrar su borde.</li>
+      </ul>
+    </details>
+    <details>
       <summary>0.1.9 <span class="fecha">30 de noviembre de 2026</span></summary>
       <ul>
         <li>Fundidos de entrada y de salida: el clip aparece desde negro o se va a negro, en su pista o pegado a tus clips.</li>
@@ -428,7 +424,7 @@
   }
 
   // Sin conexión con GitHub se queda con la última versión conocida al escribir la página.
-  marcar("0.1.9");
+  marcar("0.2.0");
   fetch("https://api.github.com/repos/KyoSharkCode/SharkCut/releases/latest")
     .then((r) => r.ok ? r.json() : Promise.reject(r.status))
     .then((release) => marcar(release.tag_name.replace(/^v/, "")))

@@ -4,6 +4,7 @@
 // Todo es independiente de la GPU; el compositor traduce el estado a un shader.
 
 #include "core/easing.h"
+#include "core/i18n.h"
 
 #include <array>
 #include <cstdint>
@@ -37,9 +38,9 @@ struct TransitionVariantInfo {
 };
 
 inline constexpr std::array<TransitionVariantInfo, 3> kTransitionVariants{{
-    {TransitionVariant::In, "in", "Entrada"},
-    {TransitionVariant::Out, "out", "Salida"},
-    {TransitionVariant::Cut, "cut", "Corte"},
+    {TransitionVariant::In, "in", QT_TRANSLATE_NOOP("Transiciones", "Entrada")},
+    {TransitionVariant::Out, "out", QT_TRANSLATE_NOOP("Transiciones", "Salida")},
+    {TransitionVariant::Cut, "cut", QT_TRANSLATE_NOOP("Transiciones", "Corte")},
 }};
 
 const TransitionVariantInfo& transitionVariantInfo(TransitionVariant variant);
@@ -65,31 +66,31 @@ struct TransitionInfo {
 inline constexpr std::array<TransitionInfo, 7> kTransitions{{
     {TransitionType::FadeToBlack,
      "fade-to-black",
-     "Fade to Black",
+     QT_TRANSLATE_NOOP("Transiciones", "Fade to Black"),
      {TransitionType::FadeToBlack, 30, 0.5, 0.0, Easing::EaseInOutSine}},
     {TransitionType::PanLeft,
      "pan-left",
-     "Pan (Left)",
+     QT_TRANSLATE_NOOP("Transiciones", "Pan (Left)"),
      {TransitionType::PanLeft, 24, 1.0, 0.7, Easing::EaseInOutExpo}},
     {TransitionType::Rotate,
      "rotate",
-     "Rotate",
+     QT_TRANSLATE_NOOP("Transiciones", "Rotate"),
      {TransitionType::Rotate, 30, 0.6, 0.6, Easing::EaseInOutExpo}},
     {TransitionType::ShakeDistort,
      "shake-distort",
-     "Shake & Distort",
+     QT_TRANSLATE_NOOP("Transiciones", "Shake & Distort"),
      {TransitionType::ShakeDistort, 24, 0.6, 0.5, Easing::EaseInOutSine}},
     {TransitionType::ZoomIn,
      "zoom-in",
-     "Zoom In",
+     QT_TRANSLATE_NOOP("Transiciones", "Zoom In"),
      {TransitionType::ZoomIn, 30, 0.6, 0.6, Easing::EaseInOutExpo}},
     {TransitionType::ZoomOut,
      "zoom-out",
-     "Zoom Out",
+     QT_TRANSLATE_NOOP("Transiciones", "Zoom Out"),
      {TransitionType::ZoomOut, 30, 0.6, 0.6, Easing::EaseInOutExpo}},
     {TransitionType::ZoomRotateOut,
      "zoom-rotate-out",
-     "Zoom & Rotate Out",
+     QT_TRANSLATE_NOOP("Transiciones", "Zoom & Rotate Out"),
      {TransitionType::ZoomRotateOut, 30, 0.6, 0.6, Easing::EaseInOutExpo}},
 }};
 

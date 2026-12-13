@@ -1,5 +1,6 @@
 #include "media/timeline_audio.h"
 
+#include "core/i18n.h"
 #include "media/audio_decoder.h"
 #include "media/media_error.h"
 
@@ -20,7 +21,7 @@ constexpr std::int64_t kOpenAhead = 2 * kAudioSampleRate;
 
 TimelineAudioSource::TimelineAudioSource(Project project) : m_project(std::move(project)) {
     if (!m_project.hasAudibleAudio()) {
-        throw MediaError("La línea de tiempo no tiene audio");
+        throw MediaError(trText("Media", "La línea de tiempo no tiene audio"));
     }
     m_info.streamIndex = 0;
     m_info.codec = "mezcla";

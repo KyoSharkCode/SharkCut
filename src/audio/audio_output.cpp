@@ -1,5 +1,6 @@
 #include "audio/audio_output.h"
 
+#include "core/i18n.h"
 #include "media/audio_decoder.h"
 
 #include <miniaudio.h>
@@ -106,7 +107,7 @@ AudioOutput::AudioOutput(Device device) : d(std::make_unique<Impl>()) {
     const bool useNull = device == Device::Null;
     if (ma_context_init(useNull ? nullBackend : nullptr, useNull ? 1u : 0u, nullptr, &d->context) !=
         MA_SUCCESS) {
-        throw std::runtime_error("No se pudo iniciar el sistema de audio");
+        throw std::runtime_error(trText("Audio", "No se pudo iniciar el sistema de audio"));
     }
     d->contextReady = true;
 
@@ -117,14 +118,14 @@ AudioOutput::AudioOutput(Device device) : d(std::make_unique<Impl>()) {
     config.dataCallback = &Impl::onData;
     config.pUserData = d.get();
     if (ma_device_init(&d->context, &config, &d->device) != MA_SUCCESS) {
-        throw std::runtime_error("No se pudo abrir el dispositivo de audio");
+        throw std::runtime_error(trText("Audio", "No se pudo abrir el dispositivo de audio"));
     }
     d->deviceReady = true;
     d->latency = static_cast<int>(d->device.playback.internalPeriodSizeInFrames *
                                   d->device.playback.internalPeriods);
 
     if (ma_device_start(&d->device) != MA_SUCCESS) {
-        throw std::runtime_error("No se pudo iniciar el dispositivo de audio");
+        throw std::runtime_error(trText("Audio", "No se pudo iniciar el dispositivo de audio"));
     }
 }
 

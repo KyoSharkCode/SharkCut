@@ -1,5 +1,6 @@
 #include "audio/sound_preview.h"
 
+#include "core/i18n.h"
 #include "media/audio_decoder.h"
 
 #include <miniaudio.h>
@@ -62,7 +63,7 @@ SoundPreview::SoundPreview(AudioOutput::Device device) : d(std::make_unique<Impl
     const bool useNull = device == AudioOutput::Device::Null;
     if (ma_context_init(useNull ? nullBackend : nullptr, useNull ? 1u : 0u, nullptr, &d->context) !=
         MA_SUCCESS) {
-        throw std::runtime_error("No se pudo iniciar el sistema de audio");
+        throw std::runtime_error(trText("Audio", "No se pudo iniciar el sistema de audio"));
     }
     d->contextReady = true;
     ma_device_config config = ma_device_config_init(ma_device_type_playback);
@@ -72,11 +73,11 @@ SoundPreview::SoundPreview(AudioOutput::Device device) : d(std::make_unique<Impl
     config.dataCallback = &Impl::onData;
     config.pUserData = d.get();
     if (ma_device_init(&d->context, &config, &d->device) != MA_SUCCESS) {
-        throw std::runtime_error("No se pudo abrir el dispositivo de audio");
+        throw std::runtime_error(trText("Audio", "No se pudo abrir el dispositivo de audio"));
     }
     d->deviceReady = true;
     if (ma_device_start(&d->device) != MA_SUCCESS) {
-        throw std::runtime_error("No se pudo iniciar el dispositivo de audio");
+        throw std::runtime_error(trText("Audio", "No se pudo iniciar el dispositivo de audio"));
     }
 }
 
@@ -94,7 +95,7 @@ void SoundPreview::play(const std::string& path) {
         }
     } catch (const std::exception&) {
         stop();
-        throw std::runtime_error("No se pudo abrir el sonido");
+        throw std::runtime_error(trText("Audio", "No se pudo abrir el sonido"));
     }
     std::lock_guard lock(d->mutex);
     d->samples = std::move(samples);

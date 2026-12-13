@@ -3,6 +3,7 @@
 #include "core/clip_preset.h"
 
 #include "core/edit.h"
+#include "core/i18n.h"
 
 #include <nlohmann/json.hpp>
 
@@ -30,7 +31,7 @@ json rateToJson(FrameRate rate) {
 FrameRate rateFromJson(const json& value) {
     const FrameRate rate{value.at(0).get<std::int64_t>(), value.at(1).get<std::int64_t>()};
     if (rate.num <= 0 || rate.den <= 0 || rate.num > kMaxRatePart || rate.den > kMaxRatePart) {
-        throw ProjectError("Velocidad de fotogramas no válida en el proyecto");
+        throw ProjectError(trText("Project", "Velocidad de fotogramas no válida en el proyecto"));
     }
     return rate;
 }
@@ -67,7 +68,7 @@ using IdSet = std::set<ObjectId>;
 
 void claim(IdSet& ids, ObjectId id) {
     if (id == 0 || !ids.insert(id).second) {
-        throw ProjectError("Identificador repetido o no válido en el proyecto");
+        throw ProjectError(trText("Project", "Identificador repetido o no válido en el proyecto"));
     }
 }
 
@@ -76,10 +77,11 @@ void claim(IdSet& ids, ObjectId id) {
 void validateSequence(Project& project, int version, IdSet& ids) {
     const ProjectSettings& s = project.settings;
     if (s.width <= 0 || s.height <= 0 || s.width > kMaxCanvas || s.height > kMaxCanvas) {
-        throw ProjectError("Resolución no válida en el proyecto");
+        throw ProjectError(trText("Project", "Resolución no válida en el proyecto"));
     }
     if (project.trackCount(TrackKind::Video) == 0 || project.trackCount(TrackKind::Audio) == 0) {
-        throw ProjectError("El proyecto debe tener al menos una pista de video y una de audio");
+        throw ProjectError(
+            trText("Project", "El proyecto debe tener al menos una pista de video y una de audio"));
     }
     // Primero las de video (de V1 hacia arriba) y después las de audio.
     std::stable_partition(project.tracks.begin(), project.tracks.end(),
@@ -89,13 +91,15 @@ void validateSequence(Project& project, int version, IdSet& ids) {
             claim(ids, clip.id);
             const MediaItem* item = clip.hasMedia() ? project.findMedia(clip.media) : nullptr;
             if (clip.hasMedia() && !item) {
-                throw ProjectError("Un clip hace referencia a un medio que no existe");
+                throw ProjectError(
+                    trText("Project", "Un clip hace referencia a un medio que no existe"));
             }
             // Una imagen fija (o un texto) se alarga también hacia la izquierda: su `in`
             // puede ser < 0.
             const bool stretches = clip.isText() || (item && item->still);
             if (clip.length <= 0 || clip.start < 0 || (clip.in < 0 && !stretches)) {
-                throw ProjectError("Clip con posición o duración no válida en el proyecto");
+                throw ProjectError(
+                    trText("Project", "Clip con posición o duración no válida en el proyecto"));
             }
         }
         for (Clip& clip : track.clips) {
@@ -112,7 +116,8 @@ void validateSequence(Project& project, int version, IdSet& ids) {
                   [](const Clip& a, const Clip& b) { return a.start < b.start; });
         for (std::size_t i = 1; i < track.clips.size(); ++i) {
             if (track.clips[i].start < track.clips[i - 1].end()) {
-                throw ProjectError("Hay clips solapados en una pista del proyecto");
+                throw ProjectError(
+                    trText("Project", "Hay clips solapados en una pista del proyecto"));
             }
         }
         for (Transition& t : track.transitions) {
@@ -136,7 +141,8 @@ void validateSequence(Project& project, int version, IdSet& ids) {
         for (Caption& c : track.captions) {
             claim(ids, c.id);
             if (c.length <= 0 || c.start < 0) {
-                throw ProjectError("Subtítulo con posición o duración no válida en el proyecto");
+                throw ProjectError(trText(
+                    "Project", "Subtítulo con posición o duración no válida en el proyecto"));
             }
             if (c.style) {
                 c.style = clampCaptionStyle(*c.style);
@@ -149,7 +155,8 @@ void validateSequence(Project& project, int version, IdSet& ids) {
                          [](const Caption& a, const Caption& b) { return a.start < b.start; });
         for (std::size_t i = 1; i < track.captions.size(); ++i) {
             if (track.captions[i].start < track.captions[i - 1].end()) {
-                throw ProjectError("Hay subtítulos solapados en una pista del proyecto");
+                throw ProjectError(
+                    trText("Project", "Hay subtítulos solapados en una pista del proyecto"));
             }
         }
     }
@@ -166,14 +173,14 @@ void validate(Document& document, int version) {
     for (const MediaItem& item : document.media) {
         claim(ids, item.id);
         if (item.durationUs < 0) {
-            throw ProjectError("Duración de medio no válida en el proyecto");
+            throw ProjectError(trText("Project", "Duración de medio no válida en el proyecto"));
         }
     }
     for (const Folder& folder : document.folders) {
         claim(ids, folder.id);
     }
     if (document.sequences.empty()) {
-        throw ProjectError("El proyecto no tiene ninguna secuencia");
+        throw ProjectError(trText("Project", "El proyecto no tiene ninguna secuencia"));
     }
     for (Sequence& sequence : document.sequences) {
         claim(ids, sequence.id);
@@ -246,7 +253,8 @@ Transition transitionFromJson(const json& value) {
     const auto info = std::find_if(kTransitions.begin(), kTransitions.end(),
                                    [&type](const TransitionInfo& i) { return i.id == type; });
     if (info == kTransitions.end()) {
-        throw ProjectError("Transición desconocida en el proyecto: " + type);
+        throw ProjectError(
+            fillArgs(trText("Project", "Transición desconocida en el proyecto: %1"), {type}));
     }
     t.params = info->defaults;
     t.params.intensity = value.value("intensity", t.params.intensity);
@@ -281,7 +289,8 @@ TransitionParams effectFromJson(const json& value) {
     const auto info = std::find_if(kTransitions.begin(), kTransitions.end(),
                                    [&type](const TransitionInfo& i) { return i.id == type; });
     if (info == kTransitions.end()) {
-        throw ProjectError("Transición desconocida en el proyecto: " + type);
+        throw ProjectError(
+            fillArgs(trText("Project", "Transición desconocida en el proyecto: %1"), {type}));
     }
     TransitionParams p = info->defaults;
     p.durationFrames = std::max<std::int64_t>(2, value.value("duration", p.durationFrames));
@@ -664,7 +673,8 @@ std::vector<Track> tracksFromJson(const json& value) {
         } else if (kind == "audio") {
             track.kind = TrackKind::Audio;
         } else {
-            throw ProjectError("Tipo de pista desconocido: " + kind);
+            throw ProjectError(
+                fillArgs(trText("Project", "Tipo de pista desconocido: %1"), {kind}));
         }
         track.hidden = track.kind == TrackKind::Video && entry.value("hidden", false);
         track.muted = track.kind == TrackKind::Audio && entry.value("muted", false);
@@ -794,7 +804,7 @@ std::string documentToJson(const Document& document, const std::filesystem::path
     try {
         return root.dump(2) + "\n";
     } catch (const json::exception&) {
-        throw ProjectError("El proyecto contiene texto que no es UTF-8 válido");
+        throw ProjectError(trText("Project", "El proyecto contiene texto que no es UTF-8 válido"));
     }
 }
 
@@ -806,10 +816,11 @@ LoadedDocument documentFromJson(std::string_view text, const std::filesystem::pa
         const json root = json::parse(text.begin(), text.end());
         version = root.at("version").get<int>();
         if (version > kProjectFileVersion) {
-            throw ProjectError("Este proyecto se guardó con una versión más nueva de SharkCut");
+            throw ProjectError(
+                trText("Project", "Este proyecto se guardó con una versión más nueva de SharkCut"));
         }
         if (version < 1) {
-            throw ProjectError("Versión de proyecto no válida");
+            throw ProjectError(trText("Project", "Versión de proyecto no válida"));
         }
 
         const std::filesystem::path dir = projectDir(projectFile);
@@ -841,8 +852,8 @@ LoadedDocument documentFromJson(std::string_view text, const std::filesystem::pa
         if (version < 4) {
             // Antes de la versión 4 había una sola secuencia, en la raíz del archivo.
             Sequence sequence;
-            sequence.name =
-                projectFile.empty() ? std::string("Secuencia 1") : utf8FromPath(projectFile.stem());
+            sequence.name = projectFile.empty() ? trText("Project", "Secuencia 1")
+                                                : utf8FromPath(projectFile.stem());
             sequence.settings = settingsFromJson(root.at("settings"));
             sequence.tracks = tracksFromJson(root.at("tracks"));
             document.sequences.push_back(std::move(sequence));
@@ -875,7 +886,8 @@ LoadedDocument documentFromJson(std::string_view text, const std::filesystem::pa
             loaded.workspace.activeSequence = root.value("activeSequence", ObjectId{0});
         }
     } catch (const json::exception& e) {
-        throw ProjectError(std::string("El archivo de proyecto está dañado (") + e.what() + ")");
+        throw ProjectError(
+            fillArgs(trText("Project", "El archivo de proyecto está dañado (%1)"), {e.what()}));
     }
     if (version < 4) {
         // La secuencia necesita un id que no use nada más del archivo.
@@ -910,7 +922,7 @@ LoadedDocument documentFromJson(std::string_view text, const std::filesystem::pa
 }
 
 std::string projectToJson(const Project& project, const std::filesystem::path& projectFile) {
-    const Document document = documentFromProject(project, "Secuencia 1");
+    const Document document = documentFromProject(project, trText("Project", "Secuencia 1"));
     return documentToJson(document, projectFile,
                           {{document.sequences.front().id}, document.sequences.front().id});
 }
@@ -934,7 +946,8 @@ void writeAtomically(const std::string& text, const std::filesystem::path& file)
         if (!out) {
             std::error_code ignored;
             std::filesystem::remove(temp, ignored);
-            throw ProjectError("No se pudo escribir el proyecto en " + utf8FromPath(file));
+            throw ProjectError(fillArgs(trText("Project", "No se pudo escribir el proyecto en %1"),
+                                        {utf8FromPath(file)}));
         }
     }
     std::error_code error;
@@ -942,18 +955,21 @@ void writeAtomically(const std::string& text, const std::filesystem::path& file)
     if (error) {
         std::error_code ignored;
         std::filesystem::remove(temp, ignored);
-        throw ProjectError("No se pudo guardar el proyecto en " + utf8FromPath(file));
+        throw ProjectError(fillArgs(trText("Project", "No se pudo guardar el proyecto en %1"),
+                                    {utf8FromPath(file)}));
     }
 }
 
 std::string readFile(const std::filesystem::path& file) {
     std::ifstream in(file, std::ios::binary);
     if (!in) {
-        throw ProjectError("No se pudo abrir el proyecto " + utf8FromPath(file));
+        throw ProjectError(
+            fillArgs(trText("Project", "No se pudo abrir el proyecto %1"), {utf8FromPath(file)}));
     }
     std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
     if (in.bad()) {
-        throw ProjectError("No se pudo leer el proyecto " + utf8FromPath(file));
+        throw ProjectError(
+            fillArgs(trText("Project", "No se pudo leer el proyecto %1"), {utf8FromPath(file)}));
     }
     return text;
 }

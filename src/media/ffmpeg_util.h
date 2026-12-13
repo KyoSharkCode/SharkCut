@@ -50,6 +50,8 @@ using SwsPtr = std::unique_ptr<struct SwsContext, SwsDeleter>;
 std::string errorString(int code);
 
 // Lanza MediaError con `what` y el texto del error si `code` es negativo.
+// `what` is a literal marked with QT_TRANSLATE_NOOP("Media", …): it is translated only
+// when the error is thrown, so the check costs nothing on the normal path.
 void check(int code, const char* what);
 
 // Abre un archivo y lee la información de sus flujos. Lanza MediaError si falla.

@@ -1,5 +1,6 @@
 #include "media/proxy.h"
 
+#include "core/i18n.h"
 #include "core/project_file.h"
 #include "media/ffmpeg_util.h"
 #include "media/media_error.h"
@@ -60,11 +61,11 @@ struct ProxyOutput {
             if (r == AVERROR(EAGAIN) || r == AVERROR_EOF) {
                 return;
             }
-            ff::check(r, "Error al codificar el proxy");
+            ff::check(r, QT_TRANSLATE_NOOP("Media", "Error al codificar el proxy"));
             av_packet_rescale_ts(packet.get(), enc->time_base, stream->time_base);
             packet->stream_index = stream->index;
             ff::check(av_interleaved_write_frame(out.get(), packet.get()),
-                      "Error al escribir el proxy");
+                      QT_TRANSLATE_NOOP("Media", "Error al escribir el proxy"));
         }
     }
 };
@@ -88,7 +89,7 @@ void writeProxy(const std::string& source, const std::string& target,
     // ser ligero, p. ej. una intro animada).
     const AVPixFmtDescriptor* desc = av_pix_fmt_desc_get(av_get_pix_fmt(info.pixelFormat.c_str()));
     if (desc && (desc->flags & AV_PIX_FMT_FLAG_ALPHA)) {
-        throw MediaError("Los videos con transparencia no usan proxy");
+        throw MediaError(trText("Media", "Los videos con transparencia no usan proxy"));
     }
     const int height = std::min(kProxyHeight, info.height) & ~1;
     const int width = std::max(2, static_cast<int>(static_cast<std::int64_t>(info.width) * height /
@@ -144,23 +145,25 @@ void writeProxy(const std::string& source, const std::string& target,
             }
         }
         if (!o.enc) {
-            throw MediaError("No hay ningún codificador H.264 para crear el proxy");
+            throw MediaError(
+                trText("Media", "No hay ningún codificador H.264 para crear el proxy"));
         }
         o.stream = avformat_new_stream(o.out.get(), nullptr);
         ff::check(avcodec_parameters_from_context(o.stream->codecpar, o.enc.get()),
-                  "No se pudo configurar el proxy");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo configurar el proxy"));
         o.stream->time_base = o.enc->time_base;
         o.stream->avg_frame_rate = o.enc->framerate;
         ff::check(avio_open(&o.out->pb, tempUtf8.c_str(), AVIO_FLAG_WRITE),
-                  "No se pudo crear el archivo del proxy");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo crear el archivo del proxy"));
         ff::check(avformat_write_header(o.out.get(), nullptr),
-                  "No se pudo escribir la cabecera del proxy");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo escribir la cabecera del proxy"));
         o.headerWritten = true;
 
         o.frame->format = o.enc->pix_fmt;
         o.frame->width = width;
         o.frame->height = height;
-        ff::check(av_frame_get_buffer(o.frame.get(), 0), "Sin memoria para el proxy");
+        ff::check(av_frame_get_buffer(o.frame.get(), 0),
+                  QT_TRANSLATE_NOOP("Media", "Sin memoria para el proxy"));
 
         const std::int64_t total = std::max<std::int64_t>(1, info.frameCount);
         std::int64_t done = 0;
@@ -179,20 +182,21 @@ void writeProxy(const std::string& source, const std::string& target,
                                              AV_PIX_FMT_NV12, width, height, o.enc->pix_fmt,
                                              SWS_BILINEAR, nullptr, nullptr, nullptr));
             if (!o.sws) {
-                throw MediaError("No se pudo preparar la conversión del proxy");
+                throw MediaError(trText("Media", "No se pudo preparar la conversión del proxy"));
             }
             const int* coefficients = sws_getCoefficients(
                 decoded->matrix == ColorMatrix::Bt601 ? SWS_CS_ITU601 : SWS_CS_ITU709);
             sws_setColorspaceDetails(o.sws.get(), coefficients, decoded->fullRange ? 1 : 0,
                                      sws_getCoefficients(SWS_CS_ITU709), 0, 0, 1 << 16, 1 << 16);
-            ff::check(av_frame_make_writable(o.frame.get()), "Sin memoria para el proxy");
+            ff::check(av_frame_make_writable(o.frame.get()),
+                      QT_TRANSLATE_NOOP("Media", "Sin memoria para el proxy"));
             const std::uint8_t* src[4] = {decoded->y.data(), decoded->uv.data(), nullptr, nullptr};
             const int srcStride[4] = {decoded->width, decoded->uvWidth() * 2, 0, 0};
             sws_scale(o.sws.get(), src, srcStride, 0, decoded->height, o.frame->data,
                       o.frame->linesize);
             o.frame->pts = decoded->index;
             ff::check(avcodec_send_frame(o.enc.get(), o.frame.get()),
-                      "Error al codificar el proxy");
+                      QT_TRANSLATE_NOOP("Media", "Error al codificar el proxy"));
             o.drain();
             ++done;
             if (progress && (done % 30 == 0)) {
@@ -202,7 +206,8 @@ void writeProxy(const std::string& source, const std::string& target,
         if (!cancelled) {
             avcodec_send_frame(o.enc.get(), nullptr);
             o.drain();
-            ff::check(av_write_trailer(o.out.get()), "No se pudo cerrar el proxy");
+            ff::check(av_write_trailer(o.out.get()),
+                      QT_TRANSLATE_NOOP("Media", "No se pudo cerrar el proxy"));
             if (progress) {
                 progress(total, total);
             }
@@ -213,13 +218,13 @@ void writeProxy(const std::string& source, const std::string& target,
     }
     if (cancelled) {
         removeTemp();
-        throw MediaError("Proxy cancelado");
+        throw MediaError(trText("Media", "Proxy cancelado"));
     }
     std::error_code error;
     std::filesystem::rename(tempPath, finalPath, error);
     if (error) {
         std::filesystem::remove(tempPath, error);
-        throw MediaError("No se pudo guardar el proxy");
+        throw MediaError(trText("Media", "No se pudo guardar el proxy"));
     }
 }
 

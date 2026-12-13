@@ -1,5 +1,6 @@
 #include "media/mp4_writer.h"
 
+#include "core/i18n.h"
 #include "media/audio_decoder.h"
 #include "media/ffmpeg_util.h"
 #include "media/media_error.h"
@@ -112,11 +113,11 @@ struct Mp4Writer::Impl {
             if (r == AVERROR(EAGAIN) || r == AVERROR_EOF) {
                 return;
             }
-            ff::check(r, "Error al codificar");
+            ff::check(r, QT_TRANSLATE_NOOP("Media", "Error al codificar"));
             av_packet_rescale_ts(packet.get(), enc->time_base, stream->time_base);
             packet->stream_index = stream->index;
             ff::check(av_interleaved_write_frame(out.get(), packet.get()),
-                      "Error al escribir el archivo");
+                      QT_TRANSLATE_NOOP("Media", "Error al escribir el archivo"));
         }
     }
 
@@ -152,7 +153,7 @@ struct Mp4Writer::Impl {
     void openAudio() {
         const AVCodec* codec = avcodec_find_encoder(AV_CODEC_ID_AAC);
         if (!codec) {
-            throw MediaError("No hay codificador AAC disponible");
+            throw MediaError(trText("Media", "No hay codificador AAC disponible"));
         }
         audio.reset(avcodec_alloc_context3(codec));
         audio->sample_rate = kAudioSampleRate;
@@ -164,10 +165,10 @@ struct Mp4Writer::Impl {
             audio->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
         }
         ff::check(avcodec_open2(audio.get(), codec, nullptr),
-                  "No se pudo abrir el codificador AAC");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo abrir el codificador AAC"));
         audioStream = avformat_new_stream(out.get(), nullptr);
         ff::check(avcodec_parameters_from_context(audioStream->codecpar, audio.get()),
-                  "No se pudo configurar el audio");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo configurar el audio"));
         audioStream->time_base = audio->time_base;
     }
 
@@ -186,13 +187,14 @@ struct Mp4Writer::Impl {
             }
         }
         if (!video) {
-            throw MediaError(settings.codec == VideoCodec::H265
-                                 ? "No hay ningún codificador de video H.265 disponible"
-                                 : "No hay ningún codificador de video H.264 disponible");
+            throw MediaError(
+                settings.codec == VideoCodec::H265
+                    ? trText("Media", "No hay ningún codificador de video H.265 disponible")
+                    : trText("Media", "No hay ningún codificador de video H.264 disponible"));
         }
         videoStream = avformat_new_stream(out.get(), nullptr);
         ff::check(avcodec_parameters_from_context(videoStream->codecpar, video.get()),
-                  "No se pudo configurar el video");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo configurar el video"));
         if (video->codec_id == AV_CODEC_ID_HEVC) {
             // "hvc1": la etiqueta que piden algunos reproductores y editores en MP4.
             videoStream->codecpar->codec_tag = MKTAG('h', 'v', 'c', '1');
@@ -205,24 +207,25 @@ struct Mp4Writer::Impl {
         }
 
         ff::check(avio_open(&out->pb, path.c_str(), AVIO_FLAG_WRITE),
-                  "No se pudo crear el archivo de salida");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo crear el archivo de salida"));
         AVDictionary* options = nullptr;
         av_dict_set(&options, "movflags", "+faststart", 0); // reproducible antes de descargarse
         const int written = avformat_write_header(out.get(), &options);
         av_dict_free(&options);
-        ff::check(written, "No se pudo escribir la cabecera del MP4");
+        ff::check(written, QT_TRANSLATE_NOOP("Media", "No se pudo escribir la cabecera del MP4"));
         headerWritten = true;
 
         videoFrame->format = video->pix_fmt;
         videoFrame->width = settings.width;
         videoFrame->height = settings.height;
-        ff::check(av_frame_get_buffer(videoFrame.get(), 0), "Sin memoria para el video");
+        ff::check(av_frame_get_buffer(videoFrame.get(), 0),
+                  QT_TRANSLATE_NOOP("Media", "Sin memoria para el video"));
 
         sws.reset(sws_getContext(settings.width, settings.height, AV_PIX_FMT_RGBA, settings.width,
                                  settings.height, video->pix_fmt, SWS_BICUBIC, nullptr, nullptr,
                                  nullptr));
         if (!sws) {
-            throw MediaError("No se pudo preparar la conversión de color");
+            throw MediaError(trText("Media", "No se pudo preparar la conversión de color"));
         }
         // RGB (rango completo) → YUV BT.709 de rango limitado.
         const int* coefficients = sws_getCoefficients(SWS_CS_ITU709);
@@ -230,13 +233,15 @@ struct Mp4Writer::Impl {
     }
 
     void writeVideo(const std::uint8_t* rgba, int stride) {
-        ff::check(av_frame_make_writable(videoFrame.get()), "Sin memoria para el video");
+        ff::check(av_frame_make_writable(videoFrame.get()),
+                  QT_TRANSLATE_NOOP("Media", "Sin memoria para el video"));
         const std::uint8_t* src[4] = {rgba, nullptr, nullptr, nullptr};
         const int srcStride[4] = {stride, 0, 0, 0};
         sws_scale(sws.get(), src, srcStride, 0, settings.height, videoFrame->data,
                   videoFrame->linesize);
         videoFrame->pts = nextVideoPts++;
-        ff::check(avcodec_send_frame(video.get(), videoFrame.get()), "Error al codificar el video");
+        ff::check(avcodec_send_frame(video.get(), videoFrame.get()),
+                  QT_TRANSLATE_NOOP("Media", "Error al codificar el video"));
         drain(video.get(), videoStream);
     }
 
@@ -246,7 +251,8 @@ struct Mp4Writer::Impl {
         audioFrame->nb_samples = static_cast<int>(frames);
         audioFrame->sample_rate = kAudioSampleRate;
         av_channel_layout_default(&audioFrame->ch_layout, kAudioChannels);
-        ff::check(av_frame_get_buffer(audioFrame.get(), 0), "Sin memoria para el audio");
+        ff::check(av_frame_get_buffer(audioFrame.get(), 0),
+                  QT_TRANSLATE_NOOP("Media", "Sin memoria para el audio"));
         auto* left = reinterpret_cast<float*>(audioFrame->data[0]);
         auto* right = reinterpret_cast<float*>(audioFrame->data[1]);
         for (std::size_t i = 0; i < frames; ++i) {
@@ -257,7 +263,8 @@ struct Mp4Writer::Impl {
                            audioPending.begin() + static_cast<std::ptrdiff_t>(frames * 2));
         audioFrame->pts = nextAudioPts;
         nextAudioPts += static_cast<std::int64_t>(frames);
-        ff::check(avcodec_send_frame(audio.get(), audioFrame.get()), "Error al codificar el audio");
+        ff::check(avcodec_send_frame(audio.get(), audioFrame.get()),
+                  QT_TRANSLATE_NOOP("Media", "Error al codificar el audio"));
         drain(audio.get(), audioStream);
     }
 
@@ -287,7 +294,8 @@ struct Mp4Writer::Impl {
         }
         avcodec_send_frame(video.get(), nullptr);
         drain(video.get(), videoStream);
-        ff::check(av_write_trailer(out.get()), "No se pudo cerrar el MP4");
+        ff::check(av_write_trailer(out.get()),
+                  QT_TRANSLATE_NOOP("Media", "No se pudo cerrar el MP4"));
     }
 };
 

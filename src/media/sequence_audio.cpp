@@ -1,5 +1,6 @@
 #include "media/sequence_audio.h"
 
+#include "core/i18n.h"
 #include "media/audio_decoder.h"
 #include "media/media_error.h"
 
@@ -28,7 +29,7 @@ SequenceAudioSource::SequenceAudioSource(const SequenceLayout& layout, FrameRate
                                          const std::string& pathA, const std::string& pathB)
     : m_layout(layout), m_rate(rate), m_a(openOptional(pathA)), m_b(openOptional(pathB)) {
     if (!m_a && !m_b) {
-        throw MediaError("Ninguno de los dos clips tiene audio");
+        throw MediaError(trText("Media", "Ninguno de los dos clips tiene audio"));
     }
     m_info = m_a ? m_a->info() : m_b->info();
 

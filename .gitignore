@@ -13,3 +13,4 @@ CMakeUserPresets.json
 *.sharkp.cache/
 *.sharkp.autosave
 aqtinstall.log
+.claude/worktrees/

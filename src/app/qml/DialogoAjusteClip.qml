@@ -81,7 +81,7 @@ Popup {
         spacing: 12
 
         Text {
-            text: "Guardar como ajuste"
+            text: qsTr("Guardar como ajuste")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
@@ -89,8 +89,8 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "El ajuste aparece en la pestaña Efectos: arrástralo sobre otro clip de video "
-                  + "para darle el mismo aspecto. Sirve en todos tus proyectos."
+            text: qsTr("El ajuste aparece en la pestaña Efectos: arrástralo sobre otro clip de video "
+                  + "para darle el mismo aspecto. Sirve en todos tus proyectos.")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -107,7 +107,7 @@ Popup {
                 anchors.rightMargin: 10
                 color: Theme.texto
                 font.pixelSize: Theme.tamTexto
-                placeholderText: "Nombre del ajuste"
+                placeholderText: qsTr("Nombre del ajuste")
                 placeholderTextColor: Theme.textoDesactivado
                 background: null
                 padding: 0
@@ -119,13 +119,13 @@ Popup {
             visible: dialogo.existe
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Ya hay un ajuste con este nombre: se sustituirá."
+            text: qsTr("Ya hay un ajuste con este nombre: se sustituirá.")
             color: Theme.aviso
             font.pixelSize: Theme.tamTextoPequeno
         }
 
         Text {
-            text: "QUÉ LLEVA"
+            text: qsTr("QUÉ LLEVA")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
             font.letterSpacing: 1
@@ -136,36 +136,36 @@ Popup {
             rowSpacing: 6
             columnSpacing: 6
             Parte {
-                texto: "Posición, escala y rotación"
+                texto: qsTr("Posición, escala y rotación")
                 activo: recuerdo.colocacion
                 onPulsado: recuerdo.colocacion = !recuerdo.colocacion
             }
             Parte {
-                texto: "Opacidad"
+                texto: qsTr("Opacidad")
                 activo: recuerdo.opacidad
                 onPulsado: recuerdo.opacidad = !recuerdo.opacidad
             }
             Parte {
-                texto: "Recorte"
+                texto: qsTr("Recorte")
                 activo: recuerdo.recorte
                 onPulsado: recuerdo.recorte = !recuerdo.recorte
             }
             Parte {
-                texto: "Efectos"
+                texto: qsTr("Efectos")
                 activo: recuerdo.efectos
-                ayuda: "Blanco y negro, desenfoque, esquinas, sombra y resplandor"
+                ayuda: qsTr("Blanco y negro, desenfoque, esquinas, sombra y resplandor")
                 onPulsado: recuerdo.efectos = !recuerdo.efectos
             }
             Parte {
-                texto: "Pantalla verde"
+                texto: qsTr("Pantalla verde")
                 activo: recuerdo.croma
                 onPulsado: recuerdo.croma = !recuerdo.croma
             }
             Parte {
-                texto: "Animación (keyframes)"
+                texto: qsTr("Animación (keyframes)")
                 enabled: dialogo.animado
                 activo: dialogo.animado && recuerdo.animacion
-                ayuda: "Los keyframes de las partes elegidas"
+                ayuda: qsTr("Los keyframes de las partes elegidas")
                 onPulsado: recuerdo.animacion = !recuerdo.animacion
             }
         }
@@ -175,7 +175,7 @@ Popup {
             Layout.fillWidth: true
             spacing: 6
             Text {
-                text: "LA ANIMACIÓN EMPIEZA"
+                text: qsTr("LA ANIMACIÓN EMPIEZA")
                 color: Theme.textoSecundario
                 font.pixelSize: Theme.tamTextoPequeno
                 font.letterSpacing: 1
@@ -184,15 +184,15 @@ Popup {
                 Layout.fillWidth: true
                 spacing: 6
                 Parte {
-                    texto: "Desde el inicio del clip"
+                    texto: qsTr("Desde el inicio del clip")
                     activo: !recuerdo.desdeFinal
-                    ayuda: "Para entradas: los keyframes cuentan desde el principio"
+                    ayuda: qsTr("Para entradas: los keyframes cuentan desde el principio")
                     onPulsado: recuerdo.desdeFinal = false
                 }
                 Parte {
-                    texto: "Desde el final del clip"
+                    texto: qsTr("Desde el final del clip")
                     activo: recuerdo.desdeFinal
-                    ayuda: "Para salidas: los keyframes acaban donde acaba el clip"
+                    ayuda: qsTr("Para salidas: los keyframes acaban donde acaba el clip")
                     onPulsado: recuerdo.desdeFinal = true
                 }
             }
@@ -201,7 +201,7 @@ Popup {
             visible: !dialogo.animado || !recuerdo.animacion
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Sin animación se guardan los valores que se ven en el cabezal."
+            text: qsTr("Sin animación se guardan los valores que se ven en el cabezal.")
             color: Theme.textoDesactivado
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -211,9 +211,9 @@ Popup {
             Layout.topMargin: 6
             spacing: 8
             Item { Layout.fillWidth: true }
-            Boton { texto: "Cancelar"; onPulsado: dialogo.close() }
+            Boton { texto: qsTr("Cancelar"); onPulsado: dialogo.close() }
             Boton {
-                texto: dialogo.existe ? "Sustituir" : "Guardar"
+                texto: dialogo.existe ? qsTr("Sustituir") : qsTr("Guardar")
                 acentuado: true
                 enabled: dialogo.nombre.length > 0 && dialogo.algunaParte
                 onPulsado: dialogo.aceptar()

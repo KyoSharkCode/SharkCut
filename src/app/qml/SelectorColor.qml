@@ -230,11 +230,11 @@ Popup {
             spacing: 6
             Item { Layout.fillWidth: true }
             Boton {
-                texto: "Cancelar"
+                texto: qsTr("Cancelar")
                 onPulsado: raiz.close()
             }
             Boton {
-                texto: "Aplicar"
+                texto: qsTr("Aplicar")
                 acentuado: true
                 onPulsado: raiz.aplicar()
             }

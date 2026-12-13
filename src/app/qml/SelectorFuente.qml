@@ -9,7 +9,7 @@ import SharkCut
 ColumnLayout {
     id: raiz
 
-    property string etiqueta: "Fuente"
+    property string etiqueta: qsTr("Fuente")
     property string fuente // la elegida ahora
     signal elegida(string fuente)
 
@@ -124,7 +124,7 @@ ColumnLayout {
                     id: busqueda
                     Layout.fillWidth: true
                     implicitHeight: 30
-                    placeholderText: "Buscar fuente…"
+                    placeholderText: qsTr("Buscar fuente…")
                     placeholderTextColor: Theme.textoDesactivado
                     color: Theme.texto
                     font.pixelSize: Theme.tamTexto
@@ -158,7 +158,7 @@ ColumnLayout {
                     icono: activo ? "estrellaLlena" : "estrella"
                     implicitWidth: 30
                     implicitHeight: 30
-                    ayuda: activo ? "Ver todas las fuentes" : "Ver solo las favoritas"
+                    ayuda: activo ? qsTr("Ver todas las fuentes") : qsTr("Ver solo las favoritas")
                     onPulsado: activo = !activo
                 }
             }
@@ -234,7 +234,7 @@ ColumnLayout {
                         }
                         Ayuda {
                             visible: zonaEstrella.containsMouse
-                            text: fila.favorita ? "Quitar de favoritas" : "Marcar como favorita"
+                            text: fila.favorita ? qsTr("Quitar de favoritas") : qsTr("Marcar como favorita")
                         }
                     }
                 }
@@ -244,8 +244,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: soloFavoritas.activo && raiz.favoritas.length === 0
-                      ? "Aún no tienes favoritas: márcalas con la estrella."
-                      : "Ninguna fuente se llama así."
+                      ? qsTr("Aún no tienes favoritas: márcalas con la estrella.")
+                      : qsTr("Ninguna fuente se llama así.")
                 color: Theme.textoDesactivado
                 font.pixelSize: Theme.tamTextoPequeno
             }

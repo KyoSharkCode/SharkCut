@@ -19,17 +19,17 @@ Popup {
     signal crear(string nombre, int ancho, int alto, int fps, int fpsDen)
 
     readonly property var lienzos: [
-        { nombre: "Horizontal 16:9", tam: "1920×1080", uso: "YouTube, VODs", ancho: 1920, alto: 1080, que: "horizontal" },
-        { nombre: "Vertical 9:16", tam: "1080×1920", uso: "Shorts, TikTok, Reels", ancho: 1080, alto: 1920, que: "vertical" },
-        { nombre: "Cuadrado 1:1", tam: "1080×1080", uso: "Instagram", ancho: 1080, alto: 1080, que: "cuadrado" },
-        { nombre: "A medida", tam: "", uso: "El tamaño que quieras", ancho: 0, alto: 0, que: "a medida" }
+        { nombre: qsTr("Horizontal 16:9"), tam: "1920×1080", uso: qsTr("YouTube, VODs"), ancho: 1920, alto: 1080, que: "horizontal" },
+        { nombre: qsTr("Vertical 9:16"), tam: "1080×1920", uso: qsTr("Shorts, TikTok, Reels"), ancho: 1080, alto: 1920, que: "vertical" },
+        { nombre: qsTr("Cuadrado 1:1"), tam: "1080×1080", uso: "Instagram", ancho: 1080, alto: 1080, que: "cuadrado" },
+        { nombre: qsTr("A medida"), tam: "", uso: qsTr("El tamaño que quieras"), ancho: 0, alto: 0, que: qsTr("a medida") }
     ]
     // "Como el primer clip" (num 0) solo al crear.
     readonly property var ritmos: [
         { texto: "24", num: 24, den: 1 }, { texto: "25", num: 25, den: 1 },
         { texto: "29,97", num: 30000, den: 1001 }, { texto: "30", num: 30, den: 1 },
         { texto: "50", num: 50, den: 1 }, { texto: "59,94", num: 60000, den: 1001 },
-        { texto: "60", num: 60, den: 1 }, { texto: "Como el primer clip", num: 0, den: 1 }
+        { texto: "60", num: 60, den: 1 }, { texto: qsTr("Como el primer clip"), num: 0, den: 1 }
     ]
     readonly property int ancho: lienzo === 3 ? anchoMedida : lienzos[lienzo].ancho
     readonly property int alto: lienzo === 3 ? altoMedida : lienzos[lienzo].alto
@@ -94,13 +94,13 @@ Popup {
             Layout.leftMargin: 20
             Text {
                 Layout.fillWidth: true
-                text: dialogo.editar ? "Ajustes de la secuencia"
-                      : dialogo.secuencia ? "Nueva secuencia" : "Nuevo proyecto"
+                text: dialogo.editar ? qsTr("Ajustes de la secuencia")
+                      : dialogo.secuencia ? qsTr("Nueva secuencia") : qsTr("Nuevo proyecto")
                 color: Theme.texto
                 font.pixelSize: Theme.tamTitulo
                 font.bold: true
             }
-            BotonIcono { icono: "cerrar"; ayuda: "Cerrar (Esc)"; onPulsado: dialogo.close() }
+            BotonIcono { icono: "cerrar"; ayuda: qsTr("Cerrar (Esc)"); onPulsado: dialogo.close() }
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borde }
 
@@ -109,7 +109,7 @@ Popup {
             Layout.margins: 20
             spacing: 18
 
-            Etiqueta { texto: "Nombre" }
+            Etiqueta { texto: qsTr("Nombre") }
             Rectangle {
                 Layout.fillWidth: true
                 Layout.topMargin: -10
@@ -122,7 +122,7 @@ Popup {
                     anchors.fill: parent
                     anchors.leftMargin: 10
                     anchors.rightMargin: 10
-                    placeholderText: dialogo.secuencia || dialogo.editar ? "Secuencia nueva" : "Sin título"
+                    placeholderText: dialogo.secuencia || dialogo.editar ? qsTr("Secuencia nueva") : qsTr("Sin título")
                     placeholderTextColor: Theme.textoDesactivado
                     color: Theme.texto
                     font.pixelSize: Theme.tamTexto
@@ -133,7 +133,7 @@ Popup {
                 }
             }
 
-            Etiqueta { texto: "Lienzo" }
+            Etiqueta { texto: qsTr("Lienzo") }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: -10
@@ -208,7 +208,7 @@ Popup {
                 spacing: 12
                 CampoNumero {
                     Layout.fillWidth: true
-                    etiqueta: "Ancho"
+                    etiqueta: qsTr("Ancho")
                     anchoEtiqueta: 50
                     unidad: "px"
                     paso: 2
@@ -219,7 +219,7 @@ Popup {
                 }
                 CampoNumero {
                     Layout.fillWidth: true
-                    etiqueta: "Alto"
+                    etiqueta: qsTr("Alto")
                     anchoEtiqueta: 50
                     unidad: "px"
                     paso: 2
@@ -230,7 +230,7 @@ Popup {
                 }
             }
 
-            Etiqueta { texto: "Fotogramas por segundo" }
+            Etiqueta { texto: qsTr("Fotogramas por segundo") }
             Flow {
                 Layout.fillWidth: true
                 Layout.topMargin: -10
@@ -250,7 +250,7 @@ Popup {
             }
 
             // Ajustes guardados: un clic los aplica; se guardan los de ahora con un nombre.
-            Etiqueta { texto: "Ajustes guardados"; visible: dialogo.editor !== null }
+            Etiqueta { texto: qsTr("Ajustes guardados"); visible: dialogo.editor !== null }
             Flow {
                 visible: dialogo.editor !== null
                 Layout.fillWidth: true
@@ -273,8 +273,8 @@ Popup {
                             Text {
                                 text: ajuste.modelData.name + "  ·  " + ajuste.modelData.width + "×"
                                       + ajuste.modelData.height + " · "
-                                      + (Math.round(ajuste.modelData.fpsNum / ajuste.modelData.fpsDen * 100) / 100)
-                                        .toString().replace(".", ",") + " fps"
+                                      + Idioma.shortNumber(ajuste.modelData.fpsNum / ajuste.modelData.fpsDen, 2)
+                                      + " fps"
                                 color: Theme.texto
                                 font.pixelSize: Theme.tamTextoPequeno
                             }
@@ -293,7 +293,7 @@ Popup {
                                 }
                                 Ayuda {
                                     visible: zonaQuitar.containsMouse
-                                    text: "Borrar este ajuste guardado"
+                                    text: qsTr("Borrar este ajuste guardado")
                                 }
                             }
                         }
@@ -310,7 +310,7 @@ Popup {
                 }
                 Text {
                     visible: dialogo.editor !== null && dialogo.editor.sequencePresets.length === 0
-                    text: "Aún no hay ninguno."
+                    text: qsTr("Aún no hay ninguno.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -331,7 +331,7 @@ Popup {
                         anchors.fill: parent
                         anchors.leftMargin: 8
                         anchors.rightMargin: 8
-                        placeholderText: "Nombre para guardar estos ajustes"
+                        placeholderText: qsTr("Nombre para guardar estos ajustes")
                         placeholderTextColor: Theme.textoDesactivado
                         color: Theme.texto
                         font.pixelSize: Theme.tamTextoPequeno
@@ -342,11 +342,11 @@ Popup {
                 }
                 BotonIcono {
                     icono: "guardar"
-                    texto: "Guardar ajuste"
+                    texto: qsTr("Guardar ajuste")
                     implicitHeight: 30
                     enabled: nombreAjuste.text.trim().length > 0
                              && dialogo.ritmos[dialogo.ritmo].num > 0
-                    ayuda: "Guarda el lienzo y los fps de ahora para usarlos en otras secuencias"
+                    ayuda: qsTr("Guarda el lienzo y los fps de ahora para usarlos en otras secuencias")
                     onPulsado: {
                         const r = dialogo.ritmos[dialogo.ritmo]
                         dialogo.editor.saveSequencePreset(nombreAjuste.text, dialogo.ancho,
@@ -361,14 +361,14 @@ Popup {
                 wrapMode: Text.WordWrap
                 lineHeight: 1.2
                 text: dialogo.editar
-                      ? "Al cambiar los fps, los clips, keyframes, transiciones, subtítulos y "
+                      ? qsTr("Al cambiar los fps, los clips, keyframes, transiciones, subtítulos y "
                         + "marcadores mantienen sus segundos. Al cambiar el lienzo, los clips "
                         + "siguen ajustados a él; las posiciones movidas a mano no cambian. "
-                        + "Se puede deshacer" + Atajos.hints.deshacer + "."
-                      : "Editarás en un lienzo " + dialogo.lienzos[dialogo.lienzo].que + " ("
-                        + dialogo.tamTexto + "). Los videos de OBS (16:9) se "
+                        + "Se puede deshacer") + Atajos.hints.deshacer + "."
+                      : qsTr("Editarás en un lienzo ") + dialogo.lienzos[dialogo.lienzo].que + " ("
+                        + dialogo.tamTexto + qsTr("). Los videos de OBS (16:9) se "
                         + "colocan ajustados al lienzo; para reencuadrarlos, usa las propiedades "
-                        + "del clip."
+                        + "del clip.")
                 color: Theme.textoSecundario
                 font.pixelSize: Theme.tamTextoPequeno
             }
@@ -381,10 +381,10 @@ Popup {
             Layout.rightMargin: 20
             spacing: 10
             Item { Layout.fillWidth: true }
-            BotonIcono { texto: "Cancelar"; implicitHeight: 36; onPulsado: dialogo.close() }
+            BotonIcono { texto: qsTr("Cancelar"); implicitHeight: 36; onPulsado: dialogo.close() }
             BotonIcono {
                 icono: dialogo.editar ? "" : "nuevo"
-                texto: dialogo.editar ? "Aplicar" : dialogo.secuencia ? "Crear secuencia" : "Crear proyecto"
+                texto: dialogo.editar ? qsTr("Aplicar") : dialogo.secuencia ? qsTr("Crear secuencia") : qsTr("Crear proyecto")
                 acentuado: true
                 implicitHeight: 36
                 onPulsado: dialogo.aceptar()

@@ -30,7 +30,7 @@ Popup {
         spacing: 12
 
         Text {
-            text: "Ajustes"
+            text: qsTr("Ajustes")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
@@ -49,20 +49,20 @@ Popup {
             spacing: 6
             Opcion {
                 icono: "teclado"
-                titulo: "Atajos de teclado"
-                detalle: "Cambia las teclas de cada acción o vuelve a las de siempre."
+                titulo: qsTr("Atajos de teclado")
+                detalle: qsTr("Cambia las teclas de cada acción o vuelve a las de siempre.")
                 onPulsada: { dialogo.close(); dialogo.atajos() }
             }
             Opcion {
                 icono: "carpeta"
-                titulo: "Caché de medios"
-                detalle: "Dónde se guardan las ondas y los proxies, cuánto ocupan y vaciarla."
+                titulo: qsTr("Caché de medios")
+                detalle: qsTr("Dónde se guardan las ondas y los proxies, cuánto ocupan y vaciarla.")
                 onPulsada: { dialogo.close(); dialogo.cache() }
             }
             Opcion {
                 icono: "info"
-                titulo: "Hardware y codificadores"
-                detalle: "La tarjeta gráfica del visor y con qué se decodifica y exporta."
+                titulo: qsTr("Hardware y codificadores")
+                detalle: qsTr("La tarjeta gráfica del visor y con qué se decodifica y exporta.")
                 onPulsada: { dialogo.close(); dialogo.sistema() }
             }
         }
@@ -71,7 +71,7 @@ Popup {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             Boton {
-                texto: "Cerrar"
+                texto: qsTr("Cerrar")
                 onPulsado: dialogo.close()
             }
         }

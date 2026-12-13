@@ -33,17 +33,17 @@ Popup {
 
     function tamano(bytes) {
         if (bytes < 0)
-            return "Calculando…"
+            return qsTr("Calculando…")
         if (bytes < 1024 * 1024)
             return Math.round(bytes / 1024) + " KB"
         if (bytes < 1024 * 1024 * 1024)
-            return (bytes / (1024 * 1024)).toFixed(0) + " MB"
-        return (bytes / (1024 * 1024 * 1024)).toFixed(1).replace(".", ",") + " GB"
+            return Idioma.number(bytes / (1024 * 1024), 0) + " MB"
+        return Idioma.number(bytes / (1024 * 1024 * 1024), 1) + " GB"
     }
 
     FolderDialog {
         id: elegirCarpeta
-        title: "Carpeta de la caché de medios"
+        title: qsTr("Carpeta de la caché de medios")
         onAccepted: dialogo.editor.cacheFolder = selectedFolder
     }
 
@@ -51,7 +51,7 @@ Popup {
         spacing: 12
 
         Text {
-            text: "Caché de medios"
+            text: qsTr("Caché de medios")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
@@ -59,9 +59,9 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Las ondas del audio y los proxies se guardan aquí, una vez por archivo: si "
+            text: qsTr("Las ondas del audio y los proxies se guardan aquí, una vez por archivo: si "
                   + "dos proyectos usan el mismo video, comparten su caché. Vaciarla no toca tus "
-                  + "videos ni tus proyectos; lo que haga falta se vuelve a crear."
+                  + "videos ni tus proyectos; lo que haga falta se vuelve a crear.")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -79,7 +79,7 @@ Popup {
                 anchors.margins: 10
                 spacing: 6
                 Text {
-                    text: "Ocupa " + dialogo.tamano(dialogo.editor.cacheBytes)
+                    text: qsTr("Ocupa ") + dialogo.tamano(dialogo.editor.cacheBytes)
                     color: Theme.texto
                     font.pixelSize: Theme.tamTexto
                     font.bold: true
@@ -98,21 +98,21 @@ Popup {
             spacing: 8
             BotonIcono {
                 icono: "carpeta"
-                texto: "Abrir"
+                texto: qsTr("Abrir")
                 onPulsado: dialogo.editor.openCacheFolder()
             }
             BotonIcono {
-                texto: "Cambiar la carpeta…"
-                ayuda: "Por ejemplo, a un disco con más espacio. Lo que ya hay se queda en la "
-                       + "carpeta anterior"
+                texto: qsTr("Cambiar la carpeta…")
+                ayuda: qsTr("Por ejemplo, a un disco con más espacio. Lo que ya hay se queda en la "
+                       + "carpeta anterior")
                 onPulsado: elegirCarpeta.open()
             }
             Item { Layout.fillWidth: true }
             BotonIcono {
                 icono: dialogo.confirmando ? "" : "quitar"
-                texto: dialogo.confirmando ? "¿Vaciar?" : "Vaciar"
+                texto: dialogo.confirmando ? qsTr("¿Vaciar?") : qsTr("Vaciar")
                 acentuado: dialogo.confirmando
-                ayuda: "Borra las ondas y los proxies guardados"
+                ayuda: qsTr("Borra las ondas y los proxies guardados")
                 onPulsado: {
                     if (dialogo.confirmando) {
                         dialogo.editor.clearCache()

@@ -7,8 +7,8 @@ import SharkCut
 Popup {
     id: dialogo
 
-    property string titulo: "Renombrar"
-    property string textoBoton: "Aceptar"
+    property string titulo: qsTr("Renombrar")
+    property string textoBoton: qsTr("Aceptar")
     property string inicial: ""
     signal aceptado(string nombre)
 
@@ -82,7 +82,7 @@ Popup {
         RowLayout {
             Layout.alignment: Qt.AlignRight
             spacing: 8
-            Boton { texto: "Cancelar"; onPulsado: dialogo.close() }
+            Boton { texto: qsTr("Cancelar"); onPulsado: dialogo.close() }
             Boton {
                 texto: dialogo.textoBoton
                 acentuado: true

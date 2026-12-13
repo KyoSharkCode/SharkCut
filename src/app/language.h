@@ -40,6 +40,8 @@ public:
     Q_INVOKABLE void setLanguage(const QString& code);
     // A number with `decimals` decimals, with the decimal mark of the language (2,5 / 2.5).
     Q_INVOKABLE QString number(double value, int decimals) const;
+    // Like number(), without the zeros at the end (29.97, 30, 2.5).
+    Q_INVOKABLE QString shortNumber(double value, int maxDecimals) const;
 
 signals:
     void changed();

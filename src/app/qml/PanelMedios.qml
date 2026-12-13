@@ -83,9 +83,9 @@ Rectangle {
                     spacing: 2
                     // `pestana` es el número de cada una (Texto llegó después: va en su sitio con el 5).
                     Repeater {
-                        model: [{ nombre: "Medios", pestana: 0 }, { nombre: "Transiciones", pestana: 1 },
-                                { nombre: "Efectos", pestana: 2 }, { nombre: "Texto", pestana: 5 },
-                                { nombre: "Subtítulos", pestana: 3 }, { nombre: "Sonidos", pestana: 4 }]
+                        model: [{ nombre: qsTr("Medios"), pestana: 0 }, { nombre: qsTr("Transiciones"), pestana: 1 },
+                                { nombre: qsTr("Efectos"), pestana: 2 }, { nombre: qsTr("Texto"), pestana: 5 },
+                                { nombre: qsTr("Subtítulos"), pestana: 3 }, { nombre: qsTr("Sonidos"), pestana: 4 }]
                         delegate: Pestana {
                             required property var modelData
                             texto: modelData.nombre
@@ -166,8 +166,8 @@ Rectangle {
                     Layout.fillWidth: true
                     spacing: 6
                     Repeater {
-                        model: [{ valor: "clip", nombre: "Como clip" },
-                                { valor: "clips", nombre: "En los clips" }]
+                        model: [{ valor: "clip", nombre: qsTr("Como clip") },
+                                { valor: "clips", nombre: qsTr("En los clips") }]
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool activo:
@@ -196,15 +196,15 @@ Rectangle {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     text: vistaTransiciones.enClips
-                          ? "Arrastra la transición al inicio, al final o al corte entre dos "
+                          ? qsTr("Arrastra la transición al inicio, al final o al corte entre dos "
                             + "clips de video: va pegada a ellos y los sigue al moverlos. La "
                             + "flecha la pega en el borde más cercano al cabezal. Una de corte "
-                            + "en un borde sin vecino se vuelve de entrada o de salida."
-                          : "Pulsa la flecha para ponerla centrada en el cabezal, o arrastra la "
+                            + "en un borde sin vecino se vuelve de entrada o de salida.")
+                          : qsTr("Pulsa la flecha para ponerla centrada en el cabezal, o arrastra la "
                             + "transición a la línea de tiempo: se centra en el corte más cercano "
                             + "(la entrada empieza en él y la salida acaba en él). Va como un clip "
                             + "y afecta a todo lo que hay debajo; se mueve, se corta y se recorta "
-                            + "como cualquier clip."
+                            + "como cualquier clip.")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -254,7 +254,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Para probar los ajustes con calma sigue estando la pestaña Transición."
+                    text: qsTr("Para probar los ajustes con calma sigue estando la pestaña Transición.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -280,9 +280,9 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Pulsa reproducir para escucharlo. Arrastra un sonido a una pista de audio "
+                    text: qsTr("Pulsa reproducir para escucharlo. Arrastra un sonido a una pista de audio "
                           + "(empieza donde lo sueltas) o pulsa + para ponerlo con su golpe en "
-                          + "el cabezal."
+                          + "el cabezal.")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -323,7 +323,7 @@ Rectangle {
                                     activo: sonando
                                     implicitWidth: 26
                                     implicitHeight: 26
-                                    ayuda: sonando ? "Parar" : "Escuchar"
+                                    ayuda: sonando ? qsTr("Parar") : qsTr("Escuchar")
                                     onPulsado: panel.editor.toggleSoundPreview(filaSonido.modelData.id)
                                 }
                                 Text {
@@ -334,7 +334,7 @@ Rectangle {
                                     elide: Text.ElideRight
                                 }
                                 Text {
-                                    text: filaSonido.modelData.seconds.toFixed(2).replace(".", ",") + " s"
+                                    text: Idioma.number(filaSonido.modelData.seconds, 2) + " s"
                                     color: Theme.textoDesactivado
                                     font.pixelSize: Theme.tamTextoPequeno
                                 }
@@ -343,7 +343,7 @@ Rectangle {
                                     implicitWidth: 26
                                     implicitHeight: 26
                                     enabled: panel.editor.hasSequence
-                                    ayuda: "En el cabezal (con su golpe ahí)"
+                                    ayuda: qsTr("En el cabezal (con su golpe ahí)")
                                     onPulsado: panel.editor.addSoundAtPlayhead(filaSonido.modelData.id)
                                 }
                             }
@@ -386,8 +386,8 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.topMargin: 8
                     wrapMode: Text.WordWrap
-                    text: "Sonidos propios de SharkCut (sintetizados, CC0). Entran a −6 dB; el "
-                          + "volumen se cambia en Propiedades."
+                    text: qsTr("Sonidos propios de SharkCut (sintetizados, CC0). Entran a −6 dB; el "
+                          + "volumen se cambia en Propiedades.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -406,9 +406,9 @@ Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 36
                 acentuado: true
-                texto: "Crear subtítulos a partir de la transcripción…"
+                texto: qsTr("Crear subtítulos a partir de la transcripción…")
                 enabled: panel.editor.hasSequence && !panel.editor.transcribing
-                ayuda: "Escucha el audio de la secuencia y crea una pista de subtítulos"
+                ayuda: qsTr("Escucha el audio de la secuencia y crea una pista de subtítulos")
                 onPulsado: panel.crearSubtitulos()
             }
             // Transcripción en curso
@@ -438,7 +438,7 @@ Rectangle {
                         }
                     }
                     BotonIcono {
-                        texto: "Cancelar"
+                        texto: qsTr("Cancelar")
                         implicitHeight: 24
                         onPulsado: panel.editor.cancelTranscription()
                     }
@@ -447,9 +447,9 @@ Rectangle {
             BotonIcono {
                 Layout.fillWidth: true
                 icono: "mas"
-                texto: "Añadir un subtítulo en el cabezal"
+                texto: qsTr("Añadir un subtítulo en el cabezal")
                 enabled: panel.editor.hasSequence
-                ayuda: "También: doble clic en una pista de subtítulos"
+                ayuda: qsTr("También: doble clic en una pista de subtítulos")
                 onPulsado: panel.editor.addCaptionAtPlayhead(-1)
             }
             RowLayout {
@@ -457,14 +457,14 @@ Rectangle {
                 spacing: 6
                 BotonIcono {
                     Layout.fillWidth: true
-                    texto: "Nueva pista"
+                    texto: qsTr("Nueva pista")
                     enabled: panel.editor.hasSequence
                     onPulsado: panel.editor.addCaptionTrack()
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "importar"
-                    texto: "Importar .srt…"
+                    texto: qsTr("Importar .srt…")
                     enabled: panel.editor.hasSequence
                     onPulsado: panel.importarSrt()
                 }
@@ -473,7 +473,7 @@ Rectangle {
             Text {
                 Layout.topMargin: 6
                 visible: panel.editor.captionTracks.length > 0
-                text: "PISTAS DE SUBTÍTULOS"
+                text: qsTr("PISTAS DE SUBTÍTULOS")
                 color: Theme.textoDesactivado
                 font.pixelSize: Theme.tamTextoPequeno
                 font.letterSpacing: 0.6
@@ -496,23 +496,23 @@ Rectangle {
                         Text {
                             Layout.fillWidth: true
                             text: filaSub.modelData.name + " · " + filaSub.modelData.count
-                                  + (filaSub.modelData.count === 1 ? " subtítulo" : " subtítulos")
+                                  + (filaSub.modelData.count === 1 ? qsTr(" subtítulo") : qsTr(" subtítulos"))
                             color: Theme.texto
                             font.pixelSize: Theme.tamTexto
                             elide: Text.ElideRight
                         }
                         BotonIcono {
-                            texto: "Dividir…"
+                            texto: qsTr("Dividir…")
                             implicitHeight: 26
                             enabled: filaSub.modelData.count > 0 && !filaSub.modelData.locked
-                            ayuda: "Volver a dividir con otros caracteres por línea, líneas…"
+                            ayuda: qsTr("Volver a dividir con otros caracteres por línea, líneas…")
                             onPulsado: panel.dividirSubtitulos(filaSub.modelData.index)
                         }
                         BotonIcono {
                             icono: "exportar"
                             implicitHeight: 26
                             enabled: filaSub.modelData.count > 0
-                            ayuda: "Exportar como .srt"
+                            ayuda: qsTr("Exportar como .srt")
                             onPulsado: panel.exportarSrt(filaSub.modelData.index)
                         }
                     }
@@ -521,9 +521,9 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: "Selecciona un subtítulo en la línea de tiempo para cambiar su texto y su "
+                text: qsTr("Selecciona un subtítulo en la línea de tiempo para cambiar su texto y su "
                       + "estilo en Propiedades (a él solo o a toda la pista), o aplicar un ajuste "
-                      + "guardado."
+                      + "guardado.")
                 color: Theme.textoDesactivado
                 font.pixelSize: Theme.tamTextoPequeno
             }
@@ -549,13 +549,13 @@ Rectangle {
                 // Cada efecto se arrastra a un clip de video o se aplica al seleccionado.
                 Repeater {
                     model: [
-                        { clave: "croma", nombre: "Croma (pantalla verde)" },
-                        { clave: "byn", nombre: "Blanco y negro" },
-                        { clave: "tinte", nombre: "Tinte de color" },
-                        { clave: "desenfoque", nombre: "Desenfoque" },
-                        { clave: "esquinas", nombre: "Esquinas redondeadas" },
-                        { clave: "sombra", nombre: "Sombra" },
-                        { clave: "resplandor", nombre: "Resplandor" }
+                        { clave: "croma", nombre: qsTr("Croma (pantalla verde)") },
+                        { clave: "byn", nombre: qsTr("Blanco y negro") },
+                        { clave: "tinte", nombre: qsTr("Tinte de color") },
+                        { clave: "desenfoque", nombre: qsTr("Desenfoque") },
+                        { clave: "esquinas", nombre: qsTr("Esquinas redondeadas") },
+                        { clave: "sombra", nombre: qsTr("Sombra") },
+                        { clave: "resplandor", nombre: qsTr("Resplandor") }
                     ]
                     delegate: FilaEfecto {
                         required property var modelData
@@ -566,12 +566,12 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Arrastra un efecto sobre un clip de video de la línea de tiempo (o "
+                    text: qsTr("Arrastra un efecto sobre un clip de video de la línea de tiempo (o "
                           + "selecciona el clip y pulsa Aplicar). Con varios clips seleccionados "
                           + "(arrastra en una zona vacía de la línea de tiempo para marcarlos), "
                           + "va a todos. Después se ajusta o se quita en "
                           + "Propiedades. Croma busca solo el color del fondo; la sombra y el "
-                          + "resplandor siguen la forma del clip (también su transparencia)."
+                          + "resplandor siguen la forma del clip (también su transparencia).")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -579,7 +579,7 @@ Rectangle {
                 // Ajustes guardados (presets): se arrastran igual que los efectos.
                 Text {
                     Layout.topMargin: 6
-                    text: "AJUSTES GUARDADOS"
+                    text: qsTr("AJUSTES GUARDADOS")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 1
@@ -588,9 +588,9 @@ Rectangle {
                     visible: panel.editor.clipPresets.length === 0
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Todavía no hay ninguno. Selecciona un clip de video y pulsa «Guardar como "
+                    text: qsTr("Todavía no hay ninguno. Selecciona un clip de video y pulsa «Guardar como "
                           + "ajuste…» en Propiedades: su colocación, efectos y animación quedan aquí "
-                          + "para arrastrarlos a otros clips."
+                          + "para arrastrarlos a otros clips.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -608,18 +608,18 @@ Rectangle {
                             icono: "lapiz"
                             implicitWidth: 26
                             implicitHeight: 26
-                            ayuda: "Cambiar el nombre"
-                            onPulsado: dialogoNombreAjuste.pedir("Cambiar el nombre del ajuste",
-                                filaAjuste.modelData.name, "Cambiar",
+                            ayuda: qsTr("Cambiar el nombre")
+                            onPulsado: dialogoNombreAjuste.pedir(qsTr("Cambiar el nombre del ajuste"),
+                                filaAjuste.modelData.name, qsTr("Cambiar"),
                                 (nuevo) => panel.editor.renameClipPreset(filaAjuste.modelData.name, nuevo))
                         }
                         BotonIcono {
                             icono: filaAjuste.confirmando ? "" : "quitar"
-                            texto: filaAjuste.confirmando ? "¿Borrar?" : ""
+                            texto: filaAjuste.confirmando ? qsTr("¿Borrar?") : ""
                             acentuado: filaAjuste.confirmando
                             implicitWidth: filaAjuste.confirmando ? 74 : 26
                             implicitHeight: 26
-                            ayuda: "Borrar el ajuste"
+                            ayuda: qsTr("Borrar el ajuste")
                             onPulsado: {
                                 if (filaAjuste.confirmando)
                                     panel.editor.removeClipPreset(filaAjuste.modelData.name)
@@ -660,29 +660,29 @@ Rectangle {
                     implicitHeight: 36
                     acentuado: true
                     icono: "mas"
-                    texto: "Añadir texto en el cabezal"
+                    texto: qsTr("Añadir texto en el cabezal")
                     enabled: panel.editor.hasSequence
-                    ayuda: "Encima de lo que se ve; luego se escribe en Propiedades"
+                    ayuda: qsTr("Encima de lo que se ve; luego se escribe en Propiedades")
                     onPulsado: panel.editor.addTextAtPlayhead("")
                 }
                 FilaTexto {
                     ajuste: ""
-                    nombre: "Texto"
-                    detalle: "Blanco con contorno, centrado"
+                    nombre: qsTr("Texto")
+                    detalle: qsTr("Blanco con contorno, centrado")
                 }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Arrastra un texto a una pista de video de la línea de tiempo (o pulsa "
+                    text: qsTr("Arrastra un texto a una pista de video de la línea de tiempo (o pulsa "
                           + "Añadir para ponerlo en el cabezal). Se escribe y se le da estilo en "
                           + "Propiedades; se mueve, escala y gira en el visor como un clip, con "
-                          + "keyframes, efectos y ajustes guardados."
+                          + "keyframes, efectos y ajustes guardados.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
                 Text {
                     Layout.topMargin: 6
-                    text: "ESTILOS GUARDADOS"
+                    text: qsTr("ESTILOS GUARDADOS")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 1
@@ -694,7 +694,7 @@ Rectangle {
                         required property var modelData
                         ajuste: modelData.name
                         nombre: modelData.name
-                        detalle: modelData.builtin ? "De fábrica" : "Guardado por ti"
+                        detalle: modelData.builtin ? qsTr("De fábrica") : qsTr("Guardado por ti")
                     }
                 }
             }
@@ -755,10 +755,10 @@ Rectangle {
             }
             BotonIcono {
                 id: botonAnadirTexto
-                texto: "Añadir"
+                texto: qsTr("Añadir")
                 implicitHeight: 26
                 enabled: panel.editor.hasSequence
-                ayuda: "En el cabezal"
+                ayuda: qsTr("En el cabezal")
                 onPulsado: panel.editor.addTextAtPlayhead(filaTexto.ajuste)
             }
         }
@@ -779,7 +779,7 @@ Rectangle {
                 f.transicion = -1
                 f.efecto = ""
                 f.ajusteTexto = filaTexto.ajuste
-                f.nombre = filaTexto.ajuste.length > 0 ? "Texto · " + filaTexto.ajuste : "Texto"
+                f.nombre = filaTexto.ajuste.length > 0 ? qsTr("Texto · ") + filaTexto.ajuste : qsTr("Texto")
                 f.Drag.keys = ["sharkcut/texto"]
             }
             onPositionChanged: {
@@ -843,11 +843,11 @@ Rectangle {
                     // El clip de video seleccionado; con varios, va a todos los de video.
                     readonly property var sel: panel.editor.selectedClip
                     readonly property var objetivo: sel.count === 1 ? sel.video : (sel.firstVideo || 0)
-                    texto: "Aplicar"
+                    texto: qsTr("Aplicar")
                     implicitHeight: 26
                     enabled: objetivo !== undefined && objetivo !== 0
-                    ayuda: sel.count > 1 ? "A los " + sel.videoCount + " clips de video seleccionados"
-                                         : "Al clip de video seleccionado"
+                    ayuda: sel.count > 1 ? qsTr("A los ") + sel.videoCount + qsTr(" clips de video seleccionados")
+                                         : qsTr("Al clip de video seleccionado")
                     onPulsado: panel.editor.applyEffect(objetivo, fila.clave)
                 }
             }
@@ -891,11 +891,11 @@ Rectangle {
         id: tarjeta
         property var entrada
         property bool compacta: false // en un grupo de variantes (más estrecha)
-        readonly property string detalle: entrada.variant === 1 ? "Desde negro"
-                                          : entrada.variant === 2 ? "A negro"
-                                          : compacta ? "Entre dos clips"
+        readonly property string detalle: entrada.variant === 1 ? qsTr("Desde negro")
+                                          : entrada.variant === 2 ? qsTr("A negro")
+                                          : compacta ? qsTr("Entre dos clips")
                                           : entrada.sound.length > 0 ? entrada.sound
-                                          : "Sin sonido"
+                                          : qsTr("Sin sonido")
         // The detail line names its sound (with the sound icon in front)
         readonly property bool conSonido: entrada.variant !== 1 && entrada.variant !== 2 && !compacta
                                           && entrada.sound.length > 0
@@ -940,10 +940,10 @@ Rectangle {
                 Ayuda {
                     visible: zonaPoner.containsMouse
                     text: panel.editor.transitionPlacement === "clips"
-                          ? "En el borde de clip más cercano al cabezal"
-                          : tarjeta.entrada.variant === 1 ? "Empieza en el cabezal"
-                          : tarjeta.entrada.variant === 2 ? "Acaba en el cabezal"
-                          : "En el cabezal (su centro, con su sonido)"
+                          ? qsTr("En el borde de clip más cercano al cabezal")
+                          : tarjeta.entrada.variant === 1 ? qsTr("Empieza en el cabezal")
+                          : tarjeta.entrada.variant === 2 ? qsTr("Acaba en el cabezal")
+                          : qsTr("En el cabezal (su centro, con su sonido)")
                 }
             }
             ColumnLayout {

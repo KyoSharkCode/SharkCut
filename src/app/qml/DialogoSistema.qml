@@ -31,7 +31,7 @@ Popup {
         spacing: 12
 
         Text {
-            text: "Hardware y codificadores"
+            text: qsTr("Hardware y codificadores")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
@@ -39,9 +39,9 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "SharkCut usa la GPU para mostrar, decodificar y exportar el video siempre "
+            text: qsTr("SharkCut usa la GPU para mostrar, decodificar y exportar el video siempre "
                   + "que puede. Si no, usa el procesador (respaldo por software): funciona "
-                  + "igual, pero más lento."
+                  + "igual, pero más lento.")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -66,24 +66,24 @@ Popup {
                 Valor {
                     texto: dialogo.info.gpu
                            ? dialogo.info.gpu + " (" + dialogo.info.api + ")"
-                           : "Se sabrá al abrir el editor"
+                           : qsTr("Se sabrá al abrir el editor")
                     pendiente: !dialogo.info.gpu
                 }
-                Nombre { texto: "Decodificación" }
+                Nombre { texto: qsTr("Decodificación") }
                 Valor {
-                    texto: dialogo.info.decoder || "Comprobando…"
+                    texto: dialogo.info.decoder || qsTr("Comprobando…")
                     pendiente: !dialogo.info.decoder
                     respaldo: !!dialogo.info.decoder && !dialogo.info.decoderGpu
                 }
-                Nombre { texto: "Exportar en H.264" }
+                Nombre { texto: qsTr("Exportar en H.264") }
                 Valor {
-                    texto: dialogo.info.h264 || "Comprobando…"
+                    texto: dialogo.info.h264 || qsTr("Comprobando…")
                     pendiente: !dialogo.info.h264
                     respaldo: dialogo.info.h264Software
                 }
-                Nombre { texto: "Exportar en H.265" }
+                Nombre { texto: qsTr("Exportar en H.265") }
                 Valor {
-                    texto: dialogo.info.h265 || "Comprobando…"
+                    texto: dialogo.info.h265 || qsTr("Comprobando…")
                     pendiente: !dialogo.info.h265
                     respaldo: dialogo.info.h265Software
                 }
@@ -96,8 +96,8 @@ Popup {
                      && (!dialogo.info.decoderGpu || dialogo.info.h264Software
                          || dialogo.info.h265Software)
             wrapMode: Text.WordWrap
-            text: "En amarillo, lo que va por software. Actualizar el controlador de la "
-                  + "tarjeta gráfica suele bastar para que vuelva a usarse la GPU."
+            text: qsTr("En amarillo, lo que va por software. Actualizar el controlador de la "
+                  + "tarjeta gráfica suele bastar para que vuelva a usarse la GPU.")
             color: Theme.aviso
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -107,13 +107,13 @@ Popup {
             Layout.topMargin: 6
             spacing: 8
             Boton {
-                texto: dialogo.info.probing ? "Comprobando…" : "Volver a comprobar"
+                texto: dialogo.info.probing ? qsTr("Comprobando…") : qsTr("Volver a comprobar")
                 enabled: !dialogo.info.probing
                 onPulsado: dialogo.editor.refreshHardwareInfo()
             }
             Item { Layout.fillWidth: true }
             Boton {
-                texto: "Cerrar"
+                texto: qsTr("Cerrar")
                 onPulsado: dialogo.close()
             }
         }

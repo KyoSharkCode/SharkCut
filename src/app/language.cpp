@@ -84,6 +84,21 @@ QString Language::number(double value, int decimals) const {
     return QLocale().toString(value, 'f', decimals);
 }
 
+QString Language::shortNumber(double value, int maxDecimals) const {
+    const QLocale locale;
+    QString text = locale.toString(value, 'f', maxDecimals);
+    const QString point = locale.decimalPoint();
+    if (text.contains(point)) {
+        while (text.endsWith(QLatin1Char('0'))) {
+            text.chop(1);
+        }
+        if (text.endsWith(point)) {
+            text.chop(point.size());
+        }
+    }
+    return text;
+}
+
 void Language::apply(const QString& code) {
     QCoreApplication::removeTranslator(&m_app);
     QCoreApplication::removeTranslator(&m_qt);

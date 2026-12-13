@@ -45,7 +45,7 @@ Rectangle {
 
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: "Mezcla"
+            text: qsTr("Mezcla")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
             font.bold: true
@@ -88,7 +88,7 @@ Rectangle {
         }
         Text {
             Layout.alignment: Qt.AlignHCenter
-            text: medidor.maximo <= -59.5 ? "−∞ dB" : medidor.maximo.toFixed(1) + " dB"
+            text: medidor.maximo <= -59.5 ? "−∞ dB" : Idioma.number(medidor.maximo, 1) + " dB"
             color: medidor.maximo > -0.5 ? Theme.error : Theme.texto
             font.pixelSize: Theme.tamMono
             font.family: Theme.fuenteMono

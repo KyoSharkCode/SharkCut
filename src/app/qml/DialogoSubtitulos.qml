@@ -29,7 +29,7 @@ Popup {
         const m = dialogo.editor.speechModels[indice]
         if (!m)
             return nombre
-        return nombre + (m.downloaded ? "; descargado" : "; descarga de ~" + m.megabytes + " MB")
+        return nombre + (m.downloaded ? qsTr("; descargado") : qsTr("; descarga de ~") + m.megabytes + " MB")
     }
     function dividir(indice) {
         modo = "dividir"
@@ -65,9 +65,9 @@ Popup {
     }
 
     readonly property var idiomas: [
-        { codigo: "es", nombre: "Español" },
-        { codigo: "en", nombre: "Inglés" },
-        { codigo: "auto", nombre: "Detectar automáticamente" }
+        { codigo: "es", nombre: qsTr("Español") },
+        { codigo: "en", nombre: qsTr("Inglés") },
+        { codigo: "auto", nombre: qsTr("Detectar automáticamente") }
     ]
     readonly property var pistasAudio: editor.tracks.filter((t) => !t.video)
     property int audioElegido: 0
@@ -76,7 +76,7 @@ Popup {
         spacing: 12
 
         Text {
-            text: dialogo.modo === "crear" ? "Crear subtítulos" : "Volver a dividir los subtítulos"
+            text: dialogo.modo === "crear" ? qsTr("Crear subtítulos") : qsTr("Volver a dividir los subtítulos")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
@@ -85,10 +85,10 @@ Popup {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: dialogo.modo === "crear"
-                  ? "SharkCut escucha el audio de la secuencia y escribe lo que se dice, en tu PC "
-                    + "(sin internet). Los subtítulos van a una pista nueva, ya divididos."
-                  : "Se dividen de nuevo con estas medidas, manteniendo el momento de cada palabra. "
-                    + "El estilo propio de cada subtítulo se pierde."
+                  ? qsTr("SharkCut escucha el audio de la secuencia y escribe lo que se dice, en tu PC "
+                    + "(sin internet). Los subtítulos van a una pista nueva, ya divididos.")
+                  : qsTr("Se dividen de nuevo con estas medidas, manteniendo el momento de cada palabra. "
+                    + "El estilo propio de cada subtítulo se pierde.")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -96,7 +96,7 @@ Popup {
         // --- Solo al crear: qué se transcribe ---
         Selector {
             visible: dialogo.modo === "crear"
-            etiqueta: "Idioma"
+            etiqueta: qsTr("Idioma")
             model: dialogo.idiomas.map((i) => i.nombre)
             indice: recuerdo.idioma
             onElegido: (i) => recuerdo.idioma = i
@@ -104,23 +104,23 @@ Popup {
         Selector {
             id: selectorAudio
             visible: dialogo.modo === "crear"
-            etiqueta: "Audio"
-            model: ["Toda la mezcla"].concat(dialogo.pistasAudio.map((t) => "Solo " + t.name))
+            etiqueta: qsTr("Audio")
+            model: [qsTr("Toda la mezcla")].concat(dialogo.pistasAudio.map((t) => qsTr("Solo ") + t.name))
             indice: dialogo.audioElegido
             onElegido: (i) => dialogo.audioElegido = i
         }
         Selector {
             visible: dialogo.modo === "crear"
-            etiqueta: "Precisión"
-            model: [dialogo.textoModelo(0, "Alta (recomendada") + ")",
-                    dialogo.textoModelo(1, "Rápida (menos precisa") + ")"]
+            etiqueta: qsTr("Precisión")
+            model: [dialogo.textoModelo(0, qsTr("Alta (recomendada")) + ")",
+                    dialogo.textoModelo(1, qsTr("Rápida (menos precisa")) + ")"]
             indice: recuerdo.calidad
             onElegido: (i) => recuerdo.calidad = i
         }
         Selector {
             id: selectorAjuste
             visible: dialogo.modo === "crear"
-            etiqueta: "Estilo"
+            etiqueta: qsTr("Estilo")
             readonly property var nombres: dialogo.editor.captionPresets.map((p) => p.name)
             model: nombres
             indice: Math.max(0, nombres.indexOf(recuerdo.ajuste))
@@ -129,7 +129,7 @@ Popup {
 
         // --- Diseño ---
         Text {
-            text: "DISEÑO"
+            text: qsTr("DISEÑO")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
             font.letterSpacing: 1
@@ -138,9 +138,9 @@ Popup {
             Layout.fillWidth: true
             spacing: 6
             Repeater {
-                model: [{ clave: "single", texto: "Una sola línea" },
-                        { clave: "double", texto: "Línea doble" },
-                        { clave: "word", texto: "Una sola palabra" }]
+                model: [{ clave: "single", texto: qsTr("Una sola línea") },
+                        { clave: "double", texto: qsTr("Línea doble") },
+                        { clave: "word", texto: qsTr("Una sola palabra") }]
                 delegate: BotonIcono {
                     required property var modelData
                     Layout.fillWidth: true
@@ -152,7 +152,7 @@ Popup {
             }
         }
         CampoNumero {
-            etiqueta: "Caracteres por línea"
+            etiqueta: qsTr("Caracteres por línea")
             anchoEtiqueta: 150
             enabled: recuerdo.lineas !== "word"
             opacity: enabled ? 1 : Theme.opacidadDesactivado
@@ -163,7 +163,7 @@ Popup {
             onCambiado: (v) => recuerdo.caracteres = Math.round(v)
         }
         CampoNumero {
-            etiqueta: "Duración mínima"
+            etiqueta: qsTr("Duración mínima")
             anchoEtiqueta: 150
             unidad: "s"
             decimales: 1
@@ -174,9 +174,9 @@ Popup {
             onCambiado: (v) => recuerdo.duracionMinima = v
         }
         CampoNumero {
-            etiqueta: "Separación"
+            etiqueta: qsTr("Separación")
             anchoEtiqueta: 150
-            unidad: "fot."
+            unidad: qsTr("fot.")
             desde: 0
             hasta: 60
             paso: 0.1
@@ -186,9 +186,9 @@ Popup {
         BotonIcono {
             Layout.fillWidth: true
             implicitHeight: 28
-            texto: "Quitar puntuación"
+            texto: qsTr("Quitar puntuación")
             activo: recuerdo.sinPuntuacion
-            ayuda: "Sin puntos, comas, signos de interrogación ni de exclamación"
+            ayuda: qsTr("Sin puntos, comas, signos de interrogación ni de exclamación")
             onPulsado: recuerdo.sinPuntuacion = !recuerdo.sinPuntuacion
         }
 
@@ -198,11 +198,11 @@ Popup {
             spacing: 8
             Item { Layout.fillWidth: true }
             BotonIcono {
-                texto: "Cancelar"
+                texto: qsTr("Cancelar")
                 onPulsado: dialogo.close()
             }
             BotonIcono {
-                texto: dialogo.modo === "crear" ? "Transcribir y crear subtítulos" : "Dividir"
+                texto: dialogo.modo === "crear" ? qsTr("Transcribir y crear subtítulos") : qsTr("Dividir")
                 acentuado: true
                 onPulsado: {
                     const opciones = {

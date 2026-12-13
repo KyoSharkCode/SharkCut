@@ -129,7 +129,7 @@ ColumnLayout {
                         color: Theme.acento
                     }
                     BotonCerrar {
-                        ayuda: "Cerrar el proyecto"
+                        ayuda: qsTr("Cerrar el proyecto")
                         onPulsado: biblioteca.cerrarProyecto(proyecto.modelData.uid)
                     }
                 }
@@ -156,7 +156,7 @@ ColumnLayout {
                 TextField {
                     id: buscador
                     Layout.fillWidth: true
-                    placeholderText: "Buscar"
+                    placeholderText: qsTr("Buscar")
                     placeholderTextColor: Theme.textoDesactivado
                     color: Theme.texto
                     font.pixelSize: Theme.tamTexto
@@ -167,31 +167,31 @@ ColumnLayout {
         }
         BotonIcono {
             icono: "lista"
-            ayuda: "Ver como lista"
+            ayuda: qsTr("Ver como lista")
             activo: !biblioteca.cuadricula
             onPulsado: biblioteca.cuadricula = false
         }
         BotonIcono {
             icono: "cuadricula"
-            ayuda: "Ver como cuadrícula"
+            ayuda: qsTr("Ver como cuadrícula")
             activo: biblioteca.cuadricula
             onPulsado: biblioteca.cuadricula = true
         }
         BotonIcono {
             icono: "carpetaNueva"
-            ayuda: "Nueva carpeta"
-            onPulsado: dialogoNombre.pedir("Nueva carpeta", "Carpeta nueva", "Crear",
+            ayuda: qsTr("Nueva carpeta")
+            onPulsado: dialogoNombre.pedir(qsTr("Nueva carpeta"), qsTr("Carpeta nueva"), qsTr("Crear"),
                                            (nombre) => biblioteca.editor.newFolder(nombre))
         }
         BotonIcono {
             icono: "secuenciaNueva"
-            ayuda: "Nueva secuencia"
+            ayuda: qsTr("Nueva secuencia")
             onPulsado: biblioteca.nuevaSecuencia()
         }
         BotonIcono {
             icono: "importar"
-            texto: "Importar…"
-            ayuda: "Importar medios" + Atajos.hints.importar
+            texto: qsTr("Importar…")
+            ayuda: qsTr("Importar medios") + Atajos.hints.importar
             acentuado: true
             onPulsado: biblioteca.importar()
         }
@@ -321,10 +321,10 @@ ColumnLayout {
                     readonly property var proxy: fila.esMedio
                         ? biblioteca.editor.proxyStates[fila.modelData.id] || ({}) : ({})
                     visible: (proxy.state || "") !== ""
-                    texto: proxy.state === "ready" ? "PROXY"
+                    texto: proxy.state === "ready" ? qsTr("PROXY")
                            : proxy.state === "working"
-                             ? "PROXY " + Math.round(proxy.progress * 100) + " %"
-                           : proxy.state === "queued" ? "EN COLA" : "SIN PROXY"
+                             ? qsTr("PROXY ") + Math.round(proxy.progress * 100) + " %"
+                           : proxy.state === "queued" ? qsTr("EN COLA") : qsTr("SIN PROXY")
                     colorTexto: proxy.state === "ready" ? Theme.acento
                                 : proxy.state === "failed" ? Theme.aviso
                                 : Theme.textoSecundario
@@ -332,8 +332,8 @@ ColumnLayout {
                 Text {
                     Layout.preferredWidth: 118
                     text: fila.esCarpeta
-                          ? (fila.modelData.count === 1 ? "1 elemento"
-                                                        : fila.modelData.count + " elementos")
+                          ? (fila.modelData.count === 1 ? qsTr("1 elemento")
+                                                        : fila.modelData.count + qsTr(" elementos"))
                           : fila.modelData.details
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
@@ -342,7 +342,7 @@ ColumnLayout {
                 BotonIcono {
                     visible: fila.esMedio
                     icono: "mas"
-                    ayuda: "Añadir al final de la línea de tiempo"
+                    ayuda: qsTr("Añadir al final de la línea de tiempo")
                     implicitWidth: 28
                     implicitHeight: 26
                     enabled: biblioteca.editor.hasSequence
@@ -457,7 +457,7 @@ ColumnLayout {
                              && (zonaCelda.containsMouse || hovered)
                     property bool hovered: false
                     icono: "mas"
-                    ayuda: "Añadir al final de la línea de tiempo"
+                    ayuda: qsTr("Añadir al final de la línea de tiempo")
                     implicitWidth: 26
                     implicitHeight: 24
                     color: Theme.panelElevado
@@ -484,18 +484,18 @@ ColumnLayout {
         visible: biblioteca.elementos.length === 0
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter
-        text: buscador.text.trim().length > 0 ? "Nada coincide con la búsqueda."
-              : biblioteca.carpeta !== 0 ? "Carpeta vacía: arrastra aquí medios o secuencias."
-              : "Pulsa «Importar…», haz doble clic aquí o arrastra videos."
+        text: buscador.text.trim().length > 0 ? qsTr("Nada coincide con la búsqueda.")
+              : biblioteca.carpeta !== 0 ? qsTr("Carpeta vacía: arrastra aquí medios o secuencias.")
+              : qsTr("Pulsa «Importar…», haz doble clic aquí o arrastra videos.")
         color: Theme.textoSecundario
         font.pixelSize: Theme.tamTexto
     }
     Text {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        text: "Arrastra un medio a la línea de tiempo o a una carpeta · doble clic en una "
+        text: qsTr("Arrastra un medio a la línea de tiempo o a una carpeta · doble clic en una "
               + "secuencia para abrirla, o en un hueco para importar · clic derecho para más "
-              + "opciones"
+              + "opciones")
         color: Theme.textoDesactivado
         font.pixelSize: Theme.tamTextoPequeno
     }
@@ -514,7 +514,7 @@ ColumnLayout {
         function pedir(medio, color) {
             selectorSolido.medio = medio
             selectorSolido.color = color
-            selectorSolido.titulo = medio === 0 ? "Nuevo color sólido" : "Cambiar el color"
+            selectorSolido.titulo = medio === 0 ? qsTr("Nuevo color sólido") : qsTr("Cambiar el color")
             open()
         }
         onElegido: (c) => {
@@ -529,21 +529,21 @@ ColumnLayout {
     MenuTema {
         id: menuHueco
         Action {
-            text: "Importar…"
+            text: qsTr("Importar…")
             onTriggered: biblioteca.importar()
         }
         Action {
-            text: "Nuevo color sólido…"
+            text: qsTr("Nuevo color sólido…")
             enabled: biblioteca.editor.hasSequence
             onTriggered: selectorSolido.pedir(0, "#000000")
         }
         Action {
-            text: "Nueva carpeta…"
-            onTriggered: dialogoNombre.pedir("Nueva carpeta", "Carpeta nueva", "Crear",
+            text: qsTr("Nueva carpeta…")
+            onTriggered: dialogoNombre.pedir(qsTr("Nueva carpeta"), qsTr("Carpeta nueva"), qsTr("Crear"),
                                              (nombre) => biblioteca.editor.newFolder(nombre))
         }
         Action {
-            text: "Nueva secuencia…"
+            text: qsTr("Nueva secuencia…")
             onTriggered: biblioteca.nuevaSecuencia()
         }
     }
@@ -556,34 +556,34 @@ ColumnLayout {
             popup()
         }
         Action {
-            text: "Abrir"
+            text: qsTr("Abrir")
             onTriggered: biblioteca.editor.openSequence(menuSecuencia.elemento.id)
         }
         Action {
-            text: "Renombrar…"
+            text: qsTr("Renombrar…")
             onTriggered: {
                 const e = menuSecuencia.elemento
-                dialogoNombre.pedir("Renombrar secuencia", e.name, "Renombrar",
+                dialogoNombre.pedir(qsTr("Renombrar secuencia"), e.name, qsTr("Renombrar"),
                                     (nombre) => biblioteca.editor.renameSequence(e.id, nombre))
             }
         }
         Action {
-            text: "Lienzo y fps…"
+            text: qsTr("Lienzo y fps…")
             onTriggered: {
                 biblioteca.editor.openSequence(menuSecuencia.elemento.id)
                 biblioteca.ajustesSecuencia()
             }
         }
         Action {
-            text: "Duplicar"
+            text: qsTr("Duplicar")
             onTriggered: biblioteca.editor.duplicateSequence(menuSecuencia.elemento.id, false)
         }
         Action {
-            text: "Duplicar como vertical (9:16)"
+            text: qsTr("Duplicar como vertical (9:16)")
             onTriggered: biblioteca.editor.duplicateSequence(menuSecuencia.elemento.id, true)
         }
         Action {
-            text: "Sacar de la carpeta"
+            text: qsTr("Sacar de la carpeta")
             enabled: menuSecuencia.elemento !== null && menuSecuencia.elemento.folder !== 0
             onTriggered: biblioteca.editor.moveToFolder([menuSecuencia.elemento.id], 0)
         }
@@ -591,7 +591,7 @@ ColumnLayout {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Quitar la secuencia"
+            text: qsTr("Quitar la secuencia")
             enabled: biblioteca.editor.sequences.length > 1
             onTriggered: biblioteca.editor.removeSequence(menuSecuencia.elemento.id)
         }
@@ -605,14 +605,14 @@ ColumnLayout {
             popup()
         }
         Action {
-            text: "Abrir"
+            text: qsTr("Abrir")
             onTriggered: biblioteca.entrar(menuCarpeta.elemento.id)
         }
         Action {
-            text: "Renombrar…"
+            text: qsTr("Renombrar…")
             onTriggered: {
                 const e = menuCarpeta.elemento
-                dialogoNombre.pedir("Renombrar carpeta", e.name, "Renombrar",
+                dialogoNombre.pedir(qsTr("Renombrar carpeta"), e.name, qsTr("Renombrar"),
                                     (nombre) => biblioteca.editor.renameFolder(e.id, nombre))
             }
         }
@@ -620,7 +620,7 @@ ColumnLayout {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Quitar la carpeta (su contenido pasa a la raíz)"
+            text: qsTr("Quitar la carpeta (su contenido pasa a la raíz)")
             onTriggered: biblioteca.editor.removeFolder(menuCarpeta.elemento.id)
         }
     }
@@ -633,17 +633,17 @@ ColumnLayout {
             popup()
         }
         Action {
-            text: "Añadir al final de la línea de tiempo"
+            text: qsTr("Añadir al final de la línea de tiempo")
             enabled: biblioteca.editor.hasSequence
             onTriggered: biblioteca.editor.addMedia(menuMedio.elemento.id, -1)
         }
         Action {
-            text: "Cambiar el color…"
+            text: qsTr("Cambiar el color…")
             enabled: menuMedio.elemento !== null && (menuMedio.elemento.solid || "").length > 0
             onTriggered: selectorSolido.pedir(menuMedio.elemento.id, menuMedio.elemento.solid)
         }
         Action {
-            text: "Sacar de la carpeta"
+            text: qsTr("Sacar de la carpeta")
             enabled: menuMedio.elemento !== null && menuMedio.elemento.folder !== 0
             onTriggered: biblioteca.editor.moveToFolder([menuMedio.elemento.id], 0)
         }
@@ -651,8 +651,8 @@ ColumnLayout {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: biblioteca.editor.proxiesAvailable ? "Crear proxy"
-                                                     : "Crear proxy (guarda antes el proyecto)"
+            text: biblioteca.editor.proxiesAvailable ? qsTr("Crear proxy")
+                                                     : qsTr("Crear proxy (guarda antes el proyecto)")
             enabled: {
                 if (!biblioteca.editor.proxiesAvailable || menuMedio.elemento === null
                         || !menuMedio.elemento.video || menuMedio.elemento.still)
@@ -663,12 +663,12 @@ ColumnLayout {
             onTriggered: biblioteca.editor.createProxies([menuMedio.elemento.id])
         }
         Action {
-            text: "Crear proxies de todos los videos"
+            text: qsTr("Crear proxies de todos los videos")
             enabled: biblioteca.editor.proxiesAvailable
             onTriggered: biblioteca.editor.createProxies([])
         }
         Action {
-            text: "Cancelar los proxies pendientes"
+            text: qsTr("Cancelar los proxies pendientes")
             enabled: biblioteca.editor.proxyStatus.length > 0
             onTriggered: biblioteca.editor.cancelProxies()
         }
@@ -676,7 +676,7 @@ ColumnLayout {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Quitar del proyecto (y de todas sus secuencias)"
+            text: qsTr("Quitar del proyecto (y de todas sus secuencias)")
             onTriggered: biblioteca.editor.removeMedia(menuMedio.elemento.id)
         }
     }

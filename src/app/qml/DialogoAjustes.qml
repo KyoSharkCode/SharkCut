@@ -3,8 +3,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import SharkCut
 
-// App settings, opened from the gear in the top bar. Each row leads to its own dialog;
-// the language choice joins them with the translations.
+// App settings, opened from the gear in the top bar: the language, and a row for each
+// settings dialog.
 Popup {
     id: dialogo
 
@@ -34,6 +34,14 @@ Popup {
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
+        }
+
+        // Language of the interface: it changes on the spot and is remembered.
+        Selector {
+            etiqueta: qsTr("Idioma")
+            model: Idioma.languages.map((l) => l.name)
+            indice: Idioma.languages.findIndex((l) => l.code === Idioma.current)
+            onElegido: (i) => Idioma.setLanguage(Idioma.languages[i].code)
         }
 
         ColumnLayout {

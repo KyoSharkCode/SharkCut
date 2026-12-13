@@ -1,3 +1,4 @@
+#include "language.h"
 #include "logging.h"
 #include "media/media_info.h"
 #include "thumbnails.h"
@@ -72,6 +73,8 @@ int main(int argc, char* argv[]) {
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
         [] { QCoreApplication::exit(EXIT_FAILURE); }, Qt::QueuedConnection);
+    // Language of the interface (the saved one or Windows'), before anything is shown.
+    Language::instance().initialize(&engine);
     engine.addImageProvider(QStringLiteral("miniaturas"), new ThumbnailProvider);
     engine.addImageProvider(QStringLiteral("fotogramas"), new FrameThumbnailProvider);
     engine.loadFromModule("SharkCut", "Main");

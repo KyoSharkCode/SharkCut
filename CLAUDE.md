@@ -6,6 +6,15 @@ creadores de contenido; lo desarrolla KyoSumiVT. Pensado para VODs largos de str
 comunidad, sin nombrar productos de terceros.
 El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes.
 
+## Familia SharkTools
+SharkCut es una de las apps de la familia SharkTools (las de KyoSumiVT). Las reglas comunes
+están en las skills **sharktools-familia** (nombres, estructura, licencia y marca, Ko-fi,
+README, web, idiomas, instalador, versiones y catálogo) y **sharktools-diseno** (tema
+«Marea Profunda» en la app y marca «Marea Nocturna» en la web e iconos). **Mandan sobre
+este archivo**: si algo de aquí las contradice, gana la skill y se corrige este archivo.
+SharkCut es la referencia visual de la familia (Theme.qml, Trazos.qml) y la única en
+C++/Qt; las demás son Rust + egui.
+
 ## Stack
 - C++20 + Qt 6.10.3, interfaz en Qt Quick / QML.
 - Render: QRhi (backend Direct3D 11 en Windows) + shaders GLSL 440 compilados
@@ -256,7 +265,9 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   Updater (src/app/updater.h, qml/DialogoActualizacion.qml): al abrir consulta
   releases/latest de GitHub (SHARKCUT_UPDATE_FEED la cambia para pruebas), descarga el
   *-Setup.exe con ModelDownload (SHA-256 del `digest`) y lo ejecuta en silencio al cerrar.
-  Instalador: installer/SharkCut.iss (Inno Setup, sin administrador). Icono:
+  Instalador: installer/SharkCut.iss (Inno Setup, sin administrador; AppId fijo, no se
+  cambia nunca; acceso directo en la carpeta «SharkApps» del menú Inicio, con
+  AppUserModelID KyoSumiVT.SharkCut, el mismo que pone main.cpp). Icono:
   src/app/icons y web/icono.png (tools/icono/generar_icono.py: la aleta entre olas); en la
   app, qml/LogoAleta.qml (el mismo dibujo) y la aleta suelta en Trazos «aleta» (también el
   tirador del cabezal). Licencias de terceros: licenses/.
@@ -269,10 +280,11 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   roadmap.html (= docs/ROADMAP.md, la hoja de ruta, con textos para el público).
   Textos legales: MARCA.md (nombre, logo e icono fuera de la GPL), CONTRIBUTING.md (no se
   aceptan cambios de código), PRIVACIDAD.md; © 2026 KyoSumiVT. «Acerca de»:
-  qml/DialogoAcercaDe.qml (botón en Proyectos). Ko-fi para las donaciones:
-  https://ko-fi.com/kyosumi (enlaceKofi en DialogoAcercaDe.qml y ENLACE_KOFI en
-  web/index.html; vacío = oculto). La página de descarga también enlaza SharkTools (la app
-  que instala y pone al día todas las apps Shark).
+  qml/DialogoAcercaDe.qml (botón en Proyectos: versión, ©, GPL + marca, créditos y código;
+  sin Ko-fi). Ko-fi para las donaciones: https://ko-fi.com/kyosumi, solo en la web
+  (ENLACE_KOFI en web/index.html; vacío = oculto). La página de descarga también enlaza
+  SharkTools (la app que instala y pone al día todas las apps Shark). Carpeta de datos:
+  %APPDATA%\KyoSumiVT\SharkCut (QStandardPaths::AppDataLocation; no se mueve).
 
 ## Reglas
 - Edición no destructiva: nunca modificar los archivos de medios originales.
@@ -281,8 +293,12 @@ El plan completo está en docs/PLAN.md: léelo antes de proponer cambios grandes
   documentos no se nombran otros programas de edición: se describe el comportamiento.
 - Todo sonido añadido debe registrarse en presets/sfx/LICENCIAS.md.
 - Respetar las fases del plan; no adelantar funciones de fases posteriores.
-- Comentarios y textos de la interfaz en español. Excepción: nombres de
+- Comentarios del código: en inglés lo nuevo o lo que se reescriba; los antiguos en
+  español se quedan (no se traducen en bloque). Textos de la interfaz: en español como
+  base, siempre traducibles (la app es multilingüe; ver sharktools-familia §8). Nombres de
   TEST_CASE solo en ASCII (sin acentos ni ñ), porque ctest en Windows no los encuentra.
+- Ko-fi (https://ko-fi.com/kyosumi) solo en la web de descarga («Apoya SharkCut 💛»):
+  nunca en la app ni en el README.
 - Estilo visual del editor: tema "Marea Profunda" (docs/PLAN.md, sección 15),
   definido en src/app/qml/Theme.qml. No usar colores sueltos fuera del tema.
 

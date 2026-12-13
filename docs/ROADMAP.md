@@ -9,63 +9,69 @@ Las próximas versiones salen de dos o tres puntos cada una; la siguiente es la 
 que aún no tiene versión («Más adelante») puede cambiar de orden con el feedback nuevo. La página de descarga lo muestra en `web/roadmap.html`: al cambiar este archivo,
 actualizar también esa página.
 
-Última actualización: 2026-11-30.
+Última actualización: 2026-12-13.
 
 ---
 
 ## Próximas versiones
 
-### 0.2.1 · Propiedades a fondo
+### 0.2.1 · Familia SharkTools: la primera versión oficial
+| Punto | Qué trae | Tamaño |
+|-------|----------|--------|
+| M43 | SharkCut en español e inglés (la app, el instalador y la web), con «Ajustes» para elegir el idioma. | Grande |
+| M44 | Igual que el resto de apps Shark: carpeta «SharkApps» en el menú Inicio, interfaz pulida con el tema de la familia y documentos al día. Deja de ser acceso anticipado. | Medio |
+
+### 0.2.2 · Propiedades a fondo
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M14 | Propiedades con una pestaña por cada efecto del clip (va primero: las máscaras usan su pestaña). | Medio |
 | M15 | Línea de tiempo de keyframes dentro de Propiedades, con zoom. | Grande |
 | M16 | Máscaras con formas simples (rectángulo, elipse…). | Medio–grande |
 
-### 0.2.2 · Velocidad a fondo
+### 0.2.3 · Velocidad a fondo
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M30 | Rampas de velocidad (normal → lenta → normal). | Grande |
 | M31 | Congelar un fotograma. | Medio |
 | M32 | Opción para conservar el tono del sonido al cambiar la velocidad. | Medio |
 
-### 0.2.3 · Transiciones con dirección
+### 0.2.4 · Transiciones con dirección
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M33 | Pan en las cuatro direcciones. | Pequeño |
 | M34 | Entrada y salida también para Zoom, Rotate, Shake y las demás. | Medio |
 
-### 0.2.4 · Transiciones nuevas
+### 0.2.5 · Transiciones nuevas
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M35 | Glitch, Spin, Whip y Slide, con sus sonidos. | Grande |
 
-### 0.2.5 · Herramientas para VODs
+### 0.2.6 · Herramientas para VODs
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M36 | Detectar silencios y quitarlos de una vez. | Grande |
 | M37 | Marcadores automáticos en los momentos destacados. | Medio |
 
-### 0.2.6 · Audio
+### 0.2.7 · Audio
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M38 | Fundidos de entrada y salida del audio de un clip. | Pequeño |
 | M39 | Keyframes de volumen. | Medio |
 | M40 | Efectos de sonido nuevos: Riser, Glitch y Transición musical. | Medio |
 
-### 0.2.7 · Color
+### 0.2.8 · Color
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | M41 | LUTs básicas. | Medio |
 | M42 | Brillo, contraste y saturación. | Pequeño |
 
-### 0.2.8 · Tu espacio de trabajo
+### 0.2.9 · Tu espacio de trabajo
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | B1 | Paneles que se pueden mover y cambiar de tamaño, con diseños guardados. | Grande |
 | B2 | Carpetas vinculadas que se comparten entre proyectos. | Medio |
 
-### 0.2.9 · Bienvenida
+### 0.3.0 · Bienvenida
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
 | B4 | Tutorial dentro de la app. | Grande |
@@ -79,7 +85,7 @@ Cambios grandes o comodidades que pueden esperar.
 
 | Punto | Qué trae | Tamaño |
 |-------|----------|--------|
-| B6 | Varios idiomas, elegibles en el instalador (propuesto para la 0.3.0). | Grande |
+| B6 | Más idiomas: japonés, alemán, coreano y chino, uno a uno. | Grande |
 
 ---
 

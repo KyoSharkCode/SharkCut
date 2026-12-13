@@ -106,6 +106,7 @@ target_link_libraries(SharkCut PRIVATE
 )
 if(WIN32)
     target_link_libraries(SharkCut PRIVATE dbghelp) # volcado al cerrarse por un fallo
+    target_link_libraries(SharkCut PRIVATE shell32) # AppUserModelID (taskbar grouping)
 endif()
 sharkcut_copy_runtime_dlls(SharkCut)
 

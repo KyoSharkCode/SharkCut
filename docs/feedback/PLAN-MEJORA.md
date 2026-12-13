@@ -567,7 +567,7 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   opacidad, recorte) y una pestaña por cada efecto aplicado al clip (p. ej. al aplicar la
   pantalla verde aparece la pestaña «Croma»). Al quitar el efecto, su pestaña desaparece.
 - **Nota:** es la base de M15 y M16 (las máscaras serán un efecto con su pestaña).
-- **Para:** 0.2.1 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Para:** 0.2.2 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### M15 · Línea de tiempo de keyframes en Propiedades · FB-035 · L
 - **Hacer:** dar más ancho al panel Propiedades y usar el espacio extra para una pequeña
@@ -578,7 +578,7 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   borde se puede arrastrar para ensancharlo o estrecharlo, y el ancho se recuerda
   (adelanta una parte de B1, paneles reorganizables).
 - **Depende de:** M14 (cada pestaña tendría su propia franja de keyframes).
-- **Para:** 0.2.1 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Para:** 0.2.2 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### M17 · Altura de las pistas ajustable · FB-037 · M
 - **Hacer:** que cada pista de la línea de tiempo se pueda hacer más alta o más baja:
@@ -606,7 +606,7 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   objeto (se podría apoyar después en el punto de anclaje).
 - **Nota:** el plan original ya proponía «máscaras simples» como efecto. Se dibuja en
   layer.frag, como las esquinas redondeadas (distancia a una forma).
-- **Para:** 0.2.1 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
+- **Para:** 0.2.2 (decidido con Kyo, 2026-10-27; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### M18 · Atajos de teclado personalizables · FB-039 · M
 - **Hacer:** apartado «Atajos de teclado» en la configuración con todas las acciones
@@ -854,64 +854,82 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 - **Hacer:** el efecto «Rampa de velocidad» descrito en el B5 (normal → lenta → normal,
   dónde empieza y acaba el tramo lento, la velocidad mínima y lo suave del cambio), con su
   pestaña de Propiedades (M14).
-- **Para:** 0.2.2 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.3 (decidido con Kyo, 2026-11-30).
 
 ### M31 · Congelar un fotograma · nueva · M
 - **Hacer:** congelar la imagen del cabezal durante un tiempo (un clip de imagen fija del
   fotograma, como en los momentos «pausa dramática» de los shorts).
-- **Para:** 0.2.2 (propuesta aprobada por Kyo, 2026-11-30).
+- **Para:** 0.2.3 (propuesta aprobada por Kyo, 2026-11-30).
 
 ### M32 · Conservar el tono al cambiar la velocidad · FB-038 · M
 - **Hacer:** opción por clip para que la voz no suene aguda o grave al acelerar o
   ralentizar (estirar el audio sin cambiar el tono).
-- **Para:** 0.2.2 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.3 (decidido con Kyo, 2026-11-30).
 
 ### M33 · Pan en las cuatro direcciones · plan, sección 6 · S
 - **Hacer:** Pan izquierda, derecha, arriba y abajo con el mismo shader (dirección como
   parámetro), agrupadas como Fade.
-- **Para:** 0.2.3 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.4 (decidido con Kyo, 2026-11-30).
 
 ### M34 · Entrada y salida para las demás transiciones · FB-007 · M
 - **Hacer:** las variantes de entrada y salida (M1) también para Zoom, Rotate, Shake y las
   demás, agrupadas en la pestaña Transiciones.
-- **Para:** 0.2.3 (propuesta aprobada por Kyo, 2026-11-30).
+- **Para:** 0.2.4 (propuesta aprobada por Kyo, 2026-11-30).
 
 ### M35 · Transiciones nuevas: Glitch, Spin, Whip y Slide · plan, sección 6 · L
 - **Hacer:** la «prioridad 2» del plan de transiciones, con sus sonidos.
-- **Para:** 0.2.4 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.5 (decidido con Kyo, 2026-11-30).
 
 ### M36 · Detectar silencios en los VODs · plan, fase 6 · L
 - **Hacer:** buscar los tramos sin voz de un clip (umbral y duración mínima) y quitarlos
   de una vez (con rizo), revisándolos antes.
-- **Para:** 0.2.5 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.6 (decidido con Kyo, 2026-11-30).
 
 ### M37 · Marcadores automáticos · plan, fase 6 · M
 - **Hacer:** poner marcadores solos en los momentos destacados de un VOD (picos de audio,
   gritos, risas…), para encontrar los clips para shorts.
-- **Para:** 0.2.5 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.6 (decidido con Kyo, 2026-11-30).
 
 ### M38 · Fundidos del audio de un clip · nueva · S
 - **Hacer:** entrada y salida suaves del volumen de un clip de audio (asas en sus esquinas
   en la línea de tiempo).
-- **Para:** 0.2.6 (propuesta aprobada por Kyo, 2026-11-30).
+- **Para:** 0.2.7 (propuesta aprobada por Kyo, 2026-11-30).
 
 ### M39 · Keyframes de volumen · nueva · M
 - **Hacer:** animar el volumen de un clip de audio como las propiedades de video (◆ y su
   línea en el clip).
-- **Para:** 0.2.6 (propuesta aprobada por Kyo, 2026-11-30).
+- **Para:** 0.2.7 (propuesta aprobada por Kyo, 2026-11-30).
 
 ### M40 · Sonidos: Riser, Glitch y Transición musical · plan, sección 7 · M
 - **Hacer:** las categorías de efectos de sonido del plan que faltan, registradas en
   presets/sfx/LICENCIAS.md.
-- **Para:** 0.2.6 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.7 (decidido con Kyo, 2026-11-30).
 
 ### M41 · LUTs básicas · plan, fase 4 · M
 - **Hacer:** aplicar una LUT (.cube) a un clip desde Efectos, con su intensidad.
-- **Para:** 0.2.7 (decidido con Kyo, 2026-11-30).
+- **Para:** 0.2.8 (decidido con Kyo, 2026-11-30).
 
 ### M42 · Brillo, contraste y saturación · nueva · S
 - **Hacer:** ajustes de color básicos por clip, con keyframes, en layer.frag.
-- **Para:** 0.2.7 (propuesta aprobada por Kyo, 2026-11-30).
+- **Para:** 0.2.8 (propuesta aprobada por Kyo, 2026-11-30).
+
+### M43 · Español e inglés · reglas de la familia SharkTools · L
+- **Hacer:** la app entera en español e inglés (sistema de traducción de Qt: una tabla por
+  idioma, con el español del código como base; preparado para los seis idiomas de la
+  familia), cambio de idioma en vivo desde un diálogo «Ajustes» nuevo (rueda dentada en la
+  barra superior; por defecto, el idioma de Windows), el instalador con `{cm:…}` y la web
+  con botón ES/EN como la de SharkDown. Notas de versión en los dos idiomas.
+- **Decidido con Kyo (2026-12-13).**
+- **Para:** 0.2.1.
+
+### M44 · SharkCut como el resto de la familia · reglas de la familia SharkTools · M
+- **Hacer:** carpeta «SharkApps» del menú Inicio (borrando el acceso suelto antiguo),
+  AppUserModelID `KyoSumiVT.SharkCut`, sin Ko-fi en la app (solo en la web), README en el
+  orden común, CLAUDE.md con las reglas de la familia, y la interfaz ajustada al tema
+  (tamaños, tooltips, pestañas, barras, iconos). SharkCut deja de ser acceso anticipado: la
+  0.2.1 es la primera versión oficial.
+- **Decidido con Kyo (2026-12-13).**
+- **Para:** 0.2.1.
 
 ---
 
@@ -922,19 +940,19 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   (Archivo, Editar, Ventana…) con «Diseño predeterminado» y «Guardar diseño».
 - **Nota:** es un cambio grande de la interfaz; conviene hacerlo de una vez cuando la
   lista de paneles esté estable.
-- **Para:** 0.2.8 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
+- **Para:** 0.2.9 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B2 · Carpetas vinculadas entre proyectos · FB-011 · M
 - **Hacer:** botón + en Medios/Transiciones/Efectos para vincular carpetas de uso
   frecuente, guardadas para todos los proyectos; avisar si una carpeta ya no está.
-- **Para:** 0.2.8 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
+- **Para:** 0.2.9 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B3 · Descargas opcionales en el instalador · FB-018 · M
 - **Hacer:** casilla en el instalador para descargar el modelo de transcripción (y
   futuras descargas), con la misma comprobación SHA-256.
 - **Nota:** PLAN.md decidió no meter los modelos en el instalador; una descarga opcional
   durante la instalación es compatible con eso.
-- **Para:** 0.2.9 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
+- **Para:** 0.3.0 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B4 · Apartado de tutorial · FB-029 · L
 - **Hacer:** un apartado de tutorial dentro de la app para quien empieza: lo básico
@@ -942,7 +960,7 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
   anclaje, proxies, subtítulos) y la lista de atajos.
 - **Nota:** recoge lo que piden A8 (punto de anclaje confuso) y A4 (atajos que no se
   ven) a mayor escala; se diseña con Kyo cuando toque.
-- **Para:** 0.2.9 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
+- **Para:** 0.3.0 (decidido con Kyo, 2026-11-30; ver [ROADMAP.md](../ROADMAP.md)).
 
 ### B5 · Velocidad de los clips (acelerar y ralentizar) · FB-038 · L
 - **Hacer:** velocidad por clip (p. ej. 25 %, 50 %, 200 %, 400 % o un valor libre) en
@@ -973,7 +991,7 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 - **Decidido con Kyo (2026-10-27):** más adelante, cuando el producto esté más maduro.
 - **Cuidado:** hoy los textos están escritos en español directamente en QML y C++; habría
   que pasarlos a las herramientas de traducción de Qt (qsTr/tr y archivos .ts).
-- **Para:** 0.3.0 (propuesto a Kyo, 2026-11-30: toca todos los textos de la app).
+- **Para:** español e inglés llegan en la 0.2.1 (M43); japonés, alemán, coreano y chino, más adelante, uno a uno (decidido con Kyo, 2026-12-13).
 
 ---
 
@@ -982,5 +1000,5 @@ Qué va en cada versión, lo hecho y lo pendiente: [ROADMAP.md](../ROADMAP.md).
 | Prioridad | Puntos | Entradas |
 |-----------|--------|----------|
 | Alta | A1–A17 | FB-002, 003, 004, 005, 006, 010, 012, 017, 020, 023, 025, 026, 028, 030, 044, 046, 047 |
-| Media | M1–M42 | FB-001, 007, 008, 009, 013, 014, 015, 019, 020, 021, 022, 024, 027, 031, 032, 033, 034, 035, 036, 037, 039, 040, 041, 043, 048, 050, 051, 052, 053 |
+| Media | M1–M44 | FB-001, 007, 008, 009, 013, 014, 015, 019, 020, 021, 022, 024, 027, 031, 032, 033, 034, 035, 036, 037, 039, 040, 041, 043, 048, 050, 051, 052, 053 |
 | Baja | B1–B6 | FB-011, 016, 018, 029, 038, 042 |

@@ -181,8 +181,8 @@ Popup {
                 Layout.fillWidth: true
                 implicitHeight: 26
                 color: Theme.texto
-                font.pixelSize: Theme.tamTextoPequeno
-                font.family: "monospace"
+                font.pixelSize: Theme.tamMono
+                font.family: Theme.fuenteMono
                 selectByMouse: true
                 maximumLength: 7
                 validator: RegularExpressionValidator { regularExpression: /#?[0-9a-fA-F]{0,6}/ }

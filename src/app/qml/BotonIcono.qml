@@ -17,7 +17,7 @@ Rectangle {
     implicitWidth: texto.length > 0 ? fila.implicitWidth + 22 : 34
     implicitHeight: 30
     radius: Theme.radio
-    opacity: enabled ? 1 : 0.4
+    opacity: enabled ? 1 : Theme.opacidadDesactivado
     color: zona.pressed ? Theme.borde
            : activo || zona.containsMouse ? Theme.panelElevado
            : "transparent"
@@ -51,20 +51,9 @@ Rectangle {
         onClicked: boton.pulsado()
     }
 
-    ToolTip {
+    Ayuda {
         id: ayudaEmergente
         visible: boton.ayuda.length > 0 && zona.containsMouse
-        delay: 500
         text: boton.ayuda
-        contentItem: Text {
-            text: ayudaEmergente.text
-            color: Theme.texto
-            font.pixelSize: Theme.tamTextoPequeno
-        }
-        background: Rectangle {
-            color: Theme.panelElevado
-            border.color: Theme.borde
-            radius: 4
-        }
     }
 }

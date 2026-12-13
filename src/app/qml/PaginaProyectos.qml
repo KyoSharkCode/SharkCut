@@ -52,7 +52,7 @@ Item {
                         Text {
                             text: "SharkCut"
                             color: Theme.texto
-                            font.pixelSize: 22
+                            font.pixelSize: Theme.tamNombreApp
                             font.bold: true
                         }
                         Text {
@@ -310,7 +310,7 @@ Item {
                 Text {
                     text: "Recientes"
                     color: Theme.texto
-                    font.pixelSize: 17
+                    font.pixelSize: Theme.tamTitulo
                     font.bold: true
                 }
 

@@ -13,7 +13,7 @@ Rectangle {
     implicitWidth: Math.max(36, etiqueta.implicitWidth + 20)
     implicitHeight: 30
     radius: Theme.radio
-    opacity: enabled ? 1 : 0.4
+    opacity: enabled ? 1 : Theme.opacidadDesactivado
     color: zona.pressed ? Theme.borde
            : zona.containsMouse ? Theme.panelElevado
            : acentuado ? Theme.panelElevado : "transparent"
@@ -32,5 +32,9 @@ Rectangle {
         hoverEnabled: true
         enabled: boton.enabled
         onClicked: boton.pulsado()
+    }
+    Ayuda {
+        visible: boton.ayuda.length > 0 && zona.containsMouse
+        text: boton.ayuda
     }
 }

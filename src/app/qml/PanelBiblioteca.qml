@@ -253,7 +253,7 @@ ColumnLayout {
         clip: true
         spacing: 4
         Component.onCompleted: model = biblioteca.elementos
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: BarraDesplazamiento {}
         // Doble clic en un hueco (no sobre un elemento): importar; clic derecho: su menú.
         TapHandler {
             onDoubleTapped: biblioteca.importar()
@@ -312,8 +312,8 @@ ColumnLayout {
                     visible: !fila.esCarpeta
                     text: fila.modelData.duration || ""
                     color: Theme.textoSecundario
-                    font.pixelSize: Theme.tamTextoPequeno
-                    font.family: "Consolas, monospace"
+                    font.pixelSize: Theme.tamMono
+                    font.family: Theme.fuenteMono
                 }
                 // Proxy del medio: listo, creándose o en cola. Su estado va aparte de la
                 // lista (proxyStates): el progreso cambia solo esta etiqueta.
@@ -362,7 +362,7 @@ ColumnLayout {
         cellWidth: Math.floor(width / 3)
         cellHeight: cellWidth * 9 / 16 + 30
         Component.onCompleted: model = biblioteca.elementos
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: BarraDesplazamiento {}
         TapHandler {
             onDoubleTapped: biblioteca.importar()
         }
@@ -416,16 +416,27 @@ ColumnLayout {
                     anchors.margins: 5
                     width: duracion.implicitWidth + 10
                     height: duracion.implicitHeight + 2
-                    radius: 3
+                    radius: Theme.radioLista
                     color: Theme.visorFondo
-                    Text {
+                    // Sequences: their canvas (plain text) and duration (monospaced timecode).
+                    Row {
                         id: duracion
                         anchors.centerIn: parent
-                        text: celda.esSecuencia ? celda.modelData.canvas + " · " + celda.modelData.duration
-                                                : celda.modelData.duration || ""
-                        color: Theme.texto
-                        font.pixelSize: 10
-                        font.family: "Consolas, monospace"
+                        spacing: 4
+                        Text {
+                            visible: celda.esSecuencia
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: celda.esSecuencia ? celda.modelData.canvas + " ·" : ""
+                            color: Theme.textoSecundario
+                            font.pixelSize: Theme.tamTextoPequeno
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: celda.modelData.duration || ""
+                            color: Theme.texto
+                            font.pixelSize: Theme.tamTextoPequeno
+                            font.family: Theme.fuenteMono
+                        }
                     }
                 }
                 Zona {
@@ -742,7 +753,7 @@ ColumnLayout {
         anchors.verticalCenter: parent.verticalCenter
         width: 18
         height: 18
-        radius: 3
+        radius: Theme.radioLista
         color: zonaCerrar.containsMouse ? Theme.borde : "transparent"
         Icono {
             anchors.centerIn: parent
@@ -755,6 +766,10 @@ ColumnLayout {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: cerrar.pulsado()
+        }
+        Ayuda {
+            visible: cerrar.ayuda.length > 0 && zonaCerrar.containsMouse
+            text: cerrar.ayuda
         }
     }
 }

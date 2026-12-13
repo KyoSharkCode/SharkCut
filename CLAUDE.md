@@ -227,6 +227,11 @@ C++/Qt; las demás son Rust + egui.
   (búsqueda y favoritas, guardadas en QSettings "fuentes/favoritas").
   Iconos: qml/Icono.qml (trazos SVG de qml/Trazos.qml dibujados con QtQuick.Shapes);
   añadir los nuevos en Trazos.qml.
+  Tooltips: qml/Ayuda.qml (el del tema, 500 ms; nada de ToolTip adjunto, que toma el estilo
+  de la plataforma). Medidas y tiempos del tema: Theme.qml (tamMono y fuenteMono para los
+  códigos de tiempo, radioMenu, radioLista, opacidadDesactivado, duracionAnimacion).
+  Ajustes de la app: qml/DialogoAjustes.qml (rueda dentada de la barra superior; lleva a
+  Atajos, Caché y Hardware).
   AudioOutput::takePeakLevels alimenta el medidor de la mezcla.
   Rastro de la reproducción: PlaybackTrace (playbacktrace.h) apunta en el registro los
   clips que no tienen fotograma o se congelan al reproducir (con DecodeWorker::status) y

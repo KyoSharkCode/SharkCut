@@ -98,7 +98,7 @@ Popup {
         Text {
             text: "Atajos de teclado"
             color: Theme.texto
-            font.pixelSize: 18
+            font.pixelSize: Theme.tamTitulo
             font.bold: true
         }
         Text {
@@ -243,11 +243,11 @@ Popup {
                                     font.pixelSize: Theme.tamTextoPequeno
                                     font.bold: true
                                 }
-                                Text {
+                                Icono {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "×"
+                                    nombre: "cerrar"
+                                    tam: 10
                                     color: zonaQuitar.containsMouse ? Theme.error : Theme.textoSecundario
-                                    font.pixelSize: Theme.tamTexto
                                     MouseArea {
                                         id: zonaQuitar
                                         anchors.fill: parent
@@ -256,9 +256,10 @@ Popup {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: Atajos.remove(fila.modelData.id, chip.modelData.key)
                                     }
-                                    ToolTip.visible: zonaQuitar.containsMouse
-                                    ToolTip.delay: 500
-                                    ToolTip.text: "Quitar esta tecla"
+                                    Ayuda {
+                                        visible: zonaQuitar.containsMouse
+                                        text: "Quitar esta tecla"
+                                    }
                                 }
                             }
                         }

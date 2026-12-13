@@ -128,6 +128,14 @@ Window {
     }
 
     DialogoAtajos { id: dialogoAtajos }
+    DialogoCache { id: dialogoCache; editor: editor }
+    DialogoSistema { id: dialogoSistema; editor: editor }
+    DialogoAjustes {
+        id: dialogoAjustes
+        onAtajos: dialogoAtajos.open()
+        onCache: dialogoCache.open()
+        onSistema: dialogoSistema.open()
+    }
 
     DialogoNuevoProyecto {
         id: dialogoNuevo
@@ -233,7 +241,7 @@ Window {
             Text {
                 text: "¿Guardar los cambios de «" + editor.projectName + "»?"
                 color: Theme.texto
-                font.pixelSize: 16
+                font.pixelSize: Theme.tamTitulo
                 font.bold: true
             }
             Text {
@@ -433,9 +441,9 @@ Window {
                 Layout.rightMargin: 4
             }
             BotonIcono {
-                icono: "teclado"
-                ayuda: "Atajos de teclado"
-                onPulsado: dialogoAtajos.open()
+                icono: "ajustes"
+                ayuda: "Ajustes: atajos de teclado, caché de medios y hardware"
+                onPulsado: dialogoAjustes.open()
             }
             BotonIcono {
                 icono: "nuevo"
@@ -556,21 +564,10 @@ Window {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: dialogoAjustesSecuencia.open()
                                     }
-                                    ToolTip {
+                                    Ayuda {
                                         id: ayudaLienzo
                                         visible: zonaLienzo.containsMouse
-                                        delay: 500
                                         text: "Cambiar el lienzo y los fps de la secuencia"
-                                        contentItem: Text {
-                                            text: ayudaLienzo.text
-                                            color: Theme.texto
-                                            font.pixelSize: Theme.tamTextoPequeno
-                                        }
-                                        background: Rectangle {
-                                            color: Theme.panelElevado
-                                            border.color: Theme.borde
-                                            radius: 4
-                                        }
                                     }
                                 }
                                 Text {
@@ -623,7 +620,7 @@ Window {
                             RowLayout {
                                 Layout.fillWidth: true
                                 enabled: editor.frameCount > 0
-                                opacity: enabled ? 1 : 0.4
+                                opacity: enabled ? 1 : Theme.opacidadDesactivado
                                 spacing: 6
 
                                 BotonIcono { icono: "inicio"; ayuda: "Al inicio (Inicio)"; onPulsado: ventana.navegar(() => { editor.pause(); editor.seek(0) }) }
@@ -697,9 +694,12 @@ Window {
                                 // Velocidad con J/L (a 1× no se muestra)
                                 Chip {
                                     visible: editor.playbackSpeed !== 0 && editor.playbackSpeed !== 1
-                                    texto: (editor.playbackSpeed < 0 ? "◀ " : "▶ ")
-                                           + Math.abs(editor.playbackSpeed) + "×"
+                                    texto: Math.abs(editor.playbackSpeed) + "×"
                                     colorTexto: Theme.acento
+                                    icono: "reproducir"
+                                    iconoAntes: true
+                                    giroIcono: editor.playbackSpeed < 0 ? 180 : 0
+                                    colorIcono: Theme.acento
                                 }
                                 CodigoTiempo {
                                     actual: editor.timecode
@@ -1229,14 +1229,14 @@ Window {
         Text {
             text: parent.actual
             color: Theme.texto
-            font.pixelSize: Theme.tamTexto
-            font.family: "Consolas, monospace"
+            font.pixelSize: Theme.tamMono
+            font.family: Theme.fuenteMono
         }
         Text {
             text: "/ " + parent.total
             color: Theme.textoSecundario
-            font.pixelSize: Theme.tamTexto
-            font.family: "Consolas, monospace"
+            font.pixelSize: Theme.tamMono
+            font.family: Theme.fuenteMono
         }
     }
 

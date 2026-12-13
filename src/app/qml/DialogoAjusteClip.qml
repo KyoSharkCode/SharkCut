@@ -37,7 +37,7 @@ Popup {
     width: 420
     modal: true
     focus: true
-    padding: 20
+    padding: 22
     closePolicy: Popup.CloseOnEscape
     Overlay.modal: Rectangle { color: Theme.velo }
     background: Rectangle {
@@ -83,7 +83,7 @@ Popup {
         Text {
             text: "Guardar como ajuste"
             color: Theme.texto
-            font.pixelSize: 16
+            font.pixelSize: Theme.tamTitulo
             font.bold: true
         }
         Text {

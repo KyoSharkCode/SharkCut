@@ -853,6 +853,7 @@ Rectangle {
                                 }
                                 // Bloque de subtítulos diminutos: como el de los clips.
                                 MouseArea {
+                                    id: zonaBloqueSub
                                     anchors.fill: parent
                                     enabled: subtitulo.bloque && !subtitulo.bloqueado
                                     hoverEnabled: true
@@ -884,10 +885,11 @@ Rectangle {
                                         const c = raiz.editor.captionData(id)
                                         raiz.acercarBloque(p.x, c.length || 1)
                                     }
-                                    ToolTip.visible: containsMouse && !pressed
-                                    ToolTip.delay: 600
-                                    ToolTip.text: subtitulo.dato.count + " subtítulos muy cortos a este zoom: "
-                                                  + "clic para elegir el de debajo, doble clic para acercar"
+                                    Ayuda {
+                                        visible: zonaBloqueSub.containsMouse && !zonaBloqueSub.pressed
+                                        text: subtitulo.dato.count + " subtítulos muy cortos a este zoom: "
+                                              + "clic para elegir el de debajo, doble clic para acercar"
+                                    }
                                 }
                                 Rectangle {
                                     anchors.fill: parent
@@ -1219,10 +1221,16 @@ Rectangle {
                                         anchors.rightMargin: 5
                                         anchors.topMargin: 2
                                         spacing: 4
+                                        Icono {
+                                            visible: !elemento.esVideo
+                                            nombre: "sonido"
+                                            tam: 11
+                                            color: Theme.texto
+                                        }
                                         Text {
                                             Layout.fillWidth: true
                                             // Una pista concreta de un archivo con varias: su número.
-                                            text: (elemento.esVideo ? "" : "♪ ") + elemento.modelData.name
+                                            text: elemento.modelData.name
                                                   + (!elemento.esVideo && elemento.modelData.audioStream >= 0
                                                      ? " · pista " + (elemento.modelData.audioStream + 1) : "")
                                             color: Theme.texto
@@ -1239,14 +1247,14 @@ Rectangle {
                                             color: elemento.enArrastre ? Theme.aviso : Theme.texto
                                             style: elemento.esVideo ? Text.Outline : Text.Normal
                                             styleColor: Theme.visorFondo
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.tamTextoPequeno
                                             font.bold: true
                                         }
                                         Text {
                                             visible: !elemento.esVideo && elemento.modelData.volumeDb !== 0
                                             text: raiz.textoVolumen(elemento.modelData.volumeDb)
                                             color: Theme.texto
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.tamTextoPequeno
                                         }
                                         Loader {
                                             active: elemento.esVideo && elemento.modelData.transformed
@@ -1332,9 +1340,10 @@ Rectangle {
                                                 }
                                             }
                                         }
-                                        ToolTip.visible: zonaRombo.containsMouse && !zonaRombo.pressed
-                                        ToolTip.delay: 600
-                                        ToolTip.text: "Keyframe: clic para ir, arrastra para moverlo"
+                                        Ayuda {
+                                            visible: zonaRombo.containsMouse && !zonaRombo.pressed
+                                            text: "Keyframe: clic para ir, arrastra para moverlo"
+                                        }
                                     }
                                 }
 
@@ -1408,10 +1417,11 @@ Rectangle {
                                             elemento.modelData.track, raiz.frameEn(p.x), raiz.alcanceBloque))
                                         raiz.acercarBloque(p.x, c.length || 1)
                                     }
-                                    ToolTip.visible: containsMouse && !pressed
-                                    ToolTip.delay: 600
-                                    ToolTip.text: elemento.modelData.count + " clips muy cortos a este zoom: "
-                                                  + "clic para elegir el de debajo, doble clic para acercar"
+                                    Ayuda {
+                                        visible: zonaBloque.containsMouse && !zonaBloque.pressed
+                                        text: elemento.modelData.count + " clips muy cortos a este zoom: "
+                                              + "clic para elegir el de debajo, doble clic para acercar"
+                                    }
                                 }
 
                                 // Pista bloqueada: rayado discreto, sin edición.
@@ -1521,9 +1531,10 @@ Rectangle {
                                             color: borde.estirando && borde.pressed ? Theme.aviso : Theme.acento
                                             opacity: borde.containsMouse || borde.pressed ? 0.5 : 0
                                         }
-                                        ToolTip.visible: containsMouse && !pressed
-                                        ToolTip.delay: 900
-                                        ToolTip.text: "Arrastra para recortar · Ctrl + arrastrar: cambiar la velocidad"
+                                        Ayuda {
+                                            visible: borde.containsMouse && !borde.pressed
+                                            text: "Arrastra para recortar · Ctrl + arrastrar: cambiar la velocidad"
+                                        }
                                         onPressed: (m) => {
                                             raiz.editor.select(elemento.modelData.id, false)
                                             xInicial = mapToItem(contenido, m.x, 0).x
@@ -1619,12 +1630,18 @@ Rectangle {
                                         tam: 12
                                         color: Theme.texto
                                     }
+                                    Icono {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: transicion.modelData.sound && transicion.width > 110
+                                        nombre: "sonido"
+                                        tam: 11
+                                        color: Theme.texto
+                                    }
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: (transicion.modelData.sound ? "♪ " : "")
-                                              + transicion.modelData.name
+                                        text: transicion.modelData.name
                                         color: Theme.texto
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.tamTextoPequeno
                                         visible: transicion.width > 110
                                     }
                                 }
@@ -1918,8 +1935,8 @@ Rectangle {
                                         // fotograma es otro instante).
                                         text: raiz.editor.fps > 0 ? raiz.editor.timecodeFor(parent.frame) : ""
                                         color: Theme.textoSecundario
-                                        font.pixelSize: 10
-                                        font.family: "Consolas, monospace"
+                                        font.pixelSize: Theme.tamMono
+                                        font.family: Theme.fuenteMono
                                     }
                                 }
                             }
@@ -1981,7 +1998,7 @@ Rectangle {
                                         y: -1
                                         text: marcador.modelData.name
                                         color: Theme.marcador
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.tamTextoPequeno
                                         font.bold: true
                                     }
                                     MouseArea {
@@ -2025,25 +2042,14 @@ Rectangle {
                                                 menuMarcador.renombrar(marcador.modelData)
                                         }
                                     }
-                                    ToolTip {
+                                    Ayuda {
                                         id: ayudaMarcador
                                         visible: zonaMarcador.containsMouse && marcador.arrastre < 0
-                                        delay: 400
                                         text: (marcador.modelData.name.length > 0 ? marcador.modelData.name
                                                                                   : "Marcador")
                                               + " · " + raiz.editor.timecodeFor(marcador.modelData.frame)
                                               + "\nM: marcador en el cabezal · Mayús+M / Ctrl+Mayús+M: "
                                               + "al siguiente / anterior"
-                                        contentItem: Text {
-                                            text: ayudaMarcador.text
-                                            color: Theme.texto
-                                            font.pixelSize: Theme.tamTextoPequeno
-                                        }
-                                        background: Rectangle {
-                                            color: Theme.panelElevado
-                                            border.color: Theme.borde
-                                            radius: 4
-                                        }
                                     }
                                 }
                             }
@@ -2079,8 +2085,8 @@ Rectangle {
                                     anchors.centerIn: parent
                                     text: raiz.editor.timecodeFor(raiz.frameEn(sobreLinea.point.position.x))
                                     color: Theme.textoSecundario
-                                    font.pixelSize: 10
-                                    font.family: "Consolas, monospace"
+                                    font.pixelSize: Theme.tamMono
+                                    font.family: Theme.fuenteMono
                                 }
                             }
                         }
@@ -2649,17 +2655,10 @@ Rectangle {
             hoverEnabled: true
             onClicked: boton.pulsado()
         }
-        ToolTip {
+        Ayuda {
             id: ayudaBoton
             visible: zonaBoton.containsMouse
-            delay: 500
             text: boton.ayuda
-            contentItem: Text {
-                text: ayudaBoton.text
-                color: Theme.texto
-                font.pixelSize: Theme.tamTextoPequeno
-            }
-            background: Rectangle { color: Theme.panelElevado; border.color: Theme.borde; radius: 4 }
         }
     }
 }

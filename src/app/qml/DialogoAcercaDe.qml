@@ -34,7 +34,7 @@ Popup {
                 Text {
                     text: "SharkCut"
                     color: Theme.texto
-                    font.pixelSize: 22
+                    font.pixelSize: Theme.tamNombreApp
                     font.bold: true
                 }
                 Text {

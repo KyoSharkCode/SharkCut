@@ -76,14 +76,14 @@ ColumnLayout {
             color: Theme.texto
             elide: Text.ElideRight
         }
-        Text {
+        Icono {
             id: flecha
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
-            text: "▾"
+            nombre: "desplegar"
+            tam: 12
             color: Theme.textoSecundario
-            font.pixelSize: Theme.tamTexto
         }
         MouseArea {
             id: zonaBoton
@@ -206,7 +206,7 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         text: fila.modelData
                         font.family: fila.modelData
-                        font.pixelSize: 15
+                        font.pixelSize: Theme.tamTexto
                         color: Theme.texto
                         elide: Text.ElideRight
                     }
@@ -232,9 +232,10 @@ ColumnLayout {
                             hoverEnabled: true
                             onClicked: raiz.cambiarFavorita(fila.modelData)
                         }
-                        ToolTip.visible: zonaEstrella.containsMouse
-                        ToolTip.delay: 600
-                        ToolTip.text: fila.favorita ? "Quitar de favoritas" : "Marcar como favorita"
+                        Ayuda {
+                            visible: zonaEstrella.containsMouse
+                            text: fila.favorita ? "Quitar de favoritas" : "Marcar como favorita"
+                        }
                     }
                 }
             }

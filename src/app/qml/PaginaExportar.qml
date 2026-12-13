@@ -191,7 +191,7 @@ Item {
                     Text {
                         text: "Exportar"
                         color: Theme.texto
-                        font.pixelSize: 17
+                        font.pixelSize: Theme.tamTitulo
                         font.bold: true
                     }
 
@@ -261,8 +261,8 @@ Item {
                                 id: desde
                                 Layout.fillWidth: true
                                 color: Theme.texto
-                                font.pixelSize: Theme.tamTexto
-                                font.family: "Consolas, monospace"
+                                font.pixelSize: Theme.tamMono
+                                font.family: Theme.fuenteMono
                                 background: null
                                 padding: 0
                                 selectByMouse: true
@@ -282,8 +282,8 @@ Item {
                                 id: hasta
                                 Layout.fillWidth: true
                                 color: Theme.texto
-                                font.pixelSize: Theme.tamTexto
-                                font.family: "Consolas, monospace"
+                                font.pixelSize: Theme.tamMono
+                                font.family: Theme.fuenteMono
                                 background: null
                                 padding: 0
                                 selectByMouse: true
@@ -494,7 +494,7 @@ Item {
                         Layout.fillWidth: true
                         spacing: 6
                         enabled: pagina.editor.frameCount > 0
-                        opacity: enabled ? 1 : 0.4
+                        opacity: enabled ? 1 : Theme.opacidadDesactivado
                         BotonIcono {
                             icono: pagina.editor.playing ? "pausa" : "reproducir"
                             ayuda: "Reproducir / pausa" + Atajos.hints.reproducir
@@ -535,8 +535,8 @@ Item {
                         Text {
                             text: pagina.editor.timecode + " / " + pagina.editor.durationTimecode
                             color: Theme.textoSecundario
-                            font.pixelSize: Theme.tamTexto
-                            font.family: "Consolas, monospace"
+                            font.pixelSize: Theme.tamMono
+                            font.family: Theme.fuenteMono
                         }
                     }
                 }

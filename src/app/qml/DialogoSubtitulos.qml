@@ -55,7 +55,7 @@ Popup {
     width: 460
     modal: true
     focus: true
-    padding: 20
+    padding: 22
     closePolicy: Popup.CloseOnEscape
     Overlay.modal: Rectangle { color: Theme.velo }
     background: Rectangle {
@@ -78,7 +78,7 @@ Popup {
         Text {
             text: dialogo.modo === "crear" ? "Crear subtítulos" : "Volver a dividir los subtítulos"
             color: Theme.texto
-            font.pixelSize: 16
+            font.pixelSize: Theme.tamTitulo
             font.bold: true
         }
         Text {
@@ -155,7 +155,7 @@ Popup {
             etiqueta: "Caracteres por línea"
             anchoEtiqueta: 150
             enabled: recuerdo.lineas !== "word"
-            opacity: enabled ? 1 : 0.4
+            opacity: enabled ? 1 : Theme.opacidadDesactivado
             desde: 1
             hasta: 200
             paso: 0.2

@@ -32,40 +32,78 @@ Rectangle {
         spacing: 0
 
         // Pestañas del panel
-        Row {
+        // Family tab style (Pestana). When the row is wider than the panel (narrow panel
+        // or longer translations) it scrolls sideways, with an arrow on the side that has
+        // more tabs.
+        RowLayout {
+            id: cabeceraPestanas
+            // The arrows show only when the tabs do not fit, and then both stay put (the
+            // one with nothing more on its side, faded) so the row does not jump.
+            readonly property bool desborda: filaPestanas.width > width
             Layout.fillWidth: true
             Layout.leftMargin: 6
-            Layout.topMargin: 4
+            Layout.rightMargin: 6
+            Layout.topMargin: 6
+            Layout.bottomMargin: 6
             spacing: 2
-            // `pestana` es el número de cada una (Texto llegó después: va en su sitio con el 5).
-            Repeater {
-                model: [{ nombre: "Medios", pestana: 0 }, { nombre: "Transiciones", pestana: 1 },
-                        { nombre: "Efectos", pestana: 2 }, { nombre: "Texto", pestana: 5 },
-                        { nombre: "Subtítulos", pestana: 3 }, { nombre: "Sonidos", pestana: 4 }]
-                delegate: Item {
-                    required property var modelData
-                    readonly property bool activa: panel.pestana === modelData.pestana
-                    width: etiqueta.implicitWidth + 12
-                    height: 36
-                    Text {
-                        id: etiqueta
-                        anchors.centerIn: parent
-                        text: parent.modelData.nombre
-                        color: parent.activa ? Theme.texto : Theme.textoSecundario
-                        font.pixelSize: Theme.tamTexto
-                        font.bold: parent.activa
-                    }
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: 2
-                        color: parent.activa ? Theme.acento : "transparent"
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: panel.pestana = parent.modelData.pestana
+            FlechaPestanas {
+                visible: cabeceraPestanas.desborda
+                enabled: barraPestanas.contentX > 1
+                icono: "anterior"
+                onPulsada: barraPestanas.desplazar(-1)
+            }
+            Flickable {
+                id: barraPestanas
+                Layout.fillWidth: true
+                implicitHeight: filaPestanas.height
+                contentWidth: filaPestanas.width
+                interactive: contentWidth > width
+                boundsBehavior: Flickable.StopAtBounds
+                flickableDirection: Flickable.HorizontalFlick
+                clip: true
+                Behavior on contentX {
+                    NumberAnimation { duration: Theme.duracionAnimacion; easing.type: Easing.InOutQuad }
+                }
+                function desplazar(sentido) {
+                    contentX = Math.max(0, Math.min(contentWidth - width, contentX + sentido * width * 0.6))
+                }
+                function mostrar(x, ancho) {
+                    if (x < contentX)
+                        contentX = x
+                    else if (x + ancho > contentX + width)
+                        contentX = x + ancho - width
+                }
+                // The wheel scrolls the row sideways.
+                WheelHandler {
+                    enabled: barraPestanas.interactive
+                    onWheel: (e) => barraPestanas.desplazar(e.angleDelta.y > 0 || e.angleDelta.x > 0 ? -1 : 1)
+                }
+                Row {
+                    id: filaPestanas
+                    spacing: 2
+                    // `pestana` es el número de cada una (Texto llegó después: va en su sitio con el 5).
+                    Repeater {
+                        model: [{ nombre: "Medios", pestana: 0 }, { nombre: "Transiciones", pestana: 1 },
+                                { nombre: "Efectos", pestana: 2 }, { nombre: "Texto", pestana: 5 },
+                                { nombre: "Subtítulos", pestana: 3 }, { nombre: "Sonidos", pestana: 4 }]
+                        delegate: Pestana {
+                            required property var modelData
+                            texto: modelData.nombre
+                            relleno: 9
+                            colorHover: Theme.panelElevado
+                            activa: panel.pestana === modelData.pestana
+                            onPulsada: panel.pestana = modelData.pestana
+                            // Keep the active tab in view.
+                            onActivaChanged: if (activa) barraPestanas.mostrar(x, width)
+                        }
                     }
                 }
+            }
+            FlechaPestanas {
+                visible: cabeceraPestanas.desborda
+                enabled: barraPestanas.contentX + barraPestanas.width < barraPestanas.contentWidth - 1
+                icono: "siguiente"
+                onPulsada: barraPestanas.desplazar(1)
             }
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borde }
@@ -242,7 +280,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Pulsa ▶ para escucharlo. Arrastra un sonido a una pista de audio "
+                    text: "Pulsa reproducir para escucharlo. Arrastra un sonido a una pista de audio "
                           + "(empieza donde lo sueltas) o pulsa + para ponerlo con su golpe en "
                           + "el cabezal."
                     color: Theme.textoSecundario
@@ -856,8 +894,11 @@ Rectangle {
         readonly property string detalle: entrada.variant === 1 ? "Desde negro"
                                           : entrada.variant === 2 ? "A negro"
                                           : compacta ? "Entre dos clips"
-                                          : entrada.sound.length > 0 ? "♪ " + entrada.sound
+                                          : entrada.sound.length > 0 ? entrada.sound
                                           : "Sin sonido"
+        // The detail line names its sound (with the sound icon in front)
+        readonly property bool conSonido: entrada.variant !== 1 && entrada.variant !== 2 && !compacta
+                                          && entrada.sound.length > 0
         Layout.fillWidth: true
         implicitHeight: compacta ? 46 : 50
         radius: Theme.radio
@@ -873,7 +914,7 @@ Rectangle {
                 id: boton
                 implicitWidth: tarjeta.compacta ? 26 : 32
                 implicitHeight: implicitWidth
-                radius: 5
+                radius: Theme.radio
                 color: zonaPoner.containsMouse ? Qt.lighter(Theme.clipTransicion, 1.25)
                                                : Theme.clipTransicion
                 border.color: zonaPoner.containsMouse ? Theme.texto : "transparent"
@@ -896,13 +937,14 @@ Rectangle {
                                : panel.editor.addEffectClipAtPlayhead(tarjeta.entrada.typeIndex,
                                                                       tarjeta.entrada.variant)
                 }
-                ToolTip.visible: zonaPoner.containsMouse
-                ToolTip.delay: 500
-                ToolTip.text: panel.editor.transitionPlacement === "clips"
-                              ? "En el borde de clip más cercano al cabezal"
-                              : tarjeta.entrada.variant === 1 ? "Empieza en el cabezal"
-                              : tarjeta.entrada.variant === 2 ? "Acaba en el cabezal"
-                              : "En el cabezal (su centro, con su sonido)"
+                Ayuda {
+                    visible: zonaPoner.containsMouse
+                    text: panel.editor.transitionPlacement === "clips"
+                          ? "En el borde de clip más cercano al cabezal"
+                          : tarjeta.entrada.variant === 1 ? "Empieza en el cabezal"
+                          : tarjeta.entrada.variant === 2 ? "Acaba en el cabezal"
+                          : "En el cabezal (su centro, con su sonido)"
+                }
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -914,12 +956,22 @@ Rectangle {
                     font.pixelSize: Theme.tamTexto
                     elide: Text.ElideRight
                 }
-                Text {
+                RowLayout {
                     Layout.fillWidth: true
-                    text: tarjeta.detalle
-                    color: Theme.textoSecundario
-                    font.pixelSize: Theme.tamTextoPequeno
-                    elide: Text.ElideRight
+                    spacing: 4
+                    Icono {
+                        visible: tarjeta.conSonido
+                        nombre: "sonido"
+                        tam: 11
+                        color: Theme.textoSecundario
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: tarjeta.detalle
+                        color: Theme.textoSecundario
+                        font.pixelSize: Theme.tamTextoPequeno
+                        elide: Text.ElideRight
+                    }
                 }
             }
         }
@@ -932,6 +984,31 @@ Rectangle {
             nombre: tarjeta.entrada.group !== tarjeta.entrada.name
                     ? tarjeta.entrada.group + " · " + tarjeta.entrada.name : tarjeta.entrada.name
             fantasma: panel.fantasma
+        }
+    }
+
+    // Arrow beside the tab row when some tabs are out of view.
+    component FlechaPestanas: Rectangle {
+        id: flecha
+        property string icono
+        signal pulsada()
+        implicitWidth: 20
+        implicitHeight: 30
+        radius: Theme.radio
+        opacity: enabled ? 1 : Theme.opacidadDesactivado
+        color: zonaFlecha.containsMouse ? Theme.panelElevado : "transparent"
+        Icono {
+            anchors.centerIn: parent
+            nombre: flecha.icono
+            tam: 14
+            color: zonaFlecha.containsMouse ? Theme.texto : Theme.textoSecundario
+        }
+        MouseArea {
+            id: zonaFlecha
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: flecha.enabled
+            onClicked: flecha.pulsada()
         }
     }
 }

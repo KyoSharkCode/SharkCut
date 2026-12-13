@@ -66,8 +66,8 @@ Rectangle {
                     horizontalAlignment: Text.AlignRight
                     text: modelData
                     color: Theme.textoDesactivado
-                    font.pixelSize: 9
-                    font.family: "Consolas, monospace"
+                    font.pixelSize: Theme.tamTextoPequeno
+                    font.family: Theme.fuenteMono
                 }
             }
             Row {
@@ -83,15 +83,15 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             leftPadding: 18
             spacing: 9
-            Text { text: "L"; color: Theme.textoDesactivado; font.pixelSize: 10 }
-            Text { text: "R"; color: Theme.textoDesactivado; font.pixelSize: 10 }
+            Text { text: "L"; color: Theme.textoDesactivado; font.pixelSize: Theme.tamTextoPequeno }
+            Text { text: "R"; color: Theme.textoDesactivado; font.pixelSize: Theme.tamTextoPequeno }
         }
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: medidor.maximo <= -59.5 ? "−∞ dB" : medidor.maximo.toFixed(1) + " dB"
             color: medidor.maximo > -0.5 ? Theme.error : Theme.texto
-            font.pixelSize: Theme.tamTextoPequeno
-            font.family: "Consolas, monospace"
+            font.pixelSize: Theme.tamMono
+            font.family: Theme.fuenteMono
         }
     }
 }

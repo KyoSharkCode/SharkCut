@@ -2,19 +2,23 @@ import QtQuick
 import QtQuick.Controls.Basic
 import SharkCut
 
-// Pestaña de la barra superior.
+// Pestaña: la de la barra superior y la de los paneles.
 Rectangle {
     id: pestana
 
     property string texto
     property string ayuda // al pasar el ratón (con su atajo)
     property bool activa: false
+    // Horizontal padding around the label (narrower inside panels)
+    property int relleno: 14
+    // Hover background: one step above whatever the tab sits on
+    property color colorHover: Theme.panel
     signal pulsada()
 
-    implicitWidth: etiqueta.implicitWidth + 28
+    implicitWidth: etiqueta.implicitWidth + 2 * relleno
     implicitHeight: 30
     radius: Theme.radio
-    color: activa ? Theme.panelElevado : zona.containsMouse ? Theme.panel : "transparent"
+    color: activa ? Theme.panelElevado : zona.containsMouse ? colorHover : "transparent"
     border.color: activa ? Theme.acento : "transparent"
 
     Text {
@@ -31,20 +35,9 @@ Rectangle {
         hoverEnabled: true
         onClicked: pestana.pulsada()
     }
-    ToolTip {
+    Ayuda {
         id: ayudaEmergente
         visible: pestana.ayuda.length > 0 && zona.containsMouse
-        delay: 500
         text: pestana.ayuda
-        contentItem: Text {
-            text: ayudaEmergente.text
-            color: Theme.texto
-            font.pixelSize: Theme.tamTextoPequeno
-        }
-        background: Rectangle {
-            color: Theme.panelElevado
-            border.color: Theme.borde
-            radius: 4
-        }
     }
 }

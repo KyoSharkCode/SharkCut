@@ -75,4 +75,17 @@ QtObject {
     readonly property int tamTexto: 13
     readonly property int tamTextoPequeno: 11
     readonly property int tamTitulo: 18
+    readonly property int tamNombreApp: 22  // app name in «Acerca de» and the home page
+    // Monospaced text, only for timecodes and technical data (hex codes, dB, sizes)
+    readonly property string fuenteMono: Qt.platform.os === "windows" ? "Consolas" : "monospace"
+    readonly property int tamMono: 12
+    // Corner radius of popups and tooltips, and of list items
+    readonly property int radioMenu: 4
+    readonly property int radioLista: 3
+    // Disabled controls fade out to this opacity
+    readonly property real opacidadDesactivado: 0.4
+    // Hover delay before a tooltip shows, in ms
+    readonly property int retardoAyuda: 500
+    // State transitions inside the app (no bounce)
+    readonly property int duracionAnimacion: 150
 }

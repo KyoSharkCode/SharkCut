@@ -35,7 +35,7 @@ Rectangle {
         contentHeight: columnaPropiedades.implicitHeight + 28
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: BarraDesplazamiento {}
 
         readonly property var tr: panel.editor.selectedTransition
         readonly property bool hayTransicion: tr.id !== undefined
@@ -407,7 +407,8 @@ Rectangle {
                     text: panel.editor.timecodeFor(propiedades.sub.start || 0) + " → "
                           + panel.editor.timecodeFor(propiedades.sub.end || 0)
                     color: Theme.textoSecundario
-                    font.pixelSize: Theme.tamTextoPequeno
+                    font.pixelSize: Theme.tamMono
+                    font.family: Theme.fuenteMono
                 }
                 // Texto (Ctrl+Intro o al salir del campo se aplica).
                 Rectangle {
@@ -671,12 +672,21 @@ Rectangle {
                     Repeater {
                         model: panel.editor.captionPresets.filter((p) => !p.builtin)
                         delegate: Chip {
+                            id: chipAjuste
                             required property var modelData
-                            texto: modelData.name + "  ✕"
+                            texto: modelData.name
+                            icono: "cerrar"
+                            colorIcono: zonaChipAjuste.containsMouse ? Theme.error : Theme.textoSecundario
                             MouseArea {
+                                id: zonaChipAjuste
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: panel.editor.removeCaptionPreset(parent.modelData.name)
+                                onClicked: panel.editor.removeCaptionPreset(chipAjuste.modelData.name)
+                            }
+                            Ayuda {
+                                visible: zonaChipAjuste.containsMouse
+                                text: "Borrar este ajuste guardado"
                             }
                         }
                     }
@@ -791,7 +801,7 @@ Rectangle {
                 readonly property var clip: propiedades.hayVideo ? propiedades.sel.video : propiedades.sel.audio
                 visible: propiedades.uno && propiedades.sel.speedEditable === true
                 enabled: propiedades.hayVideo ? propiedades.videoEditable : !propiedades.sel.audioLocked
-                opacity: enabled ? 1 : 0.45
+                opacity: enabled ? 1 : Theme.opacidadDesactivado
                 Layout.fillWidth: true
                 spacing: 6
                 function poner(v) {
@@ -1188,9 +1198,10 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: selectorCroma.open()
                         }
-                        ToolTip.visible: zonaMuestraCroma.containsMouse
-                        ToolTip.delay: 600
-                        ToolTip.text: "Elegir el color que se quita"
+                        Ayuda {
+                            visible: zonaMuestraCroma.containsMouse
+                            text: "Elegir el color que se quita"
+                        }
                         SelectorColor {
                             id: selectorCroma
                             y: muestraCroma.height + 4
@@ -1205,8 +1216,8 @@ Rectangle {
                         implicitHeight: 26
                         text: propiedades.croma.color || ""
                         color: Theme.texto
-                        font.pixelSize: Theme.tamTextoPequeno
-                        font.family: "monospace"
+                        font.pixelSize: Theme.tamMono
+                        font.family: Theme.fuenteMono
                         selectByMouse: true
                         maximumLength: 7
                         validator: RegularExpressionValidator { regularExpression: /#?[0-9a-fA-F]{0,6}/ }
@@ -1475,7 +1486,7 @@ Rectangle {
             RowLayout {
                 visible: propiedades.hayAudio
                 enabled: propiedades.hayAudio && !propiedades.sel.audioLocked
-                opacity: enabled ? 1 : 0.45
+                opacity: enabled ? 1 : Theme.opacidadDesactivado
                 Layout.fillWidth: true
                 spacing: 8
                 Deslizador {
@@ -1503,7 +1514,7 @@ Rectangle {
                                               ? propiedades.sel.audioStreams : []
                 visible: pistas.length > 1
                 enabled: propiedades.hayAudio && !propiedades.sel.audioLocked
-                opacity: enabled ? 1 : 0.45
+                opacity: enabled ? 1 : Theme.opacidadDesactivado
                 Layout.fillWidth: true
                 spacing: 6
                 Text {
@@ -1655,7 +1666,7 @@ Rectangle {
         implicitWidth: 20
         implicitHeight: 22
         radius: 4
-        opacity: enabled ? 1 : 0.35
+        opacity: enabled ? 1 : Theme.opacidadDesactivado
         color: zonaKey.containsMouse ? Theme.panelElevado : "transparent"
         Icono {
             anchors.centerIn: parent
@@ -1669,9 +1680,10 @@ Rectangle {
             hoverEnabled: true
             onClicked: botonKey.pulsado()
         }
-        ToolTip.visible: zonaKey.containsMouse && ayuda.length > 0
-        ToolTip.delay: 600
-        ToolTip.text: ayuda
+        Ayuda {
+            visible: zonaKey.containsMouse && botonKey.ayuda.length > 0
+            text: botonKey.ayuda
+        }
     }
 
     // Color con su muestra y su código (#RRGGBB) editable, y unos colores rápidos.
@@ -1705,9 +1717,10 @@ Rectangle {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: selector.open()
             }
-            ToolTip.visible: zonaMuestra.containsMouse
-            ToolTip.delay: 600
-            ToolTip.text: "Elegir el color"
+            Ayuda {
+                visible: zonaMuestra.containsMouse
+                text: "Elegir el color"
+            }
             SelectorColor {
                 id: selector
                 y: muestra.height + 4
@@ -1721,8 +1734,8 @@ Rectangle {
             implicitHeight: 24
             text: campo.color
             color: Theme.texto
-            font.pixelSize: Theme.tamTextoPequeno
-            font.family: "monospace"
+            font.pixelSize: Theme.tamMono
+            font.family: Theme.fuenteMono
             selectByMouse: true
             maximumLength: 7
             validator: RegularExpressionValidator { regularExpression: /#?[0-9a-fA-F]{0,6}/ }

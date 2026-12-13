@@ -45,12 +45,12 @@ ColumnLayout {
             color: control.hovered ? Theme.panelElevado : Theme.fondo
             border.color: control.popup.visible ? Theme.acento : Theme.borde
         }
-        indicator: Text {
+        indicator: Icono {
             x: control.width - width - 10
             y: (control.height - height) / 2
-            text: "▾"
+            nombre: "desplegar"
+            tam: 12
             color: Theme.textoSecundario
-            font.pixelSize: Theme.tamTexto
         }
         delegate: ItemDelegate {
             required property int index

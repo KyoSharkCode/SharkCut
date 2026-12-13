@@ -51,8 +51,8 @@ RowLayout {
             x: 8
             text: raiz.valor.toFixed(raiz.decimales) + (raiz.unidad.length > 0 ? " " + raiz.unidad : "")
             color: raiz.activo ? Theme.acento : Theme.textoSecundario
-            font.pixelSize: Theme.tamTexto
-            font.family: "Consolas, monospace"
+            font.pixelSize: Theme.tamMono
+            font.family: Theme.fuenteMono
         }
 
         TextInput {
@@ -65,8 +65,8 @@ RowLayout {
             color: Theme.texto
             selectionColor: Theme.acentoSecundario
             selectedTextColor: Theme.texto
-            font.pixelSize: Theme.tamTexto
-            font.family: "Consolas, monospace"
+            font.pixelSize: Theme.tamMono
+            font.family: Theme.fuenteMono
             selectByMouse: true
             function confirmar() {
                 const v = parseFloat(text.replace(",", "."))

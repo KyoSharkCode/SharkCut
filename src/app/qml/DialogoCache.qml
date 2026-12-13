@@ -53,7 +53,7 @@ Popup {
         Text {
             text: "Caché de medios"
             color: Theme.texto
-            font.pixelSize: 18
+            font.pixelSize: Theme.tamTitulo
             font.bold: true
         }
         Text {

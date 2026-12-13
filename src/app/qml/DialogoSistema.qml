@@ -33,7 +33,7 @@ Popup {
         Text {
             text: "Hardware y codificadores"
             color: Theme.texto
-            font.pixelSize: 18
+            font.pixelSize: Theme.tamTitulo
             font.bold: true
         }
         Text {

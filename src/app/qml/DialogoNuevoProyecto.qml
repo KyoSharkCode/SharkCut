@@ -97,7 +97,7 @@ Popup {
                 text: dialogo.editar ? "Ajustes de la secuencia"
                       : dialogo.secuencia ? "Nueva secuencia" : "Nuevo proyecto"
                 color: Theme.texto
-                font.pixelSize: 17
+                font.pixelSize: Theme.tamTitulo
                 font.bold: true
             }
             BotonIcono { icono: "cerrar"; ayuda: "Cerrar (Esc)"; onPulsado: dialogo.close() }
@@ -278,16 +278,22 @@ Popup {
                                 color: Theme.texto
                                 font.pixelSize: Theme.tamTextoPequeno
                             }
-                            Text {
-                                text: "✕"
-                                color: zonaQuitar.containsMouse ? Theme.aviso : Theme.textoDesactivado
-                                font.pixelSize: Theme.tamTextoPequeno
+                            Icono {
+                                anchors.verticalCenter: parent.verticalCenter
+                                nombre: "cerrar"
+                                tam: 10
+                                color: zonaQuitar.containsMouse ? Theme.error : Theme.textoDesactivado
                                 MouseArea {
                                     id: zonaQuitar
                                     anchors.fill: parent
                                     anchors.margins: -4
                                     hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
                                     onClicked: dialogo.editor.removeSequencePreset(ajuste.modelData.name)
+                                }
+                                Ayuda {
+                                    visible: zonaQuitar.containsMouse
+                                    text: "Borrar este ajuste guardado"
                                 }
                             }
                         }

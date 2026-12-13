@@ -38,8 +38,10 @@ qt_add_qml_module(SharkCut
         qml/DialogoActualizacion.qml
         qml/DialogoAcercaDe.qml
         qml/DialogoSistema.qml
+        qml/DialogoAjustes.qml
         qml/MenuTema.qml
         qml/BarraDesplazamiento.qml
+        qml/Ayuda.qml
         qml/PanelBiblioteca.qml
         qml/PanelPropiedades.qml
         qml/PaginaProyectos.qml

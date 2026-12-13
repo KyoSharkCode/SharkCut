@@ -1,5 +1,6 @@
 #include "render/sequence_exporter.h"
 
+#include "core/i18n.h"
 #include "media/audio_decoder.h"
 #include "media/mp4_writer.h"
 #include "media/sequence_audio.h"
@@ -291,7 +292,7 @@ void SequenceExporter::run() {
     try {
         std::unique_ptr<QRhi> rhi = createOffscreenRhi(m_job.fallbackSurface);
         if (!rhi) {
-            finish(false, "No se pudo iniciar la GPU para exportar", {});
+            finish(false, trText("Export", "No se pudo iniciar la GPU para exportar"), {});
             return;
         }
         Compositor compositor;
@@ -311,7 +312,7 @@ void SequenceExporter::run() {
                                   std::clamp<std::int64_t>(m_job.rangeStart, 0, end), end};
         const std::int64_t total = timing.frameCount();
         if (total <= 0) {
-            throw std::runtime_error("No hay nada que exportar");
+            throw std::runtime_error(trText("Export", "No hay nada que exportar"));
         }
         // nullptr: solo video
         const std::unique_ptr<AudioSource> audio = m_job.audio ? source->openAudio() : nullptr;
@@ -337,7 +338,7 @@ void SequenceExporter::run() {
             if (m_cancel.load(std::memory_order_acquire)) {
                 writer.finish();
                 removeOutput();
-                finish(false, "Exportación cancelada", encoder);
+                finish(false, trText("Export", "Exportación cancelada"), encoder);
                 return;
             }
 
@@ -345,7 +346,7 @@ void SequenceExporter::run() {
 
             QRhiCommandBuffer* cb = nullptr;
             if (rhi->beginOffscreenFrame(&cb) != QRhi::FrameOpSuccess) {
-                throw std::runtime_error("La GPU no pudo componer el fotograma");
+                throw std::runtime_error(trText("Export", "La GPU no pudo componer el fotograma"));
             }
             compositor.render(cb, input);
             QRhiReadbackResult readback;

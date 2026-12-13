@@ -1,5 +1,6 @@
 #include "media/audio_decoder.h"
 
+#include "core/i18n.h"
 #include "media/ffmpeg_util.h"
 #include "media/media_error.h"
 
@@ -74,7 +75,7 @@ struct AudioDecoder::Impl {
             }
         }
         if (index < 0 || !decoder) {
-            throw MediaError("El archivo no tiene audio compatible");
+            throw MediaError(trText("Media", "El archivo no tiene audio compatible"));
         }
         stream = format->streams[index];
 
@@ -95,13 +96,13 @@ struct AudioDecoder::Impl {
 
         codec.reset(avcodec_alloc_context3(decoder));
         if (!codec) {
-            throw MediaError("No se pudo crear el decodificador de audio");
+            throw MediaError(trText("Media", "No se pudo crear el decodificador de audio"));
         }
         ff::check(avcodec_parameters_to_context(codec.get(), stream->codecpar),
-                  "No se pudo configurar el decodificador de audio");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo configurar el decodificador de audio"));
         codec->pkt_timebase = stream->time_base;
         ff::check(avcodec_open2(codec.get(), decoder, nullptr),
-                  "No se pudo abrir el decodificador de audio");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo abrir el decodificador de audio"));
 
         info.streamIndex = index;
         info.codec = avcodec_get_name(stream->codecpar->codec_id);
@@ -128,9 +129,11 @@ struct AudioDecoder::Impl {
             swr_alloc_set_opts2(&raw, &output, AV_SAMPLE_FMT_FLT, kAudioSampleRate, &input,
                                 static_cast<AVSampleFormat>(f->format), f->sample_rate, 0, nullptr);
         av_channel_layout_uninit(&input);
-        ff::check(allocated, "No se pudo preparar la conversión de audio");
+        ff::check(allocated,
+                  QT_TRANSLATE_NOOP("Media", "No se pudo preparar la conversión de audio"));
         swr.reset(raw);
-        ff::check(swr_init(swr.get()), "No se pudo preparar la conversión de audio");
+        ff::check(swr_init(swr.get()),
+                  QT_TRANSLATE_NOOP("Media", "No se pudo preparar la conversión de audio"));
 
         av_channel_layout_uninit(&swrLayout);
         av_channel_layout_copy(&swrLayout, &f->ch_layout);
@@ -149,7 +152,7 @@ struct AudioDecoder::Impl {
                 return false;
             }
             if (received != AVERROR(EAGAIN)) {
-                ff::check(received, "Error al decodificar el audio");
+                ff::check(received, QT_TRANSLATE_NOOP("Media", "Error al decodificar el audio"));
             }
             if (demuxFinished) {
                 return false;
@@ -180,7 +183,7 @@ struct AudioDecoder::Impl {
         const int produced =
             swr_convert(swr.get(), &outPtr, capacity,
                         const_cast<const std::uint8_t**>(frame->extended_data), frame->nb_samples);
-        ff::check(produced, "Error al convertir el audio");
+        ff::check(produced, QT_TRANSLATE_NOOP("Media", "Error al convertir el audio"));
         const float* converted = convertBuffer.data();
         std::size_t convertedCount = static_cast<std::size_t>(produced) * kAudioChannels;
 

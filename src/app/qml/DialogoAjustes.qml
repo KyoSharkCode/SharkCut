@@ -3,8 +3,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import SharkCut
 
-// App settings, opened from the gear in the top bar. Each row leads to its own dialog;
-// the language choice joins them with the translations.
+// App settings, opened from the gear in the top bar: the language, and a row for each
+// settings dialog.
 Popup {
     id: dialogo
 
@@ -30,10 +30,18 @@ Popup {
         spacing: 12
 
         Text {
-            text: "Ajustes"
+            text: qsTr("Ajustes")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
+        }
+
+        // Language of the interface: it changes on the spot and is remembered.
+        Selector {
+            etiqueta: qsTr("Idioma")
+            model: Idioma.languages.map((l) => l.name)
+            indice: Idioma.languages.findIndex((l) => l.code === Idioma.current)
+            onElegido: (i) => Idioma.setLanguage(Idioma.languages[i].code)
         }
 
         ColumnLayout {
@@ -41,20 +49,20 @@ Popup {
             spacing: 6
             Opcion {
                 icono: "teclado"
-                titulo: "Atajos de teclado"
-                detalle: "Cambia las teclas de cada acción o vuelve a las de siempre."
+                titulo: qsTr("Atajos de teclado")
+                detalle: qsTr("Cambia las teclas de cada acción o vuelve a las de siempre.")
                 onPulsada: { dialogo.close(); dialogo.atajos() }
             }
             Opcion {
                 icono: "carpeta"
-                titulo: "Caché de medios"
-                detalle: "Dónde se guardan las ondas y los proxies, cuánto ocupan y vaciarla."
+                titulo: qsTr("Caché de medios")
+                detalle: qsTr("Dónde se guardan las ondas y los proxies, cuánto ocupan y vaciarla.")
                 onPulsada: { dialogo.close(); dialogo.cache() }
             }
             Opcion {
                 icono: "info"
-                titulo: "Hardware y codificadores"
-                detalle: "La tarjeta gráfica del visor y con qué se decodifica y exporta."
+                titulo: qsTr("Hardware y codificadores")
+                detalle: qsTr("La tarjeta gráfica del visor y con qué se decodifica y exporta.")
                 onPulsada: { dialogo.close(); dialogo.sistema() }
             }
         }
@@ -63,7 +71,7 @@ Popup {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             Boton {
-                texto: "Cerrar"
+                texto: qsTr("Cerrar")
                 onPulsado: dialogo.close()
             }
         }

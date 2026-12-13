@@ -5,6 +5,8 @@
 #include "core/time.h"
 #include "media/audio_decoder.h"
 
+#include <QCoreApplication>
+
 #include <exception>
 
 void PlaybackClock::setAudio(sharkcut::AudioOutput* output, sharkcut::AudioWorker* worker) {
@@ -75,7 +77,8 @@ std::unique_ptr<sharkcut::AudioOutput> createAudioOutput(QString* description) {
     } catch (const std::exception& e) {
         // Sin tarjeta de sonido se reproduce igual, en silencio y con temporizador.
         if (description) {
-            *description = QStringLiteral("No disponible (%1)").arg(QString::fromUtf8(e.what()));
+            *description = QCoreApplication::translate("PlaybackClock", "No disponible (%1)")
+                               .arg(QString::fromUtf8(e.what()));
         }
         return nullptr;
     }

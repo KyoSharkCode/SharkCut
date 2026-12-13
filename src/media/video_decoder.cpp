@@ -1,5 +1,6 @@
 #include "media/video_decoder.h"
 
+#include "core/i18n.h"
 #include "core/project.h"
 #include "media/ffmpeg_util.h"
 #include "media/media_error.h"
@@ -150,7 +151,7 @@ struct VideoDecoder::Impl {
         const int index =
             av_find_best_stream(format.get(), AVMEDIA_TYPE_VIDEO, -1, -1, &decoder, 0);
         if (index < 0 || !decoder) {
-            throw MediaError("El archivo no tiene un flujo de video compatible");
+            throw MediaError(trText("Media", "El archivo no tiene un flujo de video compatible"));
         }
         stream = format->streams[index];
         info = detail::describeVideoStream(format.get(), stream);
@@ -168,10 +169,10 @@ struct VideoDecoder::Impl {
     void openCodec(const AVCodec* decoder, bool hardware) {
         codec.reset(avcodec_alloc_context3(decoder));
         if (!codec) {
-            throw MediaError("No se pudo crear el decodificador");
+            throw MediaError(trText("Media", "No se pudo crear el decodificador"));
         }
         ff::check(avcodec_parameters_to_context(codec.get(), stream->codecpar),
-                  "No se pudo configurar el decodificador");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo configurar el decodificador"));
         codec->pkt_timebase = stream->time_base;
         codec->opaque = this;
         codec->get_format = &Impl::chooseFormat;
@@ -181,7 +182,7 @@ struct VideoDecoder::Impl {
             setupHardware(decoder);
         }
         ff::check(avcodec_open2(codec.get(), decoder, nullptr),
-                  "No se pudo abrir el decodificador");
+                  QT_TRANSLATE_NOOP("Media", "No se pudo abrir el decodificador"));
     }
 
     // Vuelve al estado de recién creado (tras un intento fallido de abrir).
@@ -246,8 +247,8 @@ struct VideoDecoder::Impl {
                 return decoder;
             }
         }
-        throw MediaError("Esta compilación de FFmpeg no puede decodificar AV1 por software "
-                         "(falta dav1d)");
+        throw MediaError(trText("Media", "Esta compilación de FFmpeg no puede decodificar AV1 por "
+                                         "software (falta dav1d)"));
     }
 
     void open(const std::string& path, HwAccel hwAccel) {
@@ -317,7 +318,7 @@ struct VideoDecoder::Impl {
     void openStill(const AVCodec* decoder) {
         openCodec(decoder, false);
         if (!receiveRaw()) {
-            throw MediaError("No se pudo leer la imagen");
+            throw MediaError(trText("Media", "No se pudo leer la imagen"));
         }
         stillFrame = convert(frame.get());
         stillFrame->index = 0;
@@ -345,7 +346,7 @@ struct VideoDecoder::Impl {
                 return false;
             }
             if (received != AVERROR(EAGAIN)) {
-                ff::check(received, "Error al decodificar el video");
+                ff::check(received, QT_TRANSLATE_NOOP("Media", "Error al decodificar el video"));
             }
             if (demuxFinished) {
                 return false;
@@ -386,7 +387,7 @@ struct VideoDecoder::Impl {
             // textura de la GPU directamente, sin esta copia.
             av_frame_unref(transferFrame.get());
             ff::check(av_hwframe_transfer_data(transferFrame.get(), source, 0),
-                      "No se pudo copiar el fotograma desde la GPU");
+                      QT_TRANSLATE_NOOP("Media", "No se pudo copiar el fotograma desde la GPU"));
             transferFrame->colorspace = source->colorspace;
             transferFrame->color_range = source->color_range;
             src = transferFrame.get();
@@ -441,9 +442,9 @@ struct VideoDecoder::Impl {
                                        static_cast<AVPixelFormat>(src->format), width, height,
                                        target, SWS_BILINEAR, nullptr, nullptr, nullptr));
         if (!sws) {
-            throw MediaError(
-                "Formato de píxel no compatible: " +
-                std::string(av_get_pix_fmt_name(static_cast<AVPixelFormat>(src->format))));
+            throw MediaError(fillArgs(
+                trText("Media", "Formato de píxel no compatible: %1"),
+                {std::string(av_get_pix_fmt_name(static_cast<AVPixelFormat>(src->format)))}));
         }
         if (rgb) {
             const int* bt709 = sws_getCoefficients(SWS_CS_ITU709);

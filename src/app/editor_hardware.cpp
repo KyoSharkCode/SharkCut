@@ -15,19 +15,19 @@ namespace {
 // Nombre legible de un codificador de FFmpeg.
 QString encoderLabel(const QString& name) {
     if (name.isEmpty()) {
-        return QStringLiteral("Ninguno disponible");
+        return Editor::tr("Ninguno disponible");
     }
     if (name.endsWith(QLatin1String("_nvenc"))) {
-        return QStringLiteral("NVENC, GPU NVIDIA (%1)").arg(name);
+        return Editor::tr("NVENC, GPU NVIDIA (%1)").arg(name);
     }
     if (name.endsWith(QLatin1String("_amf"))) {
-        return QStringLiteral("AMF, GPU AMD (%1)").arg(name);
+        return Editor::tr("AMF, GPU AMD (%1)").arg(name);
     }
     if (name.endsWith(QLatin1String("_qsv"))) {
-        return QStringLiteral("Quick Sync, GPU Intel (%1)").arg(name);
+        return Editor::tr("Quick Sync, GPU Intel (%1)").arg(name);
     }
     if (sharkcut::isSoftwareEncoder(name.toStdString())) {
-        return QStringLiteral("Por software (%1)").arg(name);
+        return Editor::tr("Por software (%1)").arg(name);
     }
     return name;
 }
@@ -69,16 +69,16 @@ QVariantMap Editor::hardwareInfo() const {
     QString decoder;
     bool decoderGpu = false;
     if (!inUse.isEmpty()) {
-        decoder = QStringLiteral("Por la GPU (%1), en uso").arg(inUse);
+        decoder = tr("Por la GPU (%1), en uso").arg(inUse);
         decoderGpu = true;
     } else if (m_hardwareProbed && !m_hwDecodeDevice.isEmpty()) {
-        decoder = anyWorker
-                      ? QStringLiteral("Por software ahora (la GPU, %1, no admite este video)")
-                            .arg(m_hwDecodeDevice)
-                      : QStringLiteral("Por la GPU (%1)").arg(m_hwDecodeDevice);
+        decoder =
+            anyWorker
+                ? tr("Por software ahora (la GPU, %1, no admite este video)").arg(m_hwDecodeDevice)
+                : tr("Por la GPU (%1)").arg(m_hwDecodeDevice);
         decoderGpu = !anyWorker;
     } else if (m_hardwareProbed) {
-        decoder = QStringLiteral("Por software (respaldo: la GPU no está disponible)");
+        decoder = tr("Por software (respaldo: la GPU no está disponible)");
     }
     info.insert(QStringLiteral("decoder"), decoder);
     info.insert(QStringLiteral("decoderGpu"), decoderGpu);

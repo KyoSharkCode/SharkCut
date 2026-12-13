@@ -53,10 +53,22 @@ RestartApplications=no
 ChangesAssociations=yes
 
 [Languages]
+; Spanish and English, like the app: the wizard picks the one of Windows.
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[CustomMessages]
+es.Escritorio=Crear un acceso directo en el escritorio
+en.Escritorio=Create a desktop shortcut
+es.Accesos=Accesos directos:
+en.Accesos=Shortcuts:
+es.Abrir=Abrir SharkCut
+en.Abrir=Open SharkCut
+es.TipoProyecto=Proyecto de SharkCut
+en.TipoProyecto=SharkCut project
 
 [Tasks]
-Name: "escritorio"; Description: "Crear un acceso directo en el escritorio"; GroupDescription: "Accesos directos:"
+Name: "escritorio"; Description: "{cm:Escritorio}"; GroupDescription: "{cm:Accesos}"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -73,10 +85,10 @@ Name: "{autodesktop}\SharkCut"; Filename: "{app}\bin\SharkCut.exe"; AppUserModel
 [Registry]
 ; Proyectos .sharkp: se abren con SharkCut (doble clic) y llevan su icono.
 Root: HKA; Subkey: "Software\Classes\.sharkp"; ValueType: string; ValueName: ""; ValueData: "SharkCut.Proyecto"; Flags: uninsdeletevalue
-Root: HKA; Subkey: "Software\Classes\SharkCut.Proyecto"; ValueType: string; ValueName: ""; ValueData: "Proyecto de SharkCut"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SharkCut.Proyecto"; ValueType: string; ValueName: ""; ValueData: "{cm:TipoProyecto}"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SharkCut.Proyecto\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\bin\SharkCut.exe,0"
 Root: HKA; Subkey: "Software\Classes\SharkCut.Proyecto\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\bin\SharkCut.exe"" ""%1"""
 
 [Run]
 ; Sin skipifsilent: tras una actualización silenciosa también se vuelve a abrir.
-Filename: "{app}\bin\SharkCut.exe"; Description: "Abrir SharkCut"; Flags: nowait postinstall
+Filename: "{app}\bin\SharkCut.exe"; Description: "{cm:Abrir}"; Flags: nowait postinstall

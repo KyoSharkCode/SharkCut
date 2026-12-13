@@ -53,6 +53,15 @@ Item {
         preset = nombre
     }
 
+    // The preset's note and warning are texts: rebuild them in the new language.
+    Connections {
+        target: Idioma
+        function onChanged() {
+            if (pagina.preset !== "")
+                pagina.valoresPreset = pagina.editor.exportPreset(pagina.idSecuencia, pagina.preset)
+        }
+    }
+
     function cargar() {
         const a = editor.exportSettings
         codec = a.codec
@@ -80,7 +89,8 @@ Item {
     onVisibleChanged: if (visible) cargar()
     onIdSecuenciaChanged: if (visible && idSecuencia !== ultimaSecuencia) reiniciarSecuencia()
 
-    readonly property var tamanos: editor.exportSizes(idSecuencia)
+    // Idioma.current: the size labels follow a language change.
+    readonly property var tamanos: Idioma.current !== "" ? editor.exportSizes(idSecuencia) : []
     readonly property var tamano: {
         for (const t of tamanos) {
             if (Math.abs(t.scale - escala) < 1e-6)
@@ -113,14 +123,14 @@ Item {
     readonly property real megas: segundos * (mbpsVideo + (audio ? audioKbps / 1000 : 0)) / 8
 
     function textoTamano(mb) {
-        return mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : Math.max(1, Math.round(mb)) + " MB"
+        return mb >= 1024 ? Idioma.number(mb / 1024, 1) + " GB" : Math.max(1, Math.round(mb)) + " MB"
     }
     function textoDuracion(s) {
         const total = Math.round(s)
         const h = Math.floor(total / 3600)
         const m = Math.floor((total % 3600) / 60)
         const ss = total % 60
-        return (h > 0 ? h + " h " : "") + (h > 0 || m > 0 ? m + " min " : "") + ss + " s"
+        return (h > 0 ? h + qsTr(" h ") : "") + (h > 0 || m > 0 ? m + qsTr(" min ") : "") + ss + " s"
     }
     // "file:///C:/Videos" → "C:/Videos" (y "file:///home/…" → "/home/…").
     function rutaLegible(url) {
@@ -156,7 +166,7 @@ Item {
 
     FolderDialog {
         id: elegirCarpeta
-        title: "Carpeta de destino"
+        title: qsTr("Carpeta de destino")
         currentFolder: pagina.carpeta
         onAccepted: pagina.carpeta = selectedFolder
     }
@@ -189,21 +199,21 @@ Item {
                     spacing: 14
 
                     Text {
-                        text: "Exportar"
+                        text: qsTr("Exportar")
                         color: Theme.texto
                         font.pixelSize: Theme.tamTitulo
                         font.bold: true
                     }
 
                     Selector {
-                        etiqueta: "Secuencia"
+                        etiqueta: qsTr("Secuencia")
                         model: pagina.editor.sequences.map((s) => s.name + "  ·  " + s.details)
                         indice: pagina.editor.sequences.findIndex((s) => s.active)
                         onElegido: (i) => pagina.editor.openSequence(pagina.editor.sequences[i].id)
                     }
 
                     // Nombre y carpeta
-                    Etiqueta { texto: "Nombre del archivo" }
+                    Etiqueta { texto: qsTr("Nombre del archivo") }
                     Campo {
                         Layout.topMargin: -8
                         TextField {
@@ -218,7 +228,7 @@ Item {
                         }
                         Text { text: ".mp4"; color: Theme.textoDesactivado; font.pixelSize: Theme.tamTexto }
                     }
-                    Etiqueta { texto: "Carpeta" }
+                    Etiqueta { texto: qsTr("Carpeta") }
                     RowLayout {
                         Layout.topMargin: -8
                         Layout.fillWidth: true
@@ -234,17 +244,17 @@ Item {
                         }
                         BotonIcono {
                             icono: "abrir"
-                            texto: "Elegir…"
+                            texto: qsTr("Elegir…")
                             implicitHeight: 34
                             onPulsado: elegirCarpeta.open()
                         }
                     }
 
                     // Tramo
-                    Etiqueta { texto: "Tramo" }
+                    Etiqueta { texto: qsTr("Tramo") }
                     Opciones {
                         Layout.topMargin: -8
-                        opciones: ["Secuencia completa", "Personalizado"]
+                        opciones: [qsTr("Secuencia completa"), qsTr("Personalizado")]
                         elegida: pagina.tramo
                         onElegir: (i) => pagina.tramo = i
                     }
@@ -254,7 +264,7 @@ Item {
                         columns: 3
                         columnSpacing: 8
                         rowSpacing: 6
-                        Text { text: "Desde"; color: Theme.textoSecundario; font.pixelSize: Theme.tamTexto }
+                        Text { text: qsTr("Desde"); color: Theme.textoSecundario; font.pixelSize: Theme.tamTexto }
                         Campo {
                             valido: pagina.inicio >= 0
                             TextField {
@@ -269,13 +279,13 @@ Item {
                             }
                         }
                         BotonIcono {
-                            texto: "Cabezal"
-                            ayuda: "Desde la posición del cabezal"
+                            texto: qsTr("Cabezal")
+                            ayuda: qsTr("Desde la posición del cabezal")
                             implicitHeight: 34
                             onPulsado: desde.text = pagina.editor.sequenceTimecode(
                                            pagina.idSecuencia, pagina.editor.currentFrame)
                         }
-                        Text { text: "Hasta"; color: Theme.textoSecundario; font.pixelSize: Theme.tamTexto }
+                        Text { text: qsTr("Hasta"); color: Theme.textoSecundario; font.pixelSize: Theme.tamTexto }
                         Campo {
                             valido: pagina.fin >= 0
                             TextField {
@@ -290,8 +300,8 @@ Item {
                             }
                         }
                         BotonIcono {
-                            texto: "Cabezal"
-                            ayuda: "Hasta la posición del cabezal"
+                            texto: qsTr("Cabezal")
+                            ayuda: qsTr("Hasta la posición del cabezal")
                             implicitHeight: 34
                             onPulsado: hasta.text = pagina.editor.sequenceTimecode(
                                            pagina.idSecuencia, pagina.editor.currentFrame)
@@ -302,9 +312,9 @@ Item {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         text: pagina.tramoValido
-                              ? "Duración del tramo: " + pagina.textoDuracion(pagina.segundos)
-                              : "Escribe tiempos como 00:01:30:00 (horas:minutos:segundos:fotogramas), "
-                                + "con «Desde» antes que «Hasta» y dentro de la secuencia ("
+                              ? qsTr("Duración del tramo: ") + pagina.textoDuracion(pagina.segundos)
+                              : qsTr("Escribe tiempos como 00:01:30:00 (horas:minutos:segundos:fotogramas), "
+                                + "con «Desde» antes que «Hasta» y dentro de la secuencia (")
                                 + (pagina.secuencia ? pagina.secuencia.duration : "") + ")."
                         color: pagina.tramoValido ? Theme.textoSecundario : Theme.aviso
                         font.pixelSize: Theme.tamTextoPequeno
@@ -312,7 +322,7 @@ Item {
 
                     // Presets para subir a una plataforma
                     Separador {}
-                    Etiqueta { texto: "Preparar para" }
+                    Etiqueta { texto: qsTr("Preparar para") }
                     RowLayout {
                         Layout.topMargin: -8
                         Layout.fillWidth: true
@@ -321,14 +331,14 @@ Item {
                             Layout.fillWidth: true
                             texto: "YouTube"
                             activo: pagina.presetVigente && pagina.preset === "youtube"
-                            ayuda: "1440p y calidad Alta"
+                            ayuda: qsTr("1440p y calidad Alta")
                             onPulsado: pagina.aplicarPreset("youtube")
                         }
                         BotonIcono {
                             Layout.fillWidth: true
                             texto: "TikTok"
                             activo: pagina.presetVigente && pagina.preset === "tiktok"
-                            ayuda: "Vertical 1080×1920, H.264, calidad Alta"
+                            ayuda: qsTr("Vertical 1080×1920, H.264, calidad Alta")
                             onPulsado: pagina.aplicarPreset("tiktok")
                         }
                     }
@@ -351,39 +361,39 @@ Item {
 
                     // Video
                     Separador {}
-                    Etiqueta { texto: "Códec de video" }
+                    Etiqueta { texto: qsTr("Códec de video") }
                     Opciones {
                         Layout.topMargin: -8
-                        opciones: ["H.264 · compatible con todo", "H.265 · archivos más ligeros"]
+                        opciones: [qsTr("H.264 · compatible con todo"), qsTr("H.265 · archivos más ligeros")]
                         elegida: pagina.codec === "h265" ? 1 : 0
                         onElegir: (i) => pagina.codec = i === 1 ? "h265" : "h264"
                     }
                     Selector {
-                        etiqueta: "Resolución"
+                        etiqueta: qsTr("Resolución")
                         model: pagina.tamanos.map((t) => t.label)
                         indice: pagina.tamanos.findIndex((t) => Math.abs(t.scale - pagina.escala) < 1e-6)
                         onElegido: (i) => pagina.escala = pagina.tamanos[i].scale
                     }
                     Selector {
-                        etiqueta: "Fotogramas por segundo"
+                        etiqueta: qsTr("Fotogramas por segundo")
                         model: pagina.opcionesFps.map((f) => f === 0
-                                                       ? "Los de la secuencia (" + (pagina.secuencia ? pagina.secuencia.fps.toFixed(2).replace(/\.?0+$/, "") : "") + " fps)"
+                                                       ? qsTr("Los de la secuencia (") + (pagina.secuencia ? Idioma.shortNumber(pagina.secuencia.fps, 2) : "") + qsTr(" fps)")
                                                        : f + " fps")
                         indice: Math.max(0, pagina.opcionesFps.indexOf(pagina.fps))
                         onElegido: (i) => pagina.fps = pagina.opcionesFps[i]
                     }
 
-                    Etiqueta { texto: "Calidad" }
+                    Etiqueta { texto: qsTr("Calidad") }
                     GridLayout {
                         Layout.topMargin: -8
                         Layout.fillWidth: true
                         columns: 4
                         columnSpacing: 6
                         Repeater {
-                            model: [{ nombre: "Ligera", nota: "más pequeño" },
-                                    { nombre: "Alta", nota: "recomendada" },
-                                    { nombre: "Máxima", nota: "para reeditar" },
-                                    { nombre: "A medida", nota: "tú eliges" }]
+                            model: [{ nombre: qsTr("Ligera"), nota: qsTr("más pequeño") },
+                                    { nombre: qsTr("Alta"), nota: "recomendada" },
+                                    { nombre: qsTr("Máxima"), nota: qsTr("para reeditar") },
+                                    { nombre: qsTr("A medida"), nota: qsTr("tú eliges") }]
                             delegate: Rectangle {
                                 id: opcion
                                 required property var modelData
@@ -407,7 +417,7 @@ Item {
                                     Text {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: opcion.index < 3
-                                              ? pagina.mbpsDe(opcion.index).toFixed(1).replace(".0", "") + " Mbps"
+                                              ? Idioma.shortNumber(pagina.mbpsDe(opcion.index), 1) + " Mbps"
                                               : opcion.modelData.nota
                                         color: Theme.textoSecundario
                                         font.pixelSize: Theme.tamTextoPequeno
@@ -426,7 +436,7 @@ Item {
                     }
                     CampoNumero {
                         visible: pagina.calidad === 3
-                        etiqueta: "Tasa de video"
+                        etiqueta: qsTr("Tasa de video")
                         valor: pagina.mbps
                         desde: 1
                         hasta: 200
@@ -439,10 +449,10 @@ Item {
 
                     // Audio
                     Separador {}
-                    Etiqueta { texto: "Audio" }
+                    Etiqueta { texto: qsTr("Audio") }
                     Opciones {
                         Layout.topMargin: -8
-                        opciones: ["AAC 128 kbps", "AAC 192 kbps", "AAC 320 kbps", "Sin audio"]
+                        opciones: [qsTr("AAC 128 kbps"), qsTr("AAC 192 kbps"), qsTr("AAC 320 kbps"), qsTr("Sin audio")]
                         elegida: !pagina.audio ? 3 : pagina.audioKbps <= 128 ? 0
                                                     : pagina.audioKbps >= 320 ? 2 : 1
                         onElegir: (i) => {
@@ -476,13 +486,13 @@ Item {
                     RowLayout {
                         Layout.leftMargin: 4
                         Text {
-                            text: pagina.secuencia ? pagina.secuencia.name : "Sin secuencia"
+                            text: pagina.secuencia ? pagina.secuencia.name : qsTr("Sin secuencia")
                             color: Theme.texto
                             font.pixelSize: Theme.tamTexto
                             font.bold: true
                         }
                         Item { Layout.fillWidth: true }
-                        Chip { texto: "LIENZO " + pagina.editor.canvasLabel; colorTexto: Theme.texto }
+                        Chip { texto: qsTr("LIENZO ") + pagina.editor.canvasLabel; colorTexto: Theme.texto }
                     }
                     VideoViewer {
                         Layout.fillWidth: true
@@ -497,7 +507,7 @@ Item {
                         opacity: enabled ? 1 : Theme.opacidadDesactivado
                         BotonIcono {
                             icono: pagina.editor.playing ? "pausa" : "reproducir"
-                            ayuda: "Reproducir / pausa" + Atajos.hints.reproducir
+                            ayuda: qsTr("Reproducir / pausa") + Atajos.hints.reproducir
                             acentuado: true
                             implicitWidth: 52
                             onPulsado: pagina.editor.togglePlay()
@@ -562,25 +572,25 @@ Item {
                         Layout.fillWidth: true
                         spacing: 24
                         Resumen {
-                            titulo: "Archivo"
-                            valor: "MP4 · " + pagina.tamano.width + "×" + pagina.tamano.height
-                                   + " · " + pagina.fpsSalida.toFixed(2).replace(/\.?0+$/, "") + " fps"
+                            titulo: qsTr("Archivo")
+                            valor: qsTr("MP4 · ") + pagina.tamano.width + "×" + pagina.tamano.height
+                                   + " · " + Idioma.shortNumber(pagina.fpsSalida, 2) + " fps"
                         }
                         Resumen {
-                            titulo: "Video"
+                            titulo: qsTr("Video")
                             valor: (pagina.codec === "h265" ? "H.265" : "H.264") + " · "
-                                   + pagina.mbpsVideo.toFixed(1).replace(".0", "") + " Mbps"
+                                   + Idioma.shortNumber(pagina.mbpsVideo, 1) + " Mbps"
                         }
                         Resumen {
-                            titulo: "Audio"
-                            valor: pagina.audio ? "AAC · " + pagina.audioKbps + " kbps" : "Sin audio"
+                            titulo: qsTr("Audio")
+                            valor: pagina.audio ? qsTr("AAC · ") + pagina.audioKbps + " kbps" : qsTr("Sin audio")
                         }
                         Resumen {
-                            titulo: "Duración"
+                            titulo: qsTr("Duración")
                             valor: pagina.tramoValido ? pagina.textoDuracion(pagina.segundos) : "—"
                         }
                         Resumen {
-                            titulo: "Tamaño aprox."
+                            titulo: qsTr("Tamaño aprox.")
                             valor: pagina.tramoValido ? pagina.textoTamano(pagina.megas) : "—"
                         }
                         Item { Layout.fillWidth: true }
@@ -606,10 +616,10 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: pagina.editor.exportMessage.length > 0 ? pagina.editor.exportMessage
-                                  : "Se usa la GPU para codificar si está disponible (NVENC en una "
+                                  : qsTr("Se usa la GPU para codificar si está disponible (NVENC en una "
                                     + "tarjeta NVIDIA). Si ya existe un archivo con ese nombre, se "
-                                    + "guarda como «nombre (2)»."
-                            color: pagina.editor.exportMessage.startsWith("No se") ? Theme.aviso
+                                    + "guarda como «nombre (2)».")
+                            color: pagina.editor.exportFailed ? Theme.aviso
                                                                                    : Theme.textoSecundario
                             font.pixelSize: Theme.tamTextoPequeno
                             wrapMode: Text.WordWrap
@@ -617,20 +627,20 @@ Item {
                         BotonIcono {
                             visible: !pagina.editor.exporting && pagina.editor.lastExportPath.length > 0
                             icono: "abrir"
-                            texto: "Abrir carpeta"
+                            texto: qsTr("Abrir carpeta")
                             implicitHeight: 38
                             onPulsado: pagina.editor.showLastExport()
                         }
                         BotonIcono {
                             visible: pagina.editor.exporting
                             icono: "cerrar"
-                            texto: "Cancelar"
+                            texto: qsTr("Cancelar")
                             implicitHeight: 38
                             onPulsado: pagina.editor.cancelExport()
                         }
                         BotonIcono {
                             icono: "exportar"
-                            texto: "Exportar"
+                            texto: qsTr("Exportar")
                             acentuado: true
                             implicitHeight: 38
                             implicitWidth: 140

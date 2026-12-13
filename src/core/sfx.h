@@ -4,6 +4,7 @@
 // transiciones. Los archivos los genera tools/sfx/generar_sfx.py; cada uno está
 // registrado, con su licencia, en presets/sfx/LICENCIAS.md.
 
+#include "core/i18n.h"
 #include "core/transition.h"
 
 #include <array>
@@ -24,20 +25,34 @@ struct SoundEffect {
 };
 
 inline constexpr std::array<SoundEffect, 14> kSoundEffects{{
-    {"whoosh", "whoosh.wav", "Whoosh", 750'000, 400'000, "Whoosh"},
-    {"whoosh-subida", "whoosh-subida.wav", "Whoosh que sube", 650'000, 550'000, "Whoosh"},
-    {"whoosh-bajada", "whoosh-bajada.wav", "Whoosh que baja", 750'000, 300'000, "Whoosh"},
-    {"swoosh", "swoosh.wav", "Swoosh rápido", 450'000, 220'000, "Swoosh"},
-    {"giro", "giro.wav", "Giro", 850'000, 400'000, "Whoosh"},
-    {"impacto", "impacto.wav", "Impacto", 1'000'000, 0, "Impactos"},
-    {"glitch", "glitch.wav", "Glitch", 500'000, 180'000, "Impactos"},
-    {"riser", "riser.wav", "Subida (riser)", 1'200'000, 1'150'000, "Impactos"},
-    {"clic-raton", "clic-raton.wav", "Clic de ratón", 160'000, 0, "Clic"},
-    {"clic-suave", "clic-suave.wav", "Clic suave", 80'000, 0, "Clic"},
-    {"pop-hueco", "pop-hueco.wav", "Pop hueco", 220'000, 0, "Pop"},
-    {"pop-burbuja", "pop-burbuja.wav", "Pop de burbuja", 160'000, 0, "Pop"},
-    {"swoosh-corto", "swoosh-corto.wav", "Swoosh corto", 300'000, 140'000, "Swoosh"},
-    {"swoosh-grave", "swoosh-grave.wav", "Swoosh grave", 400'000, 180'000, "Swoosh"},
+    {"whoosh", "whoosh.wav", QT_TRANSLATE_NOOP("Sonidos", "Whoosh"), 750'000, 400'000,
+     QT_TRANSLATE_NOOP("Sonidos", "Whoosh")},
+    {"whoosh-subida", "whoosh-subida.wav", QT_TRANSLATE_NOOP("Sonidos", "Whoosh que sube"), 650'000,
+     550'000, QT_TRANSLATE_NOOP("Sonidos", "Whoosh")},
+    {"whoosh-bajada", "whoosh-bajada.wav", QT_TRANSLATE_NOOP("Sonidos", "Whoosh que baja"), 750'000,
+     300'000, QT_TRANSLATE_NOOP("Sonidos", "Whoosh")},
+    {"swoosh", "swoosh.wav", QT_TRANSLATE_NOOP("Sonidos", "Swoosh rápido"), 450'000, 220'000,
+     QT_TRANSLATE_NOOP("Sonidos", "Swoosh")},
+    {"giro", "giro.wav", QT_TRANSLATE_NOOP("Sonidos", "Giro"), 850'000, 400'000,
+     QT_TRANSLATE_NOOP("Sonidos", "Whoosh")},
+    {"impacto", "impacto.wav", QT_TRANSLATE_NOOP("Sonidos", "Impacto"), 1'000'000, 0,
+     QT_TRANSLATE_NOOP("Sonidos", "Impactos")},
+    {"glitch", "glitch.wav", QT_TRANSLATE_NOOP("Sonidos", "Glitch"), 500'000, 180'000,
+     QT_TRANSLATE_NOOP("Sonidos", "Impactos")},
+    {"riser", "riser.wav", QT_TRANSLATE_NOOP("Sonidos", "Subida (riser)"), 1'200'000, 1'150'000,
+     QT_TRANSLATE_NOOP("Sonidos", "Impactos")},
+    {"clic-raton", "clic-raton.wav", QT_TRANSLATE_NOOP("Sonidos", "Clic de ratón"), 160'000, 0,
+     QT_TRANSLATE_NOOP("Sonidos", "Clic")},
+    {"clic-suave", "clic-suave.wav", QT_TRANSLATE_NOOP("Sonidos", "Clic suave"), 80'000, 0,
+     QT_TRANSLATE_NOOP("Sonidos", "Clic")},
+    {"pop-hueco", "pop-hueco.wav", QT_TRANSLATE_NOOP("Sonidos", "Pop hueco"), 220'000, 0,
+     QT_TRANSLATE_NOOP("Sonidos", "Pop")},
+    {"pop-burbuja", "pop-burbuja.wav", QT_TRANSLATE_NOOP("Sonidos", "Pop de burbuja"), 160'000, 0,
+     QT_TRANSLATE_NOOP("Sonidos", "Pop")},
+    {"swoosh-corto", "swoosh-corto.wav", QT_TRANSLATE_NOOP("Sonidos", "Swoosh corto"), 300'000,
+     140'000, QT_TRANSLATE_NOOP("Sonidos", "Swoosh")},
+    {"swoosh-grave", "swoosh-grave.wav", QT_TRANSLATE_NOOP("Sonidos", "Swoosh grave"), 400'000,
+     180'000, QT_TRANSLATE_NOOP("Sonidos", "Swoosh")},
 }};
 
 // nullptr si no existe.

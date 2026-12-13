@@ -126,6 +126,13 @@
   .final p { color: var(--espuma); font-size: 15px; margin: 0 0 22px; }
   footer { text-align: center; margin-top: 48px; font-size: 13px; color: var(--espuma); }
   footer a { color: var(--bioluz); }
+  /* Language: only the elements of the active one are shown. */
+  html[lang="es"] .en, html[lang="en"] .es { display: none !important; }
+  .idioma { position: fixed; top: 16px; right: 16px; z-index: 2; display: flex; gap: 6px; }
+  .idioma button { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1px;
+    color: var(--espuma); background: var(--pegatina); border: 2px solid var(--indigo); border-radius: 12px;
+    padding: 6px 12px; cursor: pointer; }
+  .idioma button[aria-pressed="true"] { color: var(--abisal); background: var(--bioluz); border-color: var(--bioluz); }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
   @media (max-width: 520px) {
     .ruta { padding-left: 42px; }
@@ -137,7 +144,11 @@
   }
 </style>
 </head>
-<body>
+<body data-titulo-es="SharkCut · Hoja de ruta" data-titulo-en="SharkCut · Roadmap">
+<nav class="idioma" aria-label="Idioma / Language">
+  <button type="button" data-idioma="es" aria-pressed="true">ES</button>
+  <button type="button" data-idioma="en" aria-pressed="false">EN</button>
+</nav>
 <div class="cielo" id="cielo"></div>
 <div class="mar">
   <svg class="lejos" viewBox="0 0 1440 90" preserveAspectRatio="none">
@@ -150,248 +161,249 @@
 </div>
 
 <main>
-  <a class="volver" href="./"><img src="icono.png" alt=""> SharkCut</a>
-  <h1>Hoja de ruta</h1>
-  <p class="lema">Lo que viene en SharkCut, versión a versión. Casi todo sale de lo que nos cuentan quienes lo prueban 💙</p>
-  <p class="aviso">Última actualización: 13 de diciembre de 2026 · El orden puede cambiar con el feedback.</p>
+  <a class="volver enlace-idioma" href="./"><img src="icono.png" alt=""> SharkCut</a>
+  <h1><span class="es">Hoja de ruta</span><span class="en">Roadmap</span></h1>
+  <p class="lema"><span class="es">Lo que viene en SharkCut, versión a versión. Casi todo sale de lo que nos cuentan quienes lo prueban 💙</span><span class="en">What's coming to SharkCut, version by version. Almost all of it comes from what the people who try it tell us 💙</span></p>
+  <p class="aviso"><span class="es">Última actualización: 13 de diciembre de 2026 · El orden puede cambiar con el feedback.</span><span class="en">Last updated: December 13, 2026 · The order may change with feedback.</span></p>
 
   <div class="leyenda" aria-hidden="true">
-    <span><i class="punto" style="background:var(--bioluz)"></i> La siguiente</span>
-    <span><i class="punto" style="background:var(--lavanda)"></i> Próximamente</span>
-    <span><i class="punto" style="background:var(--oro)"></i> Ya disponible</span>
+    <span><i class="punto" style="background:var(--bioluz)"></i> <span class="es">La siguiente</span><span class="en">Next up</span></span>
+    <span><i class="punto" style="background:var(--lavanda)"></i> <span class="es">Próximamente</span><span class="en">Coming soon</span></span>
+    <span><i class="punto" style="background:var(--oro)"></i> <span class="es">Ya disponible</span><span class="en">Available</span></span>
   </div>
 
   <ol class="ruta" id="ruta">
     <li class="parada salto" data-version="0.2.1">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.1</span><span class="chip">Gran salto</span></div>
-        <p class="tema">Familia SharkTools: la primera versión oficial 🦈</p>
+        <div class="cabecera"><span class="numero">0.2.1</span><span class="chip"><span class="es">Gran salto</span><span class="en">Big leap</span></span></div>
+        <p class="tema"><span class="es">Familia SharkTools: la primera versión oficial 🦈</span><span class="en">SharkTools family: the first official version 🦈</span></p>
         <ul class="puntos">
-          <li><b>SharkCut en inglés,</b> además de en español: la app, el instalador y esta web.</li>
-          <li><b>Ajustes</b> para elegir el idioma (por defecto, el de tu Windows).</li>
-          <li><b>Igual que las demás apps Shark:</b> en la carpeta «SharkApps» del menú Inicio y con la interfaz de la familia.</li>
-          <li><b>Deja el acceso anticipado:</b> es la primera versión oficial.</li>
+          <li><span class="es"><b>SharkCut en inglés,</b> además de en español: la app, el instalador y esta web.</span><span class="en"><b>SharkCut in English,</b> as well as Spanish: the app, the installer and this website.</span></li>
+          <li><span class="es"><b>Ajustes</b> para elegir el idioma (por defecto, el de tu Windows).</span><span class="en"><b>Settings</b> to choose the language (by default, your Windows language).</span></li>
+          <li><span class="es"><b>Igual que las demás apps Shark:</b> en la carpeta «SharkApps» del menú Inicio y con la interfaz de la familia.</span><span class="en"><b>Just like the other Shark apps:</b> in the “SharkApps” folder of the Start menu and with the family look.</span></li>
+          <li><span class="es"><b>Deja el acceso anticipado:</b> es la primera versión oficial.</span><span class="en"><b>Out of early access:</b> it is the first official version.</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.2">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.2</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Propiedades a fondo</p>
+        <div class="cabecera"><span class="numero">0.2.2</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Propiedades a fondo</span><span class="en">Properties in depth</span></p>
         <ul class="puntos">
-          <li><b>Una pestaña por efecto</b> en Propiedades, para tenerlo todo ordenado.</li>
-          <li><b>Línea de tiempo de keyframes</b> dentro de Propiedades, con zoom.</li>
-          <li><b>Máscaras</b> con formas simples (rectángulo, elipse…).</li>
+          <li><span class="es"><b>Una pestaña por efecto</b> en Propiedades, para tenerlo todo ordenado.</span><span class="en"><b>One tab per effect</b> in Properties, to keep everything tidy.</span></li>
+          <li><span class="es"><b>Línea de tiempo de keyframes</b> dentro de Propiedades, con zoom.</span><span class="en"><b>Keyframe timeline</b> inside Properties, with zoom.</span></li>
+          <li><span class="es"><b>Máscaras</b> con formas simples (rectángulo, elipse…).</span><span class="en"><b>Masks</b> with simple shapes (rectangle, ellipse…).</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.3">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.3</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Velocidad a fondo</p>
+        <div class="cabecera"><span class="numero">0.2.3</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Velocidad a fondo</span><span class="en">Speed in depth</span></p>
         <ul class="puntos">
-          <li><b>Rampas de velocidad:</b> de normal a cámara lenta y vuelta, con suavidad.</li>
-          <li><b>Congelar un fotograma</b> para esa pausa dramática.</li>
-          <li><b>Conservar el tono</b> del sonido al acelerar o ralentizar, si lo prefieres.</li>
+          <li><span class="es"><b>Rampas de velocidad:</b> de normal a cámara lenta y vuelta, con suavidad.</span><span class="en"><b>Speed ramps:</b> from normal to slow motion and back, smoothly.</span></li>
+          <li><span class="es"><b>Congelar un fotograma</b> para esa pausa dramática.</span><span class="en"><b>Freeze a frame</b> for that dramatic pause.</span></li>
+          <li><span class="es"><b>Conservar el tono</b> del sonido al acelerar o ralentizar, si lo prefieres.</span><span class="en"><b>Keep the pitch</b> of the sound when speeding up or slowing down, if you prefer.</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.4">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.4</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Transiciones con dirección</p>
+        <div class="cabecera"><span class="numero">0.2.4</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Transiciones con dirección</span><span class="en">Transitions with direction</span></p>
         <ul class="puntos">
-          <li><b>Pan</b> hacia la izquierda, la derecha, arriba o abajo.</li>
-          <li><b>Entrada y salida</b> también para Zoom, Rotate, Shake y las demás.</li>
+          <li><span class="es"><b>Pan</b> hacia la izquierda, la derecha, arriba o abajo.</span><span class="en"><b>Pan</b> left, right, up or down.</span></li>
+          <li><span class="es"><b>Entrada y salida</b> también para Zoom, Rotate, Shake y las demás.</span><span class="en"><b>In and out</b> for Zoom, Rotate, Shake and the rest too.</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.5">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.5</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Transiciones nuevas</p>
+        <div class="cabecera"><span class="numero">0.2.5</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Transiciones nuevas</span><span class="en">New transitions</span></p>
         <ul class="puntos">
-          <li><b>Glitch, Spin, Whip y Slide,</b> con sus sonidos.</li>
+          <li><span class="es"><b>Glitch, Spin, Whip y Slide,</b> con sus sonidos.</span><span class="en"><b>Glitch, Spin, Whip and Slide,</b> with their sounds.</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.6">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.6</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Herramientas para VODs</p>
+        <div class="cabecera"><span class="numero">0.2.6</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Herramientas para VODs</span><span class="en">Tools for VODs</span></p>
         <ul class="puntos">
-          <li><b>Detectar silencios</b> y quitarlos de una vez.</li>
-          <li><b>Marcadores automáticos</b> en los momentos destacados, para encontrar tus shorts.</li>
+          <li><span class="es"><b>Detectar silencios</b> y quitarlos de una vez.</span><span class="en"><b>Detect silences</b> and remove them all at once.</span></li>
+          <li><span class="es"><b>Marcadores automáticos</b> en los momentos destacados, para encontrar tus shorts.</span><span class="en"><b>Automatic markers</b> on the highlights, to find your shorts.</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.7">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.7</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Audio</p>
+        <div class="cabecera"><span class="numero">0.2.7</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Audio</span><span class="en">Audio</span></p>
         <ul class="puntos">
-          <li><b>Fundidos</b> de entrada y salida del audio de un clip.</li>
-          <li><b>Keyframes de volumen.</b></li>
-          <li><b>Efectos de sonido nuevos:</b> Riser, Glitch y Transición musical.</li>
+          <li><span class="es"><b>Fundidos</b> de entrada y salida del audio de un clip.</span><span class="en"><b>Fade in and out</b> of a clip's audio.</span></li>
+          <li><span class="es"><b>Keyframes de volumen.</b></span><span class="en"><b>Volume keyframes.</b></span></li>
+          <li><span class="es"><b>Efectos de sonido nuevos:</b> Riser, Glitch y Transición musical.</span><span class="en"><b>New sound effects:</b> Riser, Glitch and Musical transition.</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.8">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.8</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Color</p>
+        <div class="cabecera"><span class="numero">0.2.8</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Color</span><span class="en">Color</span></p>
         <ul class="puntos">
-          <li><b>LUTs básicas</b> para dar un look a tus clips.</li>
-          <li><b>Brillo, contraste y saturación.</b></li>
+          <li><span class="es"><b>LUTs básicas</b> para dar un look a tus clips.</span><span class="en"><b>Basic LUTs</b> to give your clips a look.</span></li>
+          <li><span class="es"><b>Brillo, contraste y saturación.</b></span><span class="en"><b>Brightness, contrast and saturation.</b></span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.2.9">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.2.9</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Tu espacio de trabajo</p>
+        <div class="cabecera"><span class="numero">0.2.9</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Tu espacio de trabajo</span><span class="en">Your workspace</span></p>
         <ul class="puntos">
-          <li><b>Paneles a tu manera:</b> muévelos, cambia su tamaño y guarda tus diseños.</li>
-          <li><b>Carpetas vinculadas,</b> a mano en todos los proyectos.</li>
+          <li><span class="es"><b>Paneles a tu manera:</b> muévelos, cambia su tamaño y guarda tus diseños.</span><span class="en"><b>Panels your way:</b> move them, resize them and save your layouts.</span></li>
+          <li><span class="es"><b>Carpetas vinculadas,</b> a mano en todos los proyectos.</span><span class="en"><b>Linked folders,</b> at hand in every project.</span></li>
         </ul>
       </div>
     </li>
     <li class="parada" data-version="0.3.0">
       <div class="marcador"></div>
       <div class="tarjeta">
-        <div class="cabecera"><span class="numero">0.3.0</span><span class="chip">Próximamente</span></div>
-        <p class="tema">Bienvenida</p>
+        <div class="cabecera"><span class="numero">0.3.0</span><span class="chip"><span class="es">Próximamente</span><span class="en">Coming soon</span></span></div>
+        <p class="tema"><span class="es">Bienvenida</span><span class="en">Welcome</span></p>
         <ul class="puntos">
-          <li><b>Tutorial</b> dentro de la app para empezar y descubrir los trucos.</li>
-          <li><b>Descargas en el instalador:</b> elige si quieres bajar ya el modelo de subtítulos.</li>
+          <li><span class="es"><b>Tutorial</b> dentro de la app para empezar y descubrir los trucos.</span><span class="en"><b>Tutorial</b> inside the app to get started and discover the tricks.</span></li>
+          <li><span class="es"><b>Descargas en el instalador:</b> elige si quieres bajar ya el modelo de subtítulos.</span><span class="en"><b>Downloads in the installer:</b> choose whether to get the subtitle model right away.</span></li>
         </ul>
       </div>
     </li>
   </ol>
 
-  <h2>Más adelante 🌊</h2>
+  <h2><span class="es">Más adelante 🌊</span><span class="en">Later on 🌊</span></h2>
   <div class="burbujas">
-    <div class="burbuja"><h3>Más idiomas</h3><p>Japonés, alemán, coreano y chino, uno a uno.</p></div>
+    <div class="burbuja"><h3><span class="es">Más idiomas</span><span class="en">More languages</span></h3><p><span class="es">Japonés, alemán, coreano y chino, uno a uno.</span><span class="en">Japanese, German, Korean and Chinese, one by one.</span></p></div>
   </div>
 
-  <h2>Ya publicadas ✨</h2>
+  <h2><span class="es">Ya publicadas ✨</span><span class="en">Already released ✨</span></h2>
   <div class="historial">
     <details open>
-      <summary>0.2.0 <span class="fecha">30 de noviembre de 2026</span></summary>
+      <summary>0.2.0 <span class="fecha"><span class="es">30 de noviembre de 2026</span><span class="en">November 30, 2026</span></span></summary>
       <ul>
-        <li>Logo renovado: una aleta de tiburón entre olas, reconocible hasta en la barra de tareas.</li>
-        <li>Cabezal con forma de aleta, nadando hacia delante mientras reproduces.</li>
-        <li>Atajos de teclado personalizables, ideales para teclados compactos.</li>
-        <li>Velocidad de los clips: acelera o ralentiza de 0,1× a 10×, o estira un clip con Ctrl + arrastrar su borde.</li>
+        <li><span class="es">Logo renovado: una aleta de tiburón entre olas, reconocible hasta en la barra de tareas.</span><span class="en">New logo: a shark fin between waves, recognizable even in the taskbar.</span></li>
+        <li><span class="es">Cabezal con forma de aleta, nadando hacia delante mientras reproduces.</span><span class="en">Fin-shaped playhead, swimming forward while you play.</span></li>
+        <li><span class="es">Atajos de teclado personalizables, ideales para teclados compactos.</span><span class="en">Customizable keyboard shortcuts, ideal for compact keyboards.</span></li>
+        <li><span class="es">Velocidad de los clips: acelera o ralentiza de 0,1× a 10×, o estira un clip con Ctrl + arrastrar su borde.</span><span class="en">Clip speed: speed up or slow down from 0.1× to 10×, or stretch a clip with Ctrl + drag its edge.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.9 <span class="fecha">30 de noviembre de 2026</span></summary>
+      <summary>0.1.9 <span class="fecha"><span class="es">30 de noviembre de 2026</span><span class="en">November 30, 2026</span></span></summary>
       <ul>
-        <li>Fundidos de entrada y de salida: el clip aparece desde negro o se va a negro, en su pista o pegado a tus clips.</li>
-        <li>Pistas más altas o más bajas a tu gusto: arrastra el borde de su cabecera o usa Ctrl + rueda.</li>
-        <li>Guía de unión: al acomodar un clip, una línea te avisa de que quedó pegado al siguiente o de que la transición está centrada en el corte.</li>
-        <li>Keyframes más claros: una línea amarilla une dos keyframes iguales.</li>
+        <li><span class="es">Fundidos de entrada y de salida: el clip aparece desde negro o se va a negro, en su pista o pegado a tus clips.</span><span class="en">Fade in and fade out: the clip appears from black or goes to black, on its own track or attached to your clips.</span></li>
+        <li><span class="es">Pistas más altas o más bajas a tu gusto: arrastra el borde de su cabecera o usa Ctrl + rueda.</span><span class="en">Taller or shorter tracks to your liking: drag the edge of their header or use Ctrl + wheel.</span></li>
+        <li><span class="es">Guía de unión: al acomodar un clip, una línea te avisa de que quedó pegado al siguiente o de que la transición está centrada en el corte.</span><span class="en">Join guide: when you place a clip, a line tells you it snapped to the next one or that the transition is centered on the cut.</span></li>
+        <li><span class="es">Keyframes más claros: una línea amarilla une dos keyframes iguales.</span><span class="en">Clearer keyframes: a yellow line joins two identical keyframes.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.8 <span class="fecha">31 de octubre de 2026</span></summary>
+      <summary>0.1.8 <span class="fecha"><span class="es">31 de octubre de 2026</span><span class="en">October 31, 2026</span></span></summary>
       <ul>
-        <li>Cambia el lienzo y los fps de una secuencia ya creada y guarda tus propios ajustes.</li>
-        <li>Resolución de la vista previa (completa, 1/2 o 1/4) para que vaya más fluida.</li>
-        <li>Caché de medios en una carpeta común: compartida entre proyectos y fácil de vaciar.</li>
-        <li>La línea de tiempo se desplaza sola al arrastrar hasta su borde.</li>
-        <li>Ondas listas al importar y sin proyectos «Sin título» de más.</li>
+        <li><span class="es">Cambia el lienzo y los fps de una secuencia ya creada y guarda tus propios ajustes.</span><span class="en">Change the canvas and fps of an existing sequence and save your own settings.</span></li>
+        <li><span class="es">Resolución de la vista previa (completa, 1/2 o 1/4) para que vaya más fluida.</span><span class="en">Preview resolution (full, 1/2 or 1/4) for smoother playback.</span></li>
+        <li><span class="es">Caché de medios en una carpeta común: compartida entre proyectos y fácil de vaciar.</span><span class="en">Media cache in a common folder: shared between projects and easy to empty.</span></li>
+        <li><span class="es">La línea de tiempo se desplaza sola al arrastrar hasta su borde.</span><span class="en">The timeline scrolls by itself when you drag to its edge.</span></li>
+        <li><span class="es">Ondas listas al importar y sin proyectos «Sin título» de más.</span><span class="en">Waveforms ready on import and no extra “Untitled” projects.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.7 <span class="fecha">28 de octubre de 2026</span></summary>
+      <summary>0.1.7 <span class="fecha"><span class="es">28 de octubre de 2026</span><span class="en">October 28, 2026</span></span></summary>
       <ul>
-        <li>Editor de texto: textos libres que colocas en cualquier parte de la pantalla, con su estilo, keyframes y efectos.</li>
-        <li>Las pistas de audio de tus grabaciones por separado (por ejemplo, micrófono y juego en un MKV de OBS).</li>
-        <li>Cortes sin sorpresas: en un corte ya no aparece un instante el clip anterior.</li>
-        <li>La imagen ya no se queda quieta al volver a reproducir desde un punto ya visto.</li>
+        <li><span class="es">Editor de texto: textos libres que colocas en cualquier parte de la pantalla, con su estilo, keyframes y efectos.</span><span class="en">Text editor: free texts you place anywhere on screen, with their style, keyframes and effects.</span></li>
+        <li><span class="es">Las pistas de audio de tus grabaciones por separado (por ejemplo, micrófono y juego en un MKV de OBS).</span><span class="en">The audio tracks of your recordings separately (for example, microphone and game in an OBS MKV).</span></li>
+        <li><span class="es">Cortes sin sorpresas: en un corte ya no aparece un instante el clip anterior.</span><span class="en">Cuts without surprises: the previous clip no longer flashes for an instant at a cut.</span></li>
+        <li><span class="es">La imagen ya no se queda quieta al volver a reproducir desde un punto ya visto.</span><span class="en">The picture no longer freezes when you play again from a point you already watched.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.6 <span class="fecha">28 de octubre de 2026</span></summary>
+      <summary>0.1.6 <span class="fecha"><span class="es">28 de octubre de 2026</span><span class="en">October 28, 2026</span></span></summary>
       <ul>
-        <li>Tinte de color como efecto y un selector de color completo en todas las muestras.</li>
-        <li>Colores sólidos para fondos y rellenos, desde Medios con un clic derecho.</li>
-        <li>Vista previa más fiable: los clips que a veces no aparecían ya se muestran.</li>
-        <li>Girar 90° con un clic: un video horizontal llena tu lienzo vertical.</li>
+        <li><span class="es">Tinte de color como efecto y un selector de color completo en todas las muestras.</span><span class="en">Color tint as an effect and a full color picker on every swatch.</span></li>
+        <li><span class="es">Colores sólidos para fondos y rellenos, desde Medios con un clic derecho.</span><span class="en">Solid colors for backgrounds and fills, from Media with a right click.</span></li>
+        <li><span class="es">Vista previa más fiable: los clips que a veces no aparecían ya se muestran.</span><span class="en">More reliable preview: clips that sometimes didn't appear now show up.</span></li>
+        <li><span class="es">Girar 90° con un clic: un video horizontal llena tu lienzo vertical.</span><span class="en">Rotate 90° with one click: a horizontal video fills your vertical canvas.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.5 <span class="fecha">27 de octubre de 2026</span></summary>
+      <summary>0.1.5 <span class="fecha"><span class="es">27 de octubre de 2026</span><span class="en">October 27, 2026</span></span></summary>
       <ul>
-        <li>Los sonidos de SharkCut van a su propia carpeta de Medios.</li>
-        <li>Medios se abre con miniaturas y recuerda la vista que elijas.</li>
-        <li>Corta subtítulos con la cuchilla y alárgalos desde su borde, aunque estén pegados.</li>
-        <li>Si un clip tarda en aparecer o la imagen se congela, SharkCut lo anota en su registro.</li>
+        <li><span class="es">Los sonidos de SharkCut van a su propia carpeta de Medios.</span><span class="en">SharkCut's sounds go to their own folder in Media.</span></li>
+        <li><span class="es">Medios se abre con miniaturas y recuerda la vista que elijas.</span><span class="en">Media opens with thumbnails and remembers the view you choose.</span></li>
+        <li><span class="es">Corta subtítulos con la cuchilla y alárgalos desde su borde, aunque estén pegados.</span><span class="en">Cut subtitles with the blade and extend them from their edge, even when they touch.</span></li>
+        <li><span class="es">Si un clip tarda en aparecer o la imagen se congela, SharkCut lo anota en su registro.</span><span class="en">If a clip is slow to appear or the picture freezes, SharkCut notes it in its log.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.4 <span class="fecha">26 de octubre de 2026</span></summary>
+      <summary>0.1.4 <span class="fecha"><span class="es">26 de octubre de 2026</span><span class="en">October 26, 2026</span></span></summary>
       <ul>
-        <li>El cabezal llega hasta el final exacto de la secuencia.</li>
-        <li>Un clic en la flecha de una transición la pone en el cabezal, con su sonido.</li>
-        <li>«Preparar para» YouTube o TikTok en Exportar.</li>
-        <li>Apartado «Hardware y codificadores»: tarjeta gráfica, decodificación y codificador en uso.</li>
-        <li>Ondas de audio unas 4 veces más rápidas.</li>
+        <li><span class="es">El cabezal llega hasta el final exacto de la secuencia.</span><span class="en">The playhead reaches the exact end of the sequence.</span></li>
+        <li><span class="es">Un clic en la flecha de una transición la pone en el cabezal, con su sonido.</span><span class="en">A click on a transition's arrow places it at the playhead, with its sound.</span></li>
+        <li><span class="es">«Preparar para» YouTube o TikTok en Exportar.</span><span class="en">“Prepare for” YouTube or TikTok in Export.</span></li>
+        <li><span class="es">Apartado «Hardware y codificadores»: tarjeta gráfica, decodificación y codificador en uso.</span><span class="en">“Hardware and encoders” section: graphics card, decoding and encoder in use.</span></li>
+        <li><span class="es">Ondas de audio unas 4 veces más rápidas.</span><span class="en">Audio waveforms about 4 times faster.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.3 <span class="fecha">26 de octubre de 2026</span></summary>
+      <summary>0.1.3 <span class="fecha"><span class="es">26 de octubre de 2026</span><span class="en">October 26, 2026</span></span></summary>
       <ul>
-        <li>Escucha los efectos de sonido antes de usarlos.</li>
-        <li>Doble clic en un hueco de Medios para importar.</li>
-        <li>Botones de zoom arriba a la derecha y atajos a la vista en las ayudas.</li>
-        <li>El punto de anclaje, explicado paso a paso.</li>
-        <li>Alt + rueda para desplazarte entre pistas.</li>
+        <li><span class="es">Escucha los efectos de sonido antes de usarlos.</span><span class="en">Listen to sound effects before using them.</span></li>
+        <li><span class="es">Doble clic en un hueco de Medios para importar.</span><span class="en">Double-click an empty spot in Media to import.</span></li>
+        <li><span class="es">Botones de zoom arriba a la derecha y atajos a la vista en las ayudas.</span><span class="en">Zoom buttons at the top right and shortcuts shown in the tooltips.</span></li>
+        <li><span class="es">El punto de anclaje, explicado paso a paso.</span><span class="en">The anchor point, explained step by step.</span></li>
+        <li><span class="es">Alt + rueda para desplazarte entre pistas.</span><span class="en">Alt + wheel to scroll between tracks.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.2 <span class="fecha">25 de octubre de 2026</span></summary>
+      <summary>0.1.2 <span class="fecha"><span class="es">25 de octubre de 2026</span><span class="en">October 25, 2026</span></span></summary>
       <ul>
-        <li>Arrastra los medios nada más importarlos.</li>
-        <li>Cortes sin tirones durante la reproducción.</li>
-        <li>Clips muy cortos fáciles de seleccionar con la línea de tiempo alejada.</li>
-        <li>La línea de tiempo sigue al cabezal al saltar entre cortes.</li>
-        <li>Pantalla «Acerca de».</li>
+        <li><span class="es">Arrastra los medios nada más importarlos.</span><span class="en">Drag media right after importing them.</span></li>
+        <li><span class="es">Cortes sin tirones durante la reproducción.</span><span class="en">Cuts without stutters during playback.</span></li>
+        <li><span class="es">Clips muy cortos fáciles de seleccionar con la línea de tiempo alejada.</span><span class="en">Very short clips are easy to select with the timeline zoomed out.</span></li>
+        <li><span class="es">La línea de tiempo sigue al cabezal al saltar entre cortes.</span><span class="en">The timeline follows the playhead when jumping between cuts.</span></li>
+        <li><span class="es">Pantalla «Acerca de».</span><span class="en">“About” screen.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.1 <span class="fecha">22 de octubre de 2026</span></summary>
+      <summary>0.1.1 <span class="fecha"><span class="es">22 de octubre de 2026</span><span class="en">October 22, 2026</span></span></summary>
       <ul>
-        <li>Imágenes PNG y JPG en la línea de tiempo.</li>
-        <li>Las transiciones y su sonido se mueven juntos.</li>
-        <li>Botón «Proxies» más claro.</li>
+        <li><span class="es">Imágenes PNG y JPG en la línea de tiempo.</span><span class="en">PNG and JPG images on the timeline.</span></li>
+        <li><span class="es">Las transiciones y su sonido se mueven juntos.</span><span class="en">Transitions and their sound move together.</span></li>
+        <li><span class="es">Botón «Proxies» más claro.</span><span class="en">Clearer “Proxies” button.</span></li>
       </ul>
     </details>
     <details>
-      <summary>0.1.0 <span class="fecha">21 de octubre de 2026</span></summary>
-      <ul><li>Primera versión de acceso anticipado.</li></ul>
+      <summary>0.1.0 <span class="fecha"><span class="es">21 de octubre de 2026</span><span class="en">October 21, 2026</span></span></summary>
+      <ul><li><span class="es">Primera versión de acceso anticipado.</span><span class="en">First early access version.</span></li></ul>
     </details>
   </div>
 
   <div class="final">
-    <p>¿Echas algo en falta o algo no va como esperas? Cuéntanoslo y entra en la ruta.</p>
-    <a class="boton" href="https://github.com/KyoSharkCode/SharkCut/issues">Enviar una idea o un fallo</a>
+    <p><span class="es">¿Echas algo en falta o algo no va como esperas? Cuéntanoslo y entra en la ruta.</span><span class="en">Missing something, or something not working as you expect? Tell us and it goes on the roadmap.</span></p>
+    <a class="boton" href="https://github.com/KyoSharkCode/SharkCut/issues"><span class="es">Enviar una idea o un fallo</span><span class="en">Send an idea or a bug</span></a>
   </div>
 
   <footer>
-    Hecho con 💙 por <b>@KyoSumiVT</b> · <a href="./">Descargar SharkCut</a> ·
-    <a href="privacidad.html">Privacidad</a>
+    <span class="es">Hecho con 💙 por</span><span class="en">Made with 💙 by</span> <b>@KyoSumiVT</b> ·
+    <a class="enlace-idioma" href="./"><span class="es">Descargar SharkCut</span><span class="en">Download SharkCut</span></a> ·
+    <a class="enlace-idioma" href="privacidad.html"><span class="es">Privacidad</span><span class="en">Privacy</span></a>
   </footer>
 </main>
 
@@ -413,6 +425,9 @@
   const ALETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c4-1 7-6 9-14 1 6 4 11 9 14z" fill="#3A7BD5" stroke="#0A1030" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#0A1030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  const CHIP_DISPONIBLE = '<span class="es">Ya disponible</span><span class="en">Available</span>';
+  const CHIP_SIGUIENTE = '<span class="es">La siguiente</span><span class="en">Next up</span>';
+
   const comparar = (a, b) => {
     const x = a.split(".").map(Number), y = b.split(".").map(Number);
     for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
@@ -426,13 +441,13 @@
       const lista = comparar(p.dataset.version, publicada) <= 0;
       p.classList.toggle("publicada", lista);
       p.classList.remove("siguiente");
-      if (lista) p.querySelector(".chip").textContent = "Ya disponible";
+      if (lista) p.querySelector(".chip").innerHTML = CHIP_DISPONIBLE;
       if (!lista && !siguiente) siguiente = p;
       p.querySelector(".marcador").innerHTML = lista ? CHECK : ALETA;
     });
     if (siguiente) {
       siguiente.classList.add("siguiente");
-      siguiente.querySelector(".chip").textContent = "La siguiente";
+      siguiente.querySelector(".chip").innerHTML = CHIP_SIGUIENTE;
     }
   }
 
@@ -443,5 +458,6 @@
     .then((release) => marcar(release.tag_name.replace(/^v/, "")))
     .catch(() => {});
 </script>
+<script src="idioma.js"></script>
 </body>
 </html>

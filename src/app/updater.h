@@ -5,6 +5,8 @@
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
+#include <functional>
+
 class QNetworkAccessManager;
 class QThread;
 class ModelDownload;
@@ -37,7 +39,7 @@ public:
     QString currentVersion() const;
     QString latestVersion() const { return m_latest; }
     QString notes() const { return m_notes; }
-    QString message() const { return m_message; }
+    QString message() const { return m_message ? m_message() : QString(); }
     double progress() const { return m_progress; }
     bool canInstall() const;
     bool autoCheck() const;
@@ -61,13 +63,15 @@ signals:
     void updateFound();
 
 private:
-    void setState(const QString& state, const QString& message = {});
+    // `message` is built again each time it is read, so it follows the language.
+    using Message = std::function<QString()>;
+    void setState(const QString& state, Message message = {});
 
     QNetworkAccessManager* m_network = nullptr;
     QString m_state;
     QString m_latest;
     QString m_notes;
-    QString m_message;
+    Message m_message;
     QString m_pageUrl;
     QString m_installerUrl;
     QString m_installerSha256;

@@ -14,7 +14,7 @@ Window {
     visible: true
     title: editor.projectName + (editor.modified ? " •" : "")
            + (editor.hasSequence ? " · " + editor.sequenceName : "")
-           + " — SharkCut " + AppInfo.appVersion
+           + qsTr(" — SharkCut ") + AppInfo.appVersion
     color: Theme.fondo
 
     // Pestaña superior: "proyectos", "editor" o "exportar"
@@ -40,7 +40,7 @@ Window {
         case GraphicsInfo.OpenGL: return "OpenGL"
         case GraphicsInfo.Metal: return "Metal"
         case GraphicsInfo.Software: return "Software"
-        default: return "Desconocida"
+        default: return qsTr("Desconocida")
         }
     }
     readonly property bool esWindows: Qt.platform.os === "windows"
@@ -59,17 +59,17 @@ Window {
 
     FileDialog {
         id: dialogoImportar
-        title: "Importar medios"
+        title: qsTr("Importar medios")
         fileMode: FileDialog.OpenFiles
-        nameFilters: ["Videos, audio e imágenes (*.mp4 *.mkv *.mov *.m4v *.webm *.avi *.flv *.ts *.mp3 *.wav *.m4a *.aac *.flac *.ogg *.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)",
-                      "Imágenes (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)",
-                      "Todos los archivos (*)"]
+        nameFilters: [qsTr("Videos, audio e imágenes (*.mp4 *.mkv *.mov *.m4v *.webm *.avi *.flv *.ts *.mp3 *.wav *.m4a *.aac *.flac *.ogg *.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)"),
+                      qsTr("Imágenes (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff)"),
+                      qsTr("Todos los archivos (*)")]
         onAccepted: editor.importFiles(selectedFiles, -1, -1, panelMedios.carpeta)
     }
     FileDialog {
         id: dialogoAbrirProyecto
-        title: "Abrir proyecto"
-        nameFilters: ["Proyectos de SharkCut (*.sharkp)"]
+        title: qsTr("Abrir proyecto")
+        nameFilters: [qsTr("Proyectos de SharkCut (*.sharkp)")]
         onAccepted: {
             editor.openProject(selectedFile)
             ventana.irA("editor")
@@ -77,10 +77,10 @@ Window {
     }
     FileDialog {
         id: dialogoGuardarProyecto
-        title: "Guardar proyecto"
+        title: qsTr("Guardar proyecto")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "sharkp"
-        nameFilters: ["Proyectos de SharkCut (*.sharkp)"]
+        nameFilters: [qsTr("Proyectos de SharkCut (*.sharkp)")]
         onAccepted: editor.saveAs(selectedFile)
         onRejected: ventana.accionPendiente = ""
     }
@@ -113,17 +113,17 @@ Window {
     }
     FileDialog {
         id: dialogoImportarSrt
-        title: "Importar subtítulos"
-        nameFilters: ["Subtítulos (*.srt)", "Todos los archivos (*)"]
+        title: qsTr("Importar subtítulos")
+        nameFilters: [qsTr("Subtítulos (*.srt)"), qsTr("Todos los archivos (*)")]
         onAccepted: editor.importSrt(selectedFile)
     }
     FileDialog {
         id: dialogoExportarSrt
         property int pista: 0
-        title: "Exportar subtítulos"
+        title: qsTr("Exportar subtítulos")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "srt"
-        nameFilters: ["Subtítulos (*.srt)"]
+        nameFilters: [qsTr("Subtítulos (*.srt)")]
         onAccepted: editor.exportSrt(pista, selectedFile)
     }
 
@@ -239,13 +239,13 @@ Window {
         contentItem: ColumnLayout {
             spacing: 12
             Text {
-                text: "¿Guardar los cambios de «" + editor.projectName + "»?"
+                text: qsTr("¿Guardar los cambios de «") + editor.projectName + "»?"
                 color: Theme.texto
                 font.pixelSize: Theme.tamTitulo
                 font.bold: true
             }
             Text {
-                text: "Si no los guardas, se perderán."
+                text: qsTr("Si no los guardas, se perderán.")
                 color: Theme.textoSecundario
                 font.pixelSize: Theme.tamTexto
             }
@@ -253,10 +253,10 @@ Window {
                 Layout.topMargin: 6
                 Layout.alignment: Qt.AlignRight
                 spacing: 8
-                Boton { texto: "Cancelar"; onPulsado: dialogoCambios.responder("cancelar") }
-                Boton { texto: "No guardar"; onPulsado: dialogoCambios.responder("descartar") }
+                Boton { texto: qsTr("Cancelar"); onPulsado: dialogoCambios.responder("cancelar") }
+                Boton { texto: qsTr("No guardar"); onPulsado: dialogoCambios.responder("descartar") }
                 Boton {
-                    texto: "Guardar"
+                    texto: qsTr("Guardar")
                     acentuado: true
                     onPulsado: dialogoCambios.responder("guardar")
                 }
@@ -386,7 +386,7 @@ Window {
 
             LogoAleta { tam: 26 }
             Text {
-                text: "SharkCut"
+                text: qsTr("SharkCut")
                 color: Theme.texto
                 font.pixelSize: Theme.tamTitulo
                 font.bold: true
@@ -394,20 +394,20 @@ Window {
 
             Item { implicitWidth: 12 }
             Pestana {
-                texto: "Proyectos"
-                ayuda: "Proyectos (1)"
+                texto: qsTr("Proyectos")
+                ayuda: qsTr("Proyectos (1)")
                 activa: ventana.enProyectos
                 onPulsada: ventana.irA("proyectos")
             }
             Pestana {
-                texto: "Editor"
-                ayuda: "Editor (2)"
+                texto: qsTr("Editor")
+                ayuda: qsTr("Editor (2)")
                 activa: ventana.enEditor
                 onPulsada: ventana.irA("editor")
             }
             Pestana {
-                texto: "Exportar"
-                ayuda: "Exportar (3 o Ctrl+M)"
+                texto: qsTr("Exportar")
+                ayuda: qsTr("Exportar (3 o Ctrl+M)")
                 activa: ventana.enExportar
                 onPulsada: ventana.irA("exportar")
             }
@@ -420,9 +420,9 @@ Window {
                 acentuado: true
                 implicitHeight: 28
                 icono: "importar"
-                texto: Updater.state === "lista" ? "Instalar " + Updater.latestVersion
-                       : "Actualización " + Updater.latestVersion
-                ayuda: "Hay una versión nueva de SharkCut"
+                texto: Updater.state === "lista" ? qsTr("Instalar ") + Updater.latestVersion
+                       : qsTr("Actualización ") + Updater.latestVersion
+                ayuda: qsTr("Hay una versión nueva de SharkCut")
                 onPulsado: dialogoActualizacion.open()
             }
             Text {
@@ -442,25 +442,25 @@ Window {
             }
             BotonIcono {
                 icono: "ajustes"
-                ayuda: "Ajustes: atajos de teclado, caché de medios y hardware"
+                ayuda: qsTr("Ajustes: atajos de teclado, caché de medios y hardware")
                 onPulsado: dialogoAjustes.open()
             }
             BotonIcono {
                 icono: "nuevo"
-                texto: "Nuevo"
-                ayuda: "Nuevo proyecto" + Atajos.hints.nuevo
+                texto: qsTr("Nuevo")
+                ayuda: qsTr("Nuevo proyecto") + Atajos.hints.nuevo
                 onPulsado: dialogoNuevo.open()
             }
             BotonIcono {
                 icono: "abrir"
-                texto: "Abrir"
-                ayuda: "Abrir proyecto" + Atajos.hints.abrir
+                texto: qsTr("Abrir")
+                ayuda: qsTr("Abrir proyecto") + Atajos.hints.abrir
                 onPulsado: dialogoAbrirProyecto.open()
             }
             BotonIcono {
                 icono: "guardar"
-                texto: "Guardar"
-                ayuda: "Guardar" + Atajos.hints.guardar + " · Guardar como" + Atajos.hints.guardarComo
+                texto: qsTr("Guardar")
+                ayuda: qsTr("Guardar") + Atajos.hints.guardar + qsTr(" · Guardar como") + Atajos.hints.guardarComo
                 acentuado: editor.modified
                 enabled: !editor.fileBusy
                 onPulsado: ventana.guardar()
@@ -539,7 +539,7 @@ Window {
                                 Layout.leftMargin: 4
                                 spacing: 8
                                 Text {
-                                    text: "Programa"
+                                    text: qsTr("Programa")
                                     color: Theme.texto
                                     font.pixelSize: Theme.tamTexto
                                     font.bold: true
@@ -548,13 +548,13 @@ Window {
                                 Chip {
                                     visible: editor.useProxies && editor.proxiesAvailable
                                     texto: editor.proxiesTotal > 0
-                                           ? "PROXIES " + editor.proxiesReady + "/" + editor.proxiesTotal
-                                           : "PROXIES"
+                                           ? qsTr("PROXIES ") + editor.proxiesReady + "/" + editor.proxiesTotal
+                                           : qsTr("PROXIES")
                                     colorTexto: Theme.acento
                                 }
                                 // Clic: ajustes de la secuencia (lienzo y fps).
                                 Chip {
-                                    texto: "LIENZO " + editor.canvasLabel
+                                    texto: qsTr("LIENZO ") + editor.canvasLabel
                                     colorTexto: Theme.texto
                                     enabled: editor.hasSequence
                                     MouseArea {
@@ -567,7 +567,7 @@ Window {
                                     Ayuda {
                                         id: ayudaLienzo
                                         visible: zonaLienzo.containsMouse
-                                        text: "Cambiar el lienzo y los fps de la secuencia"
+                                        text: qsTr("Cambiar el lienzo y los fps de la secuencia")
                                     }
                                 }
                                 Text {
@@ -591,7 +591,7 @@ Window {
 
                                     Text {
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        text: editor.hasSequence ? "Secuencia vacía" : "Sin secuencia abierta"
+                                        text: editor.hasSequence ? qsTr("Secuencia vacía") : qsTr("Sin secuencia abierta")
                                         color: Theme.texto
                                         font.pixelSize: Theme.tamTitulo
                                         font.bold: true
@@ -600,8 +600,8 @@ Window {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         horizontalAlignment: Text.AlignHCenter
                                         text: editor.hasSequence
-                                              ? "Importa medios" + Atajos.hints.importar + " y arrástralos a la línea de tiempo."
-                                              : "Abre una secuencia desde Medios o crea una nueva."
+                                              ? qsTr("Importa medios") + Atajos.hints.importar + qsTr(" y arrástralos a la línea de tiempo.")
+                                              : qsTr("Abre una secuencia desde Medios o crea una nueva.")
                                         color: Theme.textoSecundario
                                         font.pixelSize: Theme.tamTexto
                                     }
@@ -623,25 +623,25 @@ Window {
                                 opacity: enabled ? 1 : Theme.opacidadDesactivado
                                 spacing: 6
 
-                                BotonIcono { icono: "inicio"; ayuda: "Al inicio (Inicio)"; onPulsado: ventana.navegar(() => { editor.pause(); editor.seek(0) }) }
-                                BotonIcono { icono: "anterior"; ayuda: "Fotograma anterior (←) · Mayús+←: 10 atrás · ↑: corte anterior"; onPulsado: ventana.navegar(() => editor.step(-1)) }
+                                BotonIcono { icono: "inicio"; ayuda: qsTr("Al inicio (Inicio)"); onPulsado: ventana.navegar(() => { editor.pause(); editor.seek(0) }) }
+                                BotonIcono { icono: "anterior"; ayuda: qsTr("Fotograma anterior (←) · Mayús+←: 10 atrás · ↑: corte anterior"); onPulsado: ventana.navegar(() => editor.step(-1)) }
                                 BotonIcono {
                                     icono: editor.playing ? "pausa" : "reproducir"
-                                    ayuda: "Reproducir / pausa" + Atajos.hints.reproducir + " · atrás" + Atajos.hints.atras + ", pausa" + Atajos.hints.pausa + " y adelante" + Atajos.hints.adelante + " (otra vez: más rápido)"
+                                    ayuda: qsTr("Reproducir / pausa") + Atajos.hints.reproducir + qsTr(" · atrás") + Atajos.hints.atras + qsTr(", pausa") + Atajos.hints.pausa + qsTr(" y adelante") + Atajos.hints.adelante + qsTr(" (otra vez: más rápido)")
                                     acentuado: true
                                     implicitWidth: 52
                                     onPulsado: editor.togglePlay()
                                 }
-                                BotonIcono { icono: "siguiente"; ayuda: "Fotograma siguiente (→) · Mayús+→: 10 adelante · ↓: corte siguiente"; onPulsado: ventana.navegar(() => editor.step(1)) }
+                                BotonIcono { icono: "siguiente"; ayuda: qsTr("Fotograma siguiente (→) · Mayús+→: 10 adelante · ↓: corte siguiente"); onPulsado: ventana.navegar(() => editor.step(1)) }
                                 BotonIcono {
                                     icono: "final"
-                                    ayuda: "Al final (Fin)"
+                                    ayuda: qsTr("Al final (Fin)")
                                     onPulsado: ventana.navegar(() => { editor.pause(); editor.seek(editor.frameCount) })
                                 }
                                 Item { implicitWidth: 8 }
                                 BotonIcono {
                                     icono: editor.muted ? "silencio" : "sonido"
-                                    ayuda: editor.muted ? "Activar el sonido" : "Silenciar"
+                                    ayuda: editor.muted ? qsTr("Activar el sonido") : qsTr("Silenciar")
                                     onPulsado: editor.muted = !editor.muted
                                 }
                                 // Sin proyecto guardado no hay dónde crear los proxies: no se
@@ -649,26 +649,26 @@ Window {
                                 BotonIcono {
                                     icono: "proxy"
                                     texto: editor.useProxies && editor.proxiesAvailable && editor.proxiesTotal > 0
-                                           ? "Proxies " + editor.proxiesReady + "/" + editor.proxiesTotal
-                                           : "Proxies"
+                                           ? qsTr("Proxies ") + editor.proxiesReady + "/" + editor.proxiesTotal
+                                           : qsTr("Proxies")
                                     activo: editor.useProxies && editor.proxiesAvailable
                                     opacity: editor.proxiesAvailable ? 1 : 0.5
                                     ayuda: {
                                         if (!editor.proxiesAvailable)
-                                            return "Los proxies se guardan junto al archivo del proyecto: "
-                                                   + "guárdalo para poder usarlos (clic para guardar)"
+                                            return qsTr("Los proxies se guardan junto al archivo del proyecto: "
+                                                   + "guárdalo para poder usarlos (clic para guardar)")
                                         if (editor.proxiesTotal === 0)
-                                            return "Proxies: copias ligeras de los videos para que la vista "
-                                                   + "previa vaya fluida. Aún no hay videos en el proyecto"
-                                        const cuenta = editor.proxiesReady + " de " + editor.proxiesTotal
-                                                       + (editor.proxiesTotal === 1 ? " video tiene" : " videos tienen")
-                                                       + " proxy"
+                                            return qsTr("Proxies: copias ligeras de los videos para que la vista "
+                                                   + "previa vaya fluida. Aún no hay videos en el proyecto")
+                                        const cuenta = editor.proxiesReady + qsTr(" de ") + editor.proxiesTotal
+                                                       + (editor.proxiesTotal === 1 ? qsTr(" video tiene") : qsTr(" videos tienen"))
+                                                       + qsTr(" proxy")
                                         if (editor.useProxies)
-                                            return "Usando proxies en la vista previa (" + cuenta + "; "
+                                            return qsTr("Usando proxies en la vista previa (") + cuenta + qsTr("; "
                                                    + "los que faltan se están creando o usan el original). "
-                                                   + "La exportación usa siempre los originales"
-                                        return "Usar proxies: vista previa más fluida con VODs largos. "
-                                               + cuenta + "; al activarlos se crean los que falten"
+                                                   + "La exportación usa siempre los originales")
+                                        return qsTr("Usar proxies: vista previa más fluida con VODs largos. ")
+                                               + cuenta + qsTr("; al activarlos se crean los que falten")
                                     }
                                     onPulsado: {
                                         if (!editor.proxiesAvailable)
@@ -679,14 +679,14 @@ Window {
                                 }
                                 // Resolución de la vista previa: cada clic pasa a la siguiente.
                                 BotonIcono {
-                                    texto: editor.previewDivisor === 1 ? "Completa"
+                                    texto: editor.previewDivisor === 1 ? qsTr("Completa")
                                            : "1/" + editor.previewDivisor
                                     activo: editor.previewDivisor > 1
-                                    ayuda: "Resolución de la vista previa (clic para cambiarla): "
-                                           + (editor.previewDivisor === 1 ? "completa"
-                                              : editor.previewDivisor === 2 ? "la mitad" : "un cuarto")
-                                           + ". A menos resolución va más fluida en equipos modestos; "
-                                           + "no crea archivos y la exportación sale siempre completa"
+                                    ayuda: qsTr("Resolución de la vista previa (clic para cambiarla): ")
+                                           + (editor.previewDivisor === 1 ? qsTr("completa")
+                                              : editor.previewDivisor === 2 ? qsTr("la mitad") : qsTr("un cuarto"))
+                                           + qsTr(". A menos resolución va más fluida en equipos modestos; "
+                                           + "no crea archivos y la exportación sale siempre completa")
                                     onPulsado: editor.previewDivisor = editor.previewDivisor === 1 ? 2
                                                : editor.previewDivisor === 2 ? 4 : 1
                                 }
@@ -761,10 +761,10 @@ Window {
             Text {
                 Layout.fillWidth: true
                 readonly property string error: editor.errorString
-                text: error.length > 0 ? "Aviso: " + error
-                      : editor.fileBusy ? "Leyendo o guardando el proyecto…"
-                      : editor.importing ? "Importando…"
-                      : editor.busy ? "Cargando…" : "Listo"
+                text: error.length > 0 ? qsTr("Aviso: ") + error
+                      : editor.fileBusy ? qsTr("Leyendo o guardando el proyecto…")
+                      : editor.importing ? qsTr("Importando…")
+                      : editor.busy ? qsTr("Cargando…") : qsTr("Listo")
                 color: error.length > 0 ? Theme.aviso : Theme.textoSecundario
                 font.pixelSize: Theme.tamTextoPequeno
                 elide: Text.ElideRight
@@ -780,7 +780,7 @@ Window {
             BotonIcono {
                 visible: editor.proxyStatus.length > 0
                 icono: "cerrar"
-                ayuda: "Cancelar los proxies pendientes"
+                ayuda: qsTr("Cancelar los proxies pendientes")
                 implicitWidth: 28
                 implicitHeight: 26
                 onPulsado: editor.cancelProxies()
@@ -791,7 +791,7 @@ Window {
                 visible: editor.exportMessage.length > 0 && !ventana.enExportar
                 Layout.maximumWidth: 520
                 text: editor.exportMessage
-                color: editor.exportMessage.startsWith("No se") ? Theme.aviso : Theme.textoSecundario
+                color: editor.exportFailed ? Theme.aviso : Theme.textoSecundario
                 font.pixelSize: Theme.tamTextoPequeno
                 elide: Text.ElideMiddle
             }
@@ -811,14 +811,14 @@ Window {
             BotonIcono {
                 visible: editor.exporting && !ventana.enExportar
                 icono: "cerrar"
-                texto: "Cancelar"
+                texto: qsTr("Cancelar")
                 onPulsado: editor.cancelExport()
             }
             BotonIcono {
                 visible: !ventana.enExportar
                 icono: "exportar"
-                texto: "Exportar rápido"
-                ayuda: "La secuencia entera con los últimos ajustes de Exportar" + Atajos.hints.exportarRapido
+                texto: qsTr("Exportar rápido")
+                ayuda: qsTr("La secuencia entera con los últimos ajustes de Exportar") + Atajos.hints.exportarRapido
                 acentuado: true
                 implicitHeight: 36
                 implicitWidth: 160
@@ -906,7 +906,7 @@ Window {
             Text {
                 id: aviso
                 anchors.centerIn: parent
-                text: "Dibuja un recuadro sobre lo que quieres seguir · Esc: cancelar"
+                text: qsTr("Dibuja un recuadro sobre lo que quieres seguir · Esc: cancelar")
                 color: Theme.texto
                 font.pixelSize: Theme.tamTextoPequeno
             }
@@ -1046,7 +1046,7 @@ Window {
             onReleased: {
                 if (marco.modo === "mover") {
                     if (movido)
-                        editor.setClipTransform(marco.sel.video, {}, "Mover en el visor")
+                        editor.setClipTransform(marco.sel.video, {}, qsTr("Mover en el visor"))
                     else
                         editor.endPreview()
                 }
@@ -1151,7 +1151,7 @@ Window {
                     }
                     onReleased: {
                         if (movido)
-                            editor.setClipTransform(marco.sel.video, {}, "Girar en el visor")
+                            editor.setClipTransform(marco.sel.video, {}, qsTr("Girar en el visor"))
                         else
                             editor.endPreview()
                         marco.modo = ""
@@ -1207,7 +1207,7 @@ Window {
                         }
                         onReleased: {
                             if (movido)
-                                editor.setClipTransform(marco.sel.video, {}, "Escalar en el visor")
+                                editor.setClipTransform(marco.sel.video, {}, qsTr("Escalar en el visor"))
                             else
                                 editor.endPreview()
                             marco.modo = ""

@@ -32,18 +32,18 @@ Popup {
             ColumnLayout {
                 spacing: 1
                 Text {
-                    text: "SharkCut"
+                    text: qsTr("SharkCut")
                     color: Theme.texto
                     font.pixelSize: Theme.tamNombreApp
                     font.bold: true
                 }
                 Text {
-                    text: "Versión " + AppInfo.appVersion
+                    text: qsTr("Versión ") + AppInfo.appVersion
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                 }
                 Text {
-                    text: "© 2026 KyoSumiVT"
+                    text: qsTr("© 2026 KyoSumiVT")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -53,7 +53,7 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Editor de video para creadores, pensado para VODs largos y shorts."
+            text: qsTr("Editor de video para creadores, pensado para VODs largos y shorts.")
             color: Theme.texto
             font.pixelSize: Theme.tamTexto
         }
@@ -74,7 +74,7 @@ Popup {
 
         Text {
             Layout.topMargin: 4
-            text: "HECHO CON"
+            text: qsTr("HECHO CON")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
             font.letterSpacing: 0.6
@@ -94,13 +94,13 @@ Popup {
                 spacing: 5
                 Repeater {
                     model: [
-                        { nombre: "FFmpeg", licencia: "GPL 3.0 (incluye x264 y x265)",
+                        { nombre: "FFmpeg", licencia: qsTr("GPL 3.0 (incluye x264 y x265)"),
                           enlace: "https://ffmpeg.org" },
                         { nombre: "Qt " + AppInfo.qtVersion, licencia: "LGPL 3.0",
                           enlace: "https://www.qt.io" },
                         { nombre: "whisper.cpp", licencia: "MIT",
                           enlace: "https://github.com/ggml-org/whisper.cpp" },
-                        { nombre: "miniaudio", licencia: "Dominio público (Unlicense) o MIT-0",
+                        { nombre: "miniaudio", licencia: qsTr("Dominio público (Unlicense) o MIT-0"),
                           enlace: "https://miniaud.io" },
                         { nombre: "nlohmann/json", licencia: "MIT",
                           enlace: "https://github.com/nlohmann/json" }
@@ -133,7 +133,7 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Los textos de cada licencia van en la carpeta «licenses» de la instalación."
+            text: qsTr("Los textos de cada licencia van en la carpeta «licenses» de la instalación.")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -143,21 +143,21 @@ Popup {
             Layout.topMargin: 6
             spacing: 8
             Boton {
-                texto: "Código"
+                texto: qsTr("Código")
                 onPulsado: Qt.openUrlExternally(dialogo.repositorio)
             }
             Boton {
-                texto: "Licencias"
+                texto: qsTr("Licencias")
                 onPulsado: Qt.openUrlExternally(dialogo.repositorio
                                                 + "/blob/main/licenses/LEEME.md")
             }
             Boton {
-                texto: "Privacidad"
+                texto: qsTr("Privacidad")
                 onPulsado: Qt.openUrlExternally("https://kyosharkcode.github.io/SharkCut/privacidad.html")
             }
             Item { Layout.fillWidth: true }
             Boton {
-                texto: "Cerrar"
+                texto: qsTr("Cerrar")
                 onPulsado: dialogo.close()
             }
         }

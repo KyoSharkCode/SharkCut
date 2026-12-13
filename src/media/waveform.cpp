@@ -1,5 +1,6 @@
 #include "media/waveform.h"
 
+#include "core/i18n.h"
 #include "media/audio_decoder.h"
 #include "media/media_error.h"
 #include "media/media_info.h"
@@ -130,7 +131,7 @@ PartResult computePart(const std::string& path, int audioStream, std::int64_t fi
     std::size_t inBlock = 0;
     while (remaining > 0) {
         if (cancel && cancel->load(std::memory_order_relaxed)) {
-            throw MediaError("Cancelado");
+            throw MediaError(trText("Media", "Cancelado"));
         }
         const auto wanted = static_cast<std::size_t>(std::min<std::int64_t>(
             remaining, static_cast<std::int64_t>(kChunkBlocks * Waveform::kBlockSamples)));

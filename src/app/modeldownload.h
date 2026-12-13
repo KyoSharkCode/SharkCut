@@ -24,7 +24,7 @@ class ModelDownload : public QObject {
     Q_OBJECT
 public:
     ModelDownload(QUrl url, QString target, qint64 size, QByteArray sha256Hex,
-                  QString what = QStringLiteral("el modelo"));
+                  QString what = tr("el modelo"));
 
     void start();
     void cancel();

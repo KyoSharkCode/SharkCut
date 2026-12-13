@@ -76,7 +76,7 @@ void Editor::beginAnchorPick(qint64 clipId, qint64 targetId) {
     }
     m_anchorPickClip = static_cast<ObjectId>(clipId);
     m_anchorPickTarget = static_cast<ObjectId>(targetId);
-    m_anchorMessage.clear();
+    m_anchorMessage = nullptr;
     emit anchorChanged();
 }
 
@@ -118,8 +118,9 @@ void Editor::startAnchor(double left, double top, double width, double height) {
     const std::int64_t from = m_currentFrame;
     const std::int64_t to = std::min(clip->end(), target->end()) - 1;
     if (from < clip->start || from < target->start || from > to) {
-        m_anchorMessage =
-            QStringLiteral("Pon el cabezal donde se ven los dos clips para marcar la zona");
+        m_anchorMessage = [] {
+            return tr("Pon el cabezal donde se ven los dos clips para marcar la zona");
+        };
         emit anchorChanged();
         return;
     }
@@ -144,8 +145,10 @@ void Editor::startAnchor(double left, double top, double width, double height) {
     u1 = std::clamp(u1, 0.0, 1.0);
     v1 = std::clamp(v1, 0.0, 1.0);
     if ((u1 - u0) * item->width < 8.0 || (v1 - v0) * item->height < 8.0) {
-        m_anchorMessage = QStringLiteral("El recuadro es demasiado pequeño o queda fuera del "
-                                         "clip seguido: márcalo sobre él");
+        m_anchorMessage = [] {
+            return tr("El recuadro es demasiado pequeño o queda fuera del clip seguido: márcalo "
+                      "sobre él");
+        };
         emit anchorChanged();
         return;
     }
@@ -165,7 +168,7 @@ void Editor::startAnchor(double left, double top, double width, double height) {
     job->box = {u0, v0, u1 - u0, v1 - v0};
     m_anchor = job;
     m_anchorProgress = 0.0;
-    m_anchorMessage = QStringLiteral("Siguiendo la zona…");
+    m_anchorMessage = [] { return tr("Siguiendo la zona…"); };
     emit anchorChanged();
     qInfo("Anclaje: seguir %s de %lld a %lld", job->path.c_str(), static_cast<long long>(from),
           static_cast<long long>(to));
@@ -191,8 +194,9 @@ void Editor::startAnchor(double left, double top, double width, double height) {
                             [self, job, p, percent] {
                                 if (self && self->m_anchor == job) {
                                     self->m_anchorProgress = p;
-                                    self->m_anchorMessage =
-                                        QStringLiteral("Siguiendo la zona… %1 %").arg(percent);
+                                    self->m_anchorMessage = [percent] {
+                                        return tr("Siguiendo la zona… %1 %").arg(percent);
+                                    };
                                     emit self->anchorChanged();
                                 }
                             },
@@ -232,18 +236,20 @@ void Editor::finishAnchor(const std::shared_ptr<AnchorJob>& job) {
     qInfo("Anclaje: %zu fotogramas seguidos%s", job->samples.size(),
           job->error.isEmpty() ? "" : ", con error");
     if (!job->error.isEmpty() || job->samples.size() < 2) {
-        m_anchorMessage =
-            job->error.isEmpty()
-                ? QStringLiteral("No se pudo seguir la zona: prueba con un recuadro sobre algo "
-                                 "con más detalle (bordes, dibujo, contraste)")
-                : QStringLiteral("No se pudo seguir la zona: %1").arg(job->error);
+        const QString error = job->error;
+        m_anchorMessage = [error] {
+            return error.isEmpty()
+                       ? tr("No se pudo seguir la zona: prueba con un recuadro sobre algo con más "
+                            "detalle (bordes, dibujo, contraste)")
+                       : tr("No se pudo seguir la zona: %1").arg(error);
+        };
         emit anchorChanged();
         return;
     }
     const auto change = [job](Project& p) {
         return sharkcut::anchorClip(p, job->clip, job->target, job->samples);
     };
-    const QString label = QStringLiteral("Anclar al movimiento");
+    const QString label = tr("Anclar al movimiento");
     if (m_activeProject == job->project && activeSequenceId() == job->sequence) {
         edit(label, change);
     } else if (OpenProject* open = findProject(job->project)) {
@@ -258,14 +264,15 @@ void Editor::finishAnchor(const std::shared_ptr<AnchorJob>& job) {
         sharkcut::formatTimecode(job->samples.front().frame, job->sequenceRate));
     const QString end =
         QString::fromStdString(sharkcut::formatTimecode(lastFrame, job->sequenceRate));
-    m_anchorMessage =
-        lastFrame < job->to
-            ? QStringLiteral("La zona se perdió en %1: el clip la sigue de %2 a %1. Desde ahí "
-                             "puedes marcarla otra vez.")
-                  .arg(end, start)
-            : QStringLiteral("Anclado: sigue la zona de %1 a %2. Los keyframes de posición se "
-                             "pueden corregir a mano.")
-                  .arg(start, end);
+    const bool lost = lastFrame < job->to;
+    m_anchorMessage = [lost, start, end] {
+        return lost ? tr("La zona se perdió en %1: el clip la sigue de %2 a %1. Desde ahí puedes "
+                         "marcarla otra vez.")
+                          .arg(end, start)
+                    : tr("Anclado: sigue la zona de %1 a %2. Los keyframes de posición se pueden "
+                         "corregir a mano.")
+                          .arg(start, end);
+    };
     emit anchorChanged();
 }
 
@@ -274,7 +281,7 @@ void Editor::cancelAnchor() {
         *m_anchor->cancelled = true;
         m_anchor.reset();
         m_anchorProgress = 0.0;
-        m_anchorMessage.clear();
+        m_anchorMessage = nullptr;
         emit anchorChanged();
     }
 }

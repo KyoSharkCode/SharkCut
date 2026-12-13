@@ -1,5 +1,6 @@
 #include "editor.h"
 
+#include "language.h"
 #include "logging.h"
 
 #include "audio/audio_output.h"
@@ -91,16 +92,19 @@ int variantIndex(sharkcut::TransitionVariant variant) {
     return 0;
 }
 
+// A name from one of the core's tables (transitions, sounds, curves), in the language of
+// the interface: the core marks them with QT_TRANSLATE_NOOP in `context`.
+QString tableName(const char* context, std::string_view name) {
+    return QCoreApplication::translate(context, std::string(name).c_str());
+}
+
 // Nombre de una transición con su variante si es de entrada o de salida ("Fade to Black ·
 // Entrada").
 QString transitionLabel(const sharkcut::TransitionParams& params) {
-    QString name = QString::fromUtf8(sharkcut::transitionInfo(params.type).name.data(),
-                                     static_cast<qsizetype>(
-                                         sharkcut::transitionInfo(params.type).name.size()));
+    QString name = tableName("Transiciones", sharkcut::transitionInfo(params.type).name);
     if (params.variant != sharkcut::TransitionVariant::Cut && sharkcut::hasVariants(params.type)) {
-        const std::string_view variant = sharkcut::transitionVariantInfo(params.variant).name;
         name += QStringLiteral(" · ") +
-                QString::fromUtf8(variant.data(), static_cast<qsizetype>(variant.size()));
+                tableName("Transiciones", sharkcut::transitionVariantInfo(params.variant).name);
     }
     return name;
 }
@@ -177,7 +181,7 @@ QString textClipName(const sharkcut::TextClip& text) {
             return line.trimmed();
         }
     }
-    return QStringLiteral("Texto");
+    return Editor::tr("Texto");
 }
 
 QString soundFolder() {
@@ -196,8 +200,9 @@ void fileNewResources(sharkcut::Document& document, ObjectId firstNew) {
         }
     }
     if (!added.empty()) {
-        sharkcut::moveToFolder(document, added,
-                               sharkcut::resourceFolder(document, "Recursos de SharkCut"));
+        sharkcut::moveToFolder(
+            document, added,
+            sharkcut::resourceFolder(document, Editor::tr("Recursos de SharkCut").toStdString()));
     }
 }
 
@@ -367,7 +372,8 @@ QVariantMap transformToMap(const sharkcut::ClipTransform& t) {
 Editor::Editor(QObject* parent) : CompositionSource(parent) {
     m_audioOutput = createAudioOutput(nullptr);
     // Siempre hay un proyecto abierto: al empezar, uno nuevo con una secuencia.
-    OpenProject& first = addProject(newDocument("Secuencia 1", 0, 0, 0), {}, {});
+    OpenProject& first =
+        addProject(newDocument(tr("Secuencia %1").arg(1).toStdString(), 0, 0, 0), {}, {});
     m_activeProject = first.uid;
     m_tabs.push_back({first.uid, first.history.state().sequences.front().id, 0});
     m_selectedClipTimer.setSingleShot(true);
@@ -415,6 +421,27 @@ Editor::Editor(QObject* parent) : CompositionSource(parent) {
     scanRecovery();
     connect(this, &Editor::selectionChanged, this, &Editor::selectedClipChanged);
     connect(this, &Editor::projectChanged, this, &Editor::selectedClipChanged);
+    connect(&Language::instance(), &Language::changed, this, &Editor::retranslate);
+}
+
+void Editor::retranslate() {
+    // Every property whose text is built here is announced again, so QML reads it in the
+    // new language. Labels already in the undo history keep the language they were made in.
+    emit languageChanged();  // catalogs of transitions, curves and sounds
+    emit projectChanged();   // tracks, transitions, clips, undo/redo, sequence description…
+    emit projectsChanged();  // projects and tabs (default names)
+    emit selectionChanged(); // selection description
+    emit proxiesChanged();   // proxy status
+    emit hardwareInfoChanged();
+    emit captionPresetsChanged();
+    emit clipPresetsChanged();
+    emit anchorChanged();
+    emit transcriptionChanged();
+    emit exportChanged();
+    emit errorStringChanged();
+    // Dates written with the month names of the language (read again in the background).
+    refreshRecentProjects();
+    scanRecovery();
 }
 
 Editor::~Editor() {
@@ -488,13 +515,13 @@ QVariantList Editor::mediaItems() const {
             solid ? QStringLiteral("#%1").arg(solid->color, 6, 16, QLatin1Char('0')).toUpper()
                   : QString();
         entry[QStringLiteral("details")] =
-            solid ? QStringLiteral("Color sólido · %1×%2").arg(item.width).arg(item.height)
-            : item.still    ? QStringLiteral("Imagen · %1×%2").arg(item.width).arg(item.height)
+            solid           ? tr("Color sólido · %1×%2").arg(item.width).arg(item.height)
+            : item.still    ? tr("Imagen · %1×%2").arg(item.width).arg(item.height)
             : item.hasVideo ? QStringLiteral("%1×%2 · %3 fps")
                                   .arg(item.width)
                                   .arg(item.height)
                                   .arg(fpsText(item.frameRate))
-                            : QStringLiteral("Solo audio");
+                            : tr("Solo audio");
         list.append(entry);
     }
     return list;
@@ -976,10 +1003,9 @@ QString Editor::proxyStatus() const {
     if (pending == 0) {
         return {};
     }
-    return QStringLiteral("Creando proxies… %1 pendiente%2 · %3 %")
-        .arg(pending)
-        .arg(pending == 1 ? QString() : QStringLiteral("s"))
-        .arg(std::lround(m_proxies.totalProgress() * 100));
+    const long percent = std::lround(m_proxies.totalProgress() * 100);
+    return pending == 1 ? tr("Creando proxies… %1 pendiente · %2 %").arg(pending).arg(percent)
+                        : tr("Creando proxies… %1 pendientes · %2 %").arg(pending).arg(percent);
 }
 
 void Editor::createProxies(const QVariantList& mediaIds) {
@@ -1179,15 +1205,13 @@ QString Editor::projectDescription() const {
 }
 
 QString Editor::undoText() const {
-    return canUndo() ? QStringLiteral("Deshacer: %1")
-                           .arg(QString::fromStdString(current().history.undoLabel()))
-                     : QStringLiteral("Deshacer");
+    return canUndo() ? tr("Deshacer: %1").arg(QString::fromStdString(current().history.undoLabel()))
+                     : tr("Deshacer");
 }
 
 QString Editor::redoText() const {
-    return canRedo() ? QStringLiteral("Rehacer: %1")
-                           .arg(QString::fromStdString(current().history.redoLabel()))
-                     : QStringLiteral("Rehacer");
+    return canRedo() ? tr("Rehacer: %1").arg(QString::fromStdString(current().history.redoLabel()))
+                     : tr("Rehacer");
 }
 
 QVariantList Editor::selection() const {
@@ -1209,14 +1233,15 @@ QString Editor::selectionDescription() const {
         group.size() == 1 || (group.size() == 2 && first->link != 0 &&
                               std::find(group.begin(), group.end(), first->link) != group.end());
     if (!single) {
-        return QStringLiteral("%1 clips").arg(group.size());
+        return tr("%1 clips").arg(group.size());
     }
     const MediaItem* item = p.findMedia(first->media);
     const auto tc = [this](std::int64_t frame) { return timecodeFor(frame); };
     const QString name =
-        first->isEffect() ? QStringLiteral("Transición %1")
-                                .arg(fromView(sharkcut::transitionInfo(first->effect->type).name))
-        : first->isText() ? QStringLiteral("Texto «%1»").arg(textClipName(*first->text))
+        first->isEffect() ? tr("Transición %1")
+                                .arg(tableName("Transiciones",
+                                               sharkcut::transitionInfo(first->effect->type).name))
+        : first->isText() ? tr("Texto «%1»").arg(textClipName(*first->text))
         : item            ? QString::fromStdString(item->name)
                           : QStringLiteral("?");
     return QStringLiteral("%1\n%2 → %3 · %4")
@@ -1364,7 +1389,7 @@ QString Editor::nameOf(const OpenProject& project) const {
     if (!project.path.isEmpty()) {
         return QFileInfo(project.path).completeBaseName();
     }
-    return project.newName.isEmpty() ? QStringLiteral("Sin título") : project.newName;
+    return project.newName.isEmpty() ? tr("Sin título") : project.newName;
 }
 
 Editor::OpenProject& Editor::addProject(sharkcut::Document document, QString path,
@@ -1561,7 +1586,8 @@ void Editor::closeProject(qint64 uid) {
     removeRecovery(findProject(id)->recoveryKey); // se cerró a propósito
     std::erase_if(m_projects, [id](const auto& p) { return p->uid == id; });
     if (m_projects.empty()) {
-        OpenProject& fresh = addProject(newDocument("Secuencia 1", 0, 0, 0), {}, {});
+        OpenProject& fresh =
+            addProject(newDocument(tr("Secuencia %1").arg(1).toStdString(), 0, 0, 0), {}, {});
         m_tabs.push_back({fresh.uid, fresh.history.state().sequences.front().id, 0});
     }
     int tab = -1;
@@ -1666,9 +1692,9 @@ void Editor::newSequence(const QString& name, int width, int height, int fps, in
     }
     const std::string sequenceName =
         name.trimmed().isEmpty()
-            ? QStringLiteral("Secuencia %1").arg(document().sequences.size() + 1).toStdString()
+            ? tr("Secuencia %1").arg(document().sequences.size() + 1).toStdString()
             : name.trimmed().toStdString();
-    editDocument(QStringLiteral("Nueva secuencia"), [&](sharkcut::Document& d) {
+    editDocument(tr("Nueva secuencia"), [&](sharkcut::Document& d) {
         created = sharkcut::addSequence(d, sequenceName, settings);
         return created != 0;
     });
@@ -1698,18 +1724,17 @@ void Editor::editSequence(const QString& name, int width, int height, int fpsNum
     const sharkcut::FrameRate old = project().settings.frameRate;
     const std::int64_t frame =
         sharkcut::rescale(m_currentFrame, old.frameDuration(), rate.frameDuration());
-    const bool changed =
-        editDocument(QStringLiteral("Ajustes de la secuencia"), [&](sharkcut::Document& d) {
-            const sharkcut::Sequence* s = d.sequence(id);
-            bool any = s && !newName.empty() && s->name != newName &&
-                       sharkcut::renameSequence(d, id, newName);
-            sharkcut::Project view = d.view(id);
-            if (sharkcut::setSequenceSettings(view, width, height, rate)) {
-                d.store(id, view);
-                any = true;
-            }
-            return any;
-        });
+    const bool changed = editDocument(tr("Ajustes de la secuencia"), [&](sharkcut::Document& d) {
+        const sharkcut::Sequence* s = d.sequence(id);
+        bool any =
+            s && !newName.empty() && s->name != newName && sharkcut::renameSequence(d, id, newName);
+        sharkcut::Project view = d.view(id);
+        if (sharkcut::setSequenceSettings(view, width, height, rate)) {
+            d.store(id, view);
+            any = true;
+        }
+        return any;
+    });
     if (changed) {
         seek(frame);
     }
@@ -1773,7 +1798,7 @@ void Editor::removeSequencePreset(const QString& name) {
 
 void Editor::renameSequence(qint64 sequenceId, const QString& name) {
     const std::string text = name.trimmed().toStdString();
-    editDocument(QStringLiteral("Renombrar secuencia"), [&](sharkcut::Document& d) {
+    editDocument(tr("Renombrar secuencia"), [&](sharkcut::Document& d) {
         return sharkcut::renameSequence(d, static_cast<ObjectId>(sequenceId), text);
     });
 }
@@ -1783,8 +1808,9 @@ void Editor::duplicateSequence(qint64 sequenceId, bool vertical) {
     if (!original) {
         return;
     }
+    const QString originalName = QString::fromStdString(original->name);
     const std::string name =
-        original->name + (vertical ? std::string(" (vertical)") : std::string(" (copia)"));
+        (vertical ? tr("%1 (vertical)") : tr("%1 (copia)")).arg(originalName).toStdString();
     std::optional<std::pair<int, int>> canvas;
     if (vertical) {
         // El lado corto del lienzo original pasa a ser el ancho (1920×1080 → 1080×1920).
@@ -1792,13 +1818,12 @@ void Editor::duplicateSequence(qint64 sequenceId, bool vertical) {
         canvas = std::pair{shortSide, shortSide * 16 / 9};
     }
     ObjectId created = 0;
-    editDocument(
-        vertical ? QStringLiteral("Duplicar como vertical") : QStringLiteral("Duplicar secuencia"),
-        [&](sharkcut::Document& d) {
-            created =
-                sharkcut::duplicateSequence(d, static_cast<ObjectId>(sequenceId), name, canvas);
-            return created != 0;
-        });
+    editDocument(vertical ? tr("Duplicar como vertical") : tr("Duplicar secuencia"),
+                 [&](sharkcut::Document& d) {
+                     created = sharkcut::duplicateSequence(d, static_cast<ObjectId>(sequenceId),
+                                                           name, canvas);
+                     return created != 0;
+                 });
     if (created != 0) {
         openSequence(static_cast<qint64>(created));
     }
@@ -1806,9 +1831,9 @@ void Editor::duplicateSequence(qint64 sequenceId, bool vertical) {
 
 void Editor::removeSequence(qint64 sequenceId) {
     const auto id = static_cast<ObjectId>(sequenceId);
-    if (!editDocument(QStringLiteral("Quitar secuencia"),
+    if (!editDocument(tr("Quitar secuencia"),
                       [id](sharkcut::Document& d) { return sharkcut::removeSequence(d, id); })) {
-        setError(QStringLiteral("Un proyecto necesita al menos una secuencia"));
+        setError([] { return tr("Un proyecto necesita al menos una secuencia"); });
         return;
     }
     // Sus pestañas se cierran (quitarla se puede deshacer; la pestaña se vuelve a abrir
@@ -1819,17 +1844,19 @@ void Editor::removeSequence(qint64 sequenceId) {
 
 void Editor::newFolder(const QString& name) {
     const std::string text =
-        name.trimmed().isEmpty() ? std::string("Carpeta nueva") : name.trimmed().toStdString();
-    editDocument(QStringLiteral("Nueva carpeta"),
+        name.trimmed().isEmpty() ? tr("Carpeta nueva").toStdString() : name.trimmed().toStdString();
+    editDocument(tr("Nueva carpeta"),
                  [&text](sharkcut::Document& d) { return sharkcut::addFolder(d, text) != 0; });
 }
 
 namespace {
 
 // Nombre de un color sólido en la biblioteca (sigue al color mientras no se cambie a mano).
-std::string solidColorName(std::uint32_t color) {
-    return (QStringLiteral("Color #") +
-            QStringLiteral("%1").arg(color, 6, 16, QLatin1Char('0')).toUpper())
+// `translated` false: the name in Spanish, as it was given before the app had languages.
+std::string solidColorName(std::uint32_t color, bool translated = true) {
+    const QString hex = QStringLiteral("%1").arg(color, 6, 16, QLatin1Char('0')).toUpper();
+    return (translated ? Editor::tr("Color #%1") : QStringLiteral("Color #%1"))
+        .arg(hex)
         .toStdString();
 }
 
@@ -1853,7 +1880,7 @@ qint64 Editor::addSolidColor(const QString& color, qint64 folderId) {
     const sharkcut::SolidColor solid{*rgb, settings.width, settings.height};
     const auto durationUs = static_cast<std::int64_t>(std::llround(stillSeconds() * 1e6));
     ObjectId created = 0;
-    editDocument(QStringLiteral("Nuevo color sólido"), [&](sharkcut::Document& d) {
+    editDocument(tr("Nuevo color sólido"), [&](sharkcut::Document& d) {
         created = sharkcut::addSolidColor(d, solid, solidColorName(*rgb), durationUs,
                                           settings.frameRate, static_cast<ObjectId>(folderId));
         return created != 0;
@@ -1867,10 +1894,12 @@ void Editor::setSolidColor(qint64 mediaId, const QString& color) {
         return;
     }
     const auto id = static_cast<ObjectId>(mediaId);
-    editDocument(QStringLiteral("Cambiar el color sólido"), [&](sharkcut::Document& d) {
+    editDocument(tr("Cambiar el color sólido"), [&](sharkcut::Document& d) {
         for (MediaItem& item : d.media) {
             const std::optional<sharkcut::SolidColor> old = sharkcut::solidColorOf(item.path);
-            if (item.id == id && old && item.name == solidColorName(old->color)) {
+            if (item.id == id && old &&
+                (item.name == solidColorName(old->color) ||
+                 item.name == solidColorName(old->color, false))) {
                 item.name = solidColorName(*rgb);
             }
         }
@@ -1880,13 +1909,13 @@ void Editor::setSolidColor(qint64 mediaId, const QString& color) {
 
 void Editor::renameFolder(qint64 folderId, const QString& name) {
     const std::string text = name.trimmed().toStdString();
-    editDocument(QStringLiteral("Renombrar carpeta"), [&](sharkcut::Document& d) {
+    editDocument(tr("Renombrar carpeta"), [&](sharkcut::Document& d) {
         return sharkcut::renameFolder(d, static_cast<ObjectId>(folderId), text);
     });
 }
 
 void Editor::removeFolder(qint64 folderId) {
-    editDocument(QStringLiteral("Quitar carpeta"), [folderId](sharkcut::Document& d) {
+    editDocument(tr("Quitar carpeta"), [folderId](sharkcut::Document& d) {
         return sharkcut::removeFolder(d, static_cast<ObjectId>(folderId));
     });
 }
@@ -1896,7 +1925,7 @@ void Editor::moveToFolder(const QVariantList& items, qint64 folderId) {
     for (const QVariant& item : items) {
         ids.push_back(static_cast<ObjectId>(item.toLongLong()));
     }
-    editDocument(QStringLiteral("Mover a la carpeta"), [&](sharkcut::Document& d) {
+    editDocument(tr("Mover a la carpeta"), [&](sharkcut::Document& d) {
         return sharkcut::moveToFolder(d, ids, static_cast<ObjectId>(folderId));
     });
 }
@@ -1952,13 +1981,14 @@ void Editor::newProject(const QString& name, int width, int height, int fps, int
     pause();
     dropUntouchedProject();
     const QString trimmed = name.trimmed();
-    OpenProject& project = addProject(
-        newDocument(trimmed.isEmpty() ? std::string("Secuencia 1") : trimmed.toStdString(), width,
-                    height, fps, fpsDen),
-        {}, trimmed);
+    OpenProject& project =
+        addProject(newDocument(trimmed.isEmpty() ? tr("Secuencia %1").arg(1).toStdString()
+                                                 : trimmed.toStdString(),
+                               width, height, fps, fpsDen),
+                   {}, trimmed);
     m_activeProject = project.uid;
     m_tabs.push_back({project.uid, project.history.state().sequences.front().id, 0});
-    setError({});
+    setError(QString());
     switchTo(static_cast<int>(m_tabs.size()) - 1);
 }
 
@@ -2045,7 +2075,7 @@ void Editor::finishOpen(const std::shared_ptr<sharkcut::LoadedDocument>& loaded,
                         const QString& recoveryKey, const QString& recoveredName) {
     setFileBusy(false);
     if (!error.isEmpty()) {
-        setError(QStringLiteral("No se pudo abrir el proyecto: %1").arg(error));
+        setError([error] { return tr("No se pudo abrir el proyecto: %1").arg(error); });
         emit opened(false);
         return;
     }
@@ -2072,9 +2102,13 @@ void Editor::finishOpen(const std::shared_ptr<sharkcut::LoadedDocument>& loaded,
             active = static_cast<int>(m_tabs.size()) - 1;
         }
     }
-    setError(missing.isEmpty() ? QString()
-                               : QStringLiteral("No se encuentran estos medios: %1")
-                                     .arg(missing.join(QStringLiteral(", "))));
+    if (missing.isEmpty()) {
+        setError(QString());
+    } else {
+        setError([missing] {
+            return tr("No se encuentran estos medios: %1").arg(missing.join(QStringLiteral(", ")));
+        });
+    }
     if (m_activeTab >= 0) {
         m_tabs[static_cast<std::size_t>(m_activeTab)].frame = m_currentFrame;
     }
@@ -2232,7 +2266,8 @@ void Editor::recoverProject(const QString& key) {
         try {
             QFile in(file);
             if (!in.open(QIODevice::ReadOnly)) {
-                throw std::runtime_error("no se puede leer la copia de recuperación");
+                throw std::runtime_error(
+                    tr("no se puede leer la copia de recuperación").toStdString());
             }
             const QByteArray text = in.readAll();
             const QString reference = path.isEmpty() ? file : path;
@@ -2371,7 +2406,7 @@ void Editor::exportSequence(const QVariantMap& options) {
     const auto id = static_cast<ObjectId>(options.value(QStringLiteral("sequence")).toLongLong());
     const ObjectId sequence = id != 0 ? id : activeSequenceId();
     if (!document().sequence(sequence)) {
-        setError(QStringLiteral("No hay ninguna secuencia que exportar"));
+        setError([] { return tr("No hay ninguna secuencia que exportar"); });
         return;
     }
     QVariantMap settings = completeExportSettings(m_exportSettings);
@@ -2419,7 +2454,7 @@ void Editor::startExport(const Project& sequence, const QVariantMap& settings,
                          const QString& folder, const QString& name, qint64 rangeStart,
                          qint64 rangeEnd) {
     if (m_exporter || sequence.length() <= 0) {
-        setError(QStringLiteral("La secuencia está vacía: no hay nada que exportar"));
+        setError([] { return tr("La secuencia está vacía: no hay nada que exportar"); });
         return;
     }
     QString path = QDir(folder).filePath(name);
@@ -2478,36 +2513,44 @@ void Editor::startExport(const Project& sequence, const QVariantMap& settings,
     callbacks.progress = [post](std::int64_t done, std::int64_t total) {
         post([done, total](Editor& editor) {
             editor.m_exportProgress = static_cast<double>(done) / static_cast<double>(total);
-            editor.m_exportMessage =
-                QStringLiteral("Exportando… %1 / %2 fotogramas").arg(done).arg(total);
+            editor.m_exportMessage = [done, total] {
+                return tr("Exportando… %1 / %2 fotogramas").arg(done).arg(total);
+            };
             emit editor.exportChanged();
         });
     };
     callbacks.finished = [post, timer](bool ok, const std::string& message,
                                        const std::string& encoder, const std::string& written) {
         const QString text = QString::fromStdString(message);
-        QString codecName = QString::fromStdString(encoder);
-        if (sharkcut::isSoftwareEncoder(encoder)) {
-            codecName += QStringLiteral(" (por software: la GPU no estaba disponible)");
-        }
+        const QString encoderName = QString::fromStdString(encoder);
+        const bool software = sharkcut::isSoftwareEncoder(encoder);
         const QString file = QString::fromStdString(written);
         const double seconds = static_cast<double>(timer->elapsed()) / 1000.0;
-        post([ok, text, codecName, file, seconds](Editor& editor) {
+        post([ok, text, encoderName, software, file, seconds](Editor& editor) {
             editor.m_exporter.reset(); // el hilo ya terminó
             editor.m_exportProgress = ok ? 1.0 : 0.0;
             if (ok) {
                 editor.m_lastExportPath = file;
             }
-            editor.m_exportMessage = ok ? QStringLiteral("Exportado en %1 s con %2: %3")
-                                              .arg(seconds, 0, 'f', 1)
-                                              .arg(codecName, QDir::toNativeSeparators(file))
-                                        : QStringLiteral("No se exportó: %1").arg(text);
+            editor.m_exportFailed = !ok;
+            editor.m_exportMessage = [ok, text, encoderName, software, file, seconds] {
+                if (!ok) {
+                    return tr("No se exportó: %1").arg(text);
+                }
+                const QString codec =
+                    software ? tr("%1 (por software: la GPU no estaba disponible)").arg(encoderName)
+                             : encoderName;
+                return tr("Exportado en %1 s con %2: %3")
+                    .arg(QLocale().toString(seconds, 'f', 1), codec,
+                         QDir::toNativeSeparators(file));
+            };
             emit editor.exportChanged();
         });
     };
 
     m_exportProgress = 0.0;
-    m_exportMessage = QStringLiteral("Preparando la exportación…");
+    m_exportFailed = false;
+    m_exportMessage = [] { return tr("Preparando la exportación…"); };
     m_exporter = std::make_unique<sharkcut::SequenceExporter>(std::move(job), std::move(callbacks));
     emit exportChanged();
 }
@@ -2531,9 +2574,11 @@ QVariantList Editor::exportSizes(qint64 sequenceId) const {
         entry[QStringLiteral("height")] = size.height;
         entry[QStringLiteral("scale")] = size.scale;
         entry[QStringLiteral("label")] =
-            QStringLiteral("%1×%2").arg(size.width).arg(size.height) +
-            (size.scale == 1.0 ? QStringLiteral(" (la de la secuencia)")
-                               : QStringLiteral(" (%1 %)").arg(std::lround(size.scale * 100)));
+            size.scale == 1.0 ? tr("%1×%2 (la de la secuencia)").arg(size.width).arg(size.height)
+                              : tr("%1×%2 (%3 %)")
+                                    .arg(size.width)
+                                    .arg(size.height)
+                                    .arg(std::lround(size.scale * 100));
         list.append(entry);
     }
     return list;
@@ -2554,28 +2599,28 @@ QVariantMap Editor::exportPreset(qint64 sequenceId, const QString& name) const {
     QString note;
     QString warning;
     if (tiktok) {
-        note = QStringLiteral("Para TikTok: %1×%2 en H.264, calidad Alta, a %3 fps.")
+        note = tr("Para TikTok: %1×%2 en H.264, calidad Alta, a %3 fps.")
                    .arg(size.width)
                    .arg(size.height)
                    .arg(fps);
         if (choice.notVertical) {
-            warning = QStringLiteral("La secuencia no es vertical (%1×%2): se exporta tal cual, "
-                                     "sin recortar. Para TikTok, haz una versión vertical (clic "
-                                     "derecho en la secuencia → «Duplicar como vertical "
-                                     "(9:16)»).")
+            warning = tr("La secuencia no es vertical (%1×%2): se exporta tal cual, "
+                         "sin recortar. Para TikTok, haz una versión vertical (clic "
+                         "derecho en la secuencia → «Duplicar como vertical "
+                         "(9:16)»).")
                           .arg(s.width)
                           .arg(s.height);
         }
     } else {
         note = std::min(s.width, s.height) >= 1440
-                   ? QStringLiteral("Para YouTube: %1×%2, calidad Alta. La secuencia ya es de "
-                                    "1440p o más, así que se exporta a su tamaño.")
+                   ? tr("Para YouTube: %1×%2, calidad Alta. La secuencia ya es de "
+                        "1440p o más, así que se exporta a su tamaño.")
                          .arg(size.width)
                          .arg(size.height)
-                   : QStringLiteral("Para YouTube: %1×%2, calidad Alta. Subir en 1440p aunque el "
-                                    "lienzo sea más pequeño (p. ej. 1080p) mejora el resultado: "
-                                    "YouTube da más calidad a los videos de 1440p o más al "
-                                    "recomprimirlos.")
+                   : tr("Para YouTube: %1×%2, calidad Alta. Subir en 1440p aunque el "
+                        "lienzo sea más pequeño (p. ej. 1080p) mejora el resultado: "
+                        "YouTube da más calidad a los videos de 1440p o más al "
+                        "recomprimirlos.")
                          .arg(size.width)
                          .arg(size.height);
     }
@@ -2735,7 +2780,7 @@ void Editor::importPaths(const QStringList& paths, qint64 placeAt, int track, qi
                     }
                 }
                 if (!item.hasVideo && !item.hasAudio) {
-                    throw sharkcut::MediaError("no tiene video ni audio");
+                    throw sharkcut::MediaError(tr("no tiene video ni audio").toStdString());
                 }
                 items->push_back(std::move(item));
             } catch (const std::exception& e) {
@@ -2759,7 +2804,9 @@ void Editor::finishImport(quint64 uid, std::vector<MediaItem> items, QStringList
     --m_importing;
     emit importingChanged();
     if (!errors.isEmpty()) {
-        setError(QStringLiteral("No se pudo importar: %1").arg(errors.join(QStringLiteral("; "))));
+        setError([errors] {
+            return tr("No se pudo importar: %1").arg(errors.join(QStringLiteral("; ")));
+        });
     }
     // El proyecto donde se pidió; si mientras tanto se cerró, no hay dónde añadirlos.
     OpenProject* project = findProject(uid);
@@ -2770,8 +2817,7 @@ void Editor::finishImport(quint64 uid, std::vector<MediaItem> items, QStringList
     const ObjectId sequence = uid == m_activeProject ? activeSequenceId() : 0;
     const bool place = placeAt >= 0 && sequence != 0;
     std::int64_t end = -1;
-    const QString label =
-        place ? QStringLiteral("Añadir a la línea de tiempo") : QStringLiteral("Importar");
+    const QString label = place ? tr("Añadir a la línea de tiempo") : tr("Importar");
     const sharkcut::PlaceTarget target = place ? placeTarget(track) : sharkcut::PlaceTarget{};
     const bool changed = project->history.apply(label.toStdString(), [&](sharkcut::Document& d) {
         bool any = false;
@@ -2821,7 +2867,7 @@ void Editor::finishImport(quint64 uid, std::vector<MediaItem> items, QStringList
 }
 
 void Editor::removeMedia(qint64 mediaId) {
-    editDocument(QStringLiteral("Quitar medio"), [mediaId](sharkcut::Document& d) {
+    editDocument(tr("Quitar medio"), [mediaId](sharkcut::Document& d) {
         return sharkcut::removeMediaEverywhere(d, static_cast<ObjectId>(mediaId));
     });
 }
@@ -2880,31 +2926,28 @@ sharkcut::PlaceTarget Editor::placeTarget(int track) const {
 
 void Editor::addTrack(const QString& kind) {
     const bool video = kind == QLatin1String("video");
-    edit(video ? QStringLiteral("Añadir pista de video") : QStringLiteral("Añadir pista de audio"),
-         [video](Project& p) {
-             sharkcut::addTrack(p, video ? sharkcut::TrackKind::Video : sharkcut::TrackKind::Audio);
-             return true;
-         });
+    edit(video ? tr("Añadir pista de video") : tr("Añadir pista de audio"), [video](Project& p) {
+        sharkcut::addTrack(p, video ? sharkcut::TrackKind::Video : sharkcut::TrackKind::Audio);
+        return true;
+    });
 }
 
 void Editor::removeTrack(int track) {
     const QString name =
         QString::fromStdString(project().trackName(static_cast<std::size_t>(track)));
-    edit(QStringLiteral("Quitar la pista %1").arg(name), [track](Project& p) {
+    edit(tr("Quitar la pista %1").arg(name), [track](Project& p) {
         return track >= 0 && sharkcut::removeTrack(p, static_cast<std::size_t>(track));
     });
 }
 
 void Editor::setTrackHidden(int track, bool hidden) {
-    edit(hidden ? QStringLiteral("Ocultar pista") : QStringLiteral("Mostrar pista"),
-         [track, hidden](Project& p) {
-             return track >= 0 &&
-                    sharkcut::setTrackHidden(p, static_cast<std::size_t>(track), hidden);
-         });
+    edit(hidden ? tr("Ocultar pista") : tr("Mostrar pista"), [track, hidden](Project& p) {
+        return track >= 0 && sharkcut::setTrackHidden(p, static_cast<std::size_t>(track), hidden);
+    });
 }
 
 void Editor::setTrackMuted(int track, bool muted) {
-    edit(muted ? QStringLiteral("Silenciar pista") : QStringLiteral("Activar sonido de la pista"),
+    edit(muted ? tr("Silenciar pista") : tr("Activar sonido de la pista"),
          [track, muted](Project& p) {
              return track >= 0 &&
                     sharkcut::setTrackMuted(p, static_cast<std::size_t>(track), muted);
@@ -2912,21 +2955,19 @@ void Editor::setTrackMuted(int track, bool muted) {
 }
 
 void Editor::setTrackLocked(int track, bool locked) {
-    edit(locked ? QStringLiteral("Bloquear pista") : QStringLiteral("Desbloquear pista"),
-         [track, locked](Project& p) {
-             return track >= 0 &&
-                    sharkcut::setTrackLocked(p, static_cast<std::size_t>(track), locked);
-         });
+    edit(locked ? tr("Bloquear pista") : tr("Desbloquear pista"), [track, locked](Project& p) {
+        return track >= 0 && sharkcut::setTrackLocked(p, static_cast<std::size_t>(track), locked);
+    });
 }
 
 void Editor::setTrackHeight(int track, int height) {
-    edit(QStringLiteral("Alto de la pista"), [track, height](Project& p) {
+    edit(tr("Alto de la pista"), [track, height](Project& p) {
         return track >= 0 && sharkcut::setTrackHeight(p, static_cast<std::size_t>(track), height);
     });
 }
 
 void Editor::resizeAllTracks(int delta) {
-    edit(delta > 0 ? QStringLiteral("Pistas más altas") : QStringLiteral("Pistas más bajas"),
+    edit(delta > 0 ? tr("Pistas más altas") : tr("Pistas más bajas"),
          [delta](Project& p) { return sharkcut::resizeAllTracks(p, delta); });
 }
 
@@ -2935,7 +2976,7 @@ void Editor::resizeAllTracks(int delta) {
 void Editor::addMedia(qint64 mediaId, qint64 frame, int track) {
     std::int64_t end = -1;
     const sharkcut::PlaceTarget target = placeTarget(track);
-    const bool placed = edit(QStringLiteral("Añadir clip"), [&](Project& p) {
+    const bool placed = edit(tr("Añadir clip"), [&](Project& p) {
         const auto id = static_cast<ObjectId>(mediaId);
         adoptSettings(p, id);
         const ObjectId clip = sharkcut::placeClip(p, id, frame < 0 ? p.length() : frame, target);
@@ -2951,14 +2992,14 @@ void Editor::addMedia(qint64 mediaId, qint64 frame, int track) {
 
 void Editor::splitAtPlayhead() {
     const std::int64_t frame = m_currentFrame;
-    edit(QStringLiteral("Dividir"), [frame](Project& p) {
+    edit(tr("Dividir"), [frame](Project& p) {
         const bool clips = sharkcut::splitAt(p, frame);
         return sharkcut::splitCaptionsAt(p, frame) || clips;
     });
 }
 
 void Editor::splitClip(qint64 clipId, qint64 frame) {
-    edit(QStringLiteral("Dividir"), [clipId, frame](Project& p) {
+    edit(tr("Dividir"), [clipId, frame](Project& p) {
         return sharkcut::splitAt(p, frame, {static_cast<ObjectId>(clipId)});
     });
 }
@@ -2966,7 +3007,7 @@ void Editor::splitClip(qint64 clipId, qint64 frame) {
 void Editor::rippleTrimPrevious() {
     const std::int64_t frame = m_currentFrame;
     const std::int64_t from = sharkcut::previousEdit(project(), frame);
-    if (edit(QStringLiteral("Recortar con rizo hasta el cabezal"),
+    if (edit(tr("Recortar con rizo hasta el cabezal"),
              [frame](Project& p) { return sharkcut::rippleTrimPrevious(p, frame); })) {
         seek(from); // lo que estaba en el cabezal ahora empieza en el borde
     }
@@ -2974,7 +3015,7 @@ void Editor::rippleTrimPrevious() {
 
 void Editor::rippleTrimNext() {
     const std::int64_t frame = m_currentFrame;
-    if (edit(QStringLiteral("Recortar con rizo desde el cabezal"),
+    if (edit(tr("Recortar con rizo desde el cabezal"),
              [frame](Project& p) { return sharkcut::rippleTrimNext(p, frame); })) {
         seek(frame);
     }
@@ -2987,13 +3028,15 @@ void Editor::rippleDeleteSelection() {
     }
     const std::vector<ObjectId> selected = m_selection;
     auto result = sharkcut::RippleResult::Nothing;
-    edit(QStringLiteral("Eliminar con rizo"), [&](Project& p) {
+    edit(tr("Eliminar con rizo"), [&](Project& p) {
         result = sharkcut::rippleDelete(p, selected);
         return result != sharkcut::RippleResult::Nothing;
     });
     if (result == sharkcut::RippleResult::Blocked) {
-        setError(QStringLiteral("Se quitó, pero el hueco no se cerró: otras pistas tienen clips "
-                                "en ese tramo"));
+        setError([] {
+            return tr("Se quitó, pero el hueco no se cerró: otras pistas tienen clips en ese "
+                      "tramo");
+        });
     }
 }
 
@@ -3009,13 +3052,14 @@ void Editor::closeGap(int track, qint64 frame) {
         return;
     }
     auto result = sharkcut::RippleResult::Nothing;
-    edit(QStringLiteral("Cerrar hueco"), [&](Project& p) {
+    edit(tr("Cerrar hueco"), [&](Project& p) {
         result = sharkcut::closeGap(p, static_cast<std::size_t>(track), frame);
         return result == sharkcut::RippleResult::Closed;
     });
     if (result == sharkcut::RippleResult::Blocked) {
-        setError(QStringLiteral("No se puede cerrar el hueco: otras pistas tienen clips en ese "
-                                "tramo"));
+        setError([] {
+            return tr("No se puede cerrar el hueco: otras pistas tienen clips en ese tramo");
+        });
     }
 }
 
@@ -3035,25 +3079,24 @@ QVariantList Editor::markers() const {
 
 void Editor::addMarkerAtPlayhead() {
     const std::int64_t frame = m_currentFrame;
-    edit(QStringLiteral("Añadir marcador"),
-         [frame](Project& p) { return sharkcut::addMarker(p, frame) != 0; });
+    edit(tr("Añadir marcador"), [frame](Project& p) { return sharkcut::addMarker(p, frame) != 0; });
 }
 
 void Editor::removeMarker(qint64 markerId) {
-    edit(QStringLiteral("Quitar marcador"), [markerId](Project& p) {
+    edit(tr("Quitar marcador"), [markerId](Project& p) {
         return sharkcut::removeMarker(p, static_cast<ObjectId>(markerId));
     });
 }
 
 void Editor::renameMarker(qint64 markerId, const QString& name) {
     const std::string text = name.trimmed().toStdString();
-    edit(QStringLiteral("Renombrar marcador"), [&](Project& p) {
+    edit(tr("Renombrar marcador"), [&](Project& p) {
         return sharkcut::renameMarker(p, static_cast<ObjectId>(markerId), text);
     });
 }
 
 void Editor::moveMarker(qint64 markerId, qint64 frame) {
-    edit(QStringLiteral("Mover marcador"), [markerId, frame](Project& p) {
+    edit(tr("Mover marcador"), [markerId, frame](Project& p) {
         return sharkcut::moveMarker(p, static_cast<ObjectId>(markerId), frame);
     });
 }
@@ -3113,8 +3156,7 @@ void Editor::cutSelection() {
     }
     copySelection();
     const std::vector<ObjectId> selected = m_selection;
-    edit(QStringLiteral("Cortar"),
-         [&selected](Project& p) { return sharkcut::removeClips(p, selected); });
+    edit(tr("Cortar"), [&selected](Project& p) { return sharkcut::removeClips(p, selected); });
 }
 
 void Editor::pasteAtPlayhead() {
@@ -3123,7 +3165,7 @@ void Editor::pasteAtPlayhead() {
     }
     const std::int64_t at = m_currentFrame;
     std::vector<ObjectId> pasted;
-    if (!edit(QStringLiteral("Pegar"), [this, at, &pasted](Project& p) {
+    if (!edit(tr("Pegar"), [this, at, &pasted](Project& p) {
             pasted = sharkcut::pasteClips(p, m_clipboard, at);
             return !pasted.empty();
         })) {
@@ -3139,7 +3181,7 @@ void Editor::pasteAtPlayhead() {
 void Editor::removeSelection() {
     if (!m_selectedCaptions.empty()) {
         const std::vector<ObjectId> captions = m_selectedCaptions;
-        edit(QStringLiteral("Quitar subtítulos"),
+        edit(tr("Quitar subtítulos"),
              [&captions](Project& p) { return sharkcut::removeCaptions(p, captions); });
         return;
     }
@@ -3148,31 +3190,30 @@ void Editor::removeSelection() {
         return;
     }
     const std::vector<ObjectId> selected = m_selection;
-    edit(QStringLiteral("Quitar"),
-         [&selected](Project& p) { return sharkcut::removeClips(p, selected); });
+    edit(tr("Quitar"), [&selected](Project& p) { return sharkcut::removeClips(p, selected); });
 }
 
 void Editor::trimStart(qint64 clipId, qint64 frame) {
-    edit(QStringLiteral("Recortar inicio"), [clipId, frame](Project& p) {
+    edit(tr("Recortar inicio"), [clipId, frame](Project& p) {
         return sharkcut::trimStart(p, static_cast<ObjectId>(clipId), frame);
     });
 }
 
 void Editor::trimEnd(qint64 clipId, qint64 frame) {
-    edit(QStringLiteral("Recortar final"), [clipId, frame](Project& p) {
+    edit(tr("Recortar final"), [clipId, frame](Project& p) {
         return sharkcut::trimEnd(p, static_cast<ObjectId>(clipId), frame);
     });
 }
 
 void Editor::setClipSpeed(qint64 clipId, double speed, bool ripple) {
     const sharkcut::Speed value = sharkcut::speedFromValue(speed);
-    edit(QStringLiteral("Velocidad del clip"), [clipId, value, ripple](Project& p) {
+    edit(tr("Velocidad del clip"), [clipId, value, ripple](Project& p) {
         return sharkcut::setClipSpeed(p, static_cast<ObjectId>(clipId), value, ripple);
     });
 }
 
 void Editor::stretchClip(qint64 clipId, bool atStart, qint64 frame) {
-    edit(QStringLiteral("Estirar el clip"), [clipId, atStart, frame](Project& p) {
+    edit(tr("Estirar el clip"), [clipId, atStart, frame](Project& p) {
         return sharkcut::stretchClip(p, static_cast<ObjectId>(clipId), atStart, frame);
     });
 }
@@ -3197,7 +3238,7 @@ void Editor::moveClips(qint64 clipId, qint64 delta, int trackShift) {
     }
     const sharkcut::TrackKind kind = project().tracks[ref->track].kind;
     const std::vector<ObjectId> ids = isSelected(clipId) ? m_selection : std::vector<ObjectId>{id};
-    edit(trackShift != 0 ? QStringLiteral("Mover a otra pista") : QStringLiteral("Mover"),
+    edit(trackShift != 0 ? tr("Mover a otra pista") : tr("Mover"),
          [&ids, delta, trackShift, kind](Project& p) {
              return sharkcut::moveClips(p, ids, delta, trackShift, kind);
          });
@@ -3320,7 +3361,7 @@ void Editor::setClipTransform(qint64 clipId, const QVariantMap& values, const QS
     const sharkcut::ClipTransform t = withValues(transformOf(id), values);
     m_previewClip = 0;
     const std::int64_t frame = m_currentFrame;
-    if (!edit(label.isEmpty() ? QStringLiteral("Transformar") : label, [id, t, frame](Project& p) {
+    if (!edit(label.isEmpty() ? tr("Transformar") : label, [id, t, frame](Project& p) {
             return sharkcut::setClipTransformAt(p, id, t, frame);
         })) {
         emit selectedClipChanged();
@@ -3339,7 +3380,7 @@ void Editor::fitClip(qint64 clipId, bool fill) {
         sharkcut::fitToCanvas(project().settings, item->width, item->height, transformOf(id), fill);
     m_previewClip = 0;
     const std::int64_t frame = m_currentFrame;
-    edit(fill ? QStringLiteral("Rellenar el lienzo") : QStringLiteral("Ajustar al lienzo"),
+    edit(fill ? tr("Rellenar el lienzo") : tr("Ajustar al lienzo"),
          [id, t, frame](Project& p) { return sharkcut::setClipTransformAt(p, id, t, frame); });
 }
 
@@ -3353,7 +3394,7 @@ void Editor::rotateClip(qint64 clipId, bool clockwise) {
         t.rotation += clockwise ? 90.0 : -90.0;
         m_previewClip = 0;
         const std::int64_t frame = m_currentFrame;
-        edit(QStringLiteral("Girar 90°"),
+        edit(tr("Girar 90°"),
              [id, t, frame](Project& p) { return sharkcut::setClipTransformAt(p, id, t, frame); });
         return;
     }
@@ -3380,7 +3421,7 @@ void Editor::rotateClip(qint64 clipId, bool clockwise) {
     }
     m_previewClip = 0;
     const std::int64_t frame = m_currentFrame;
-    edit(QStringLiteral("Girar 90°"),
+    edit(tr("Girar 90°"),
          [id, t, frame](Project& p) { return sharkcut::setClipTransformAt(p, id, t, frame); });
 }
 
@@ -3395,7 +3436,7 @@ void Editor::resetTransform(qint64 clipId) {
     t.chromaKey = clip->transform.chromaKey;
     m_previewClip = 0;
     // También quita los keyframes.
-    edit(QStringLiteral("Restablecer transformación"), [id, t](Project& p) {
+    edit(tr("Restablecer transformación"), [id, t](Project& p) {
         const bool animation = sharkcut::setClipAnimation(p, id, {});
         return sharkcut::setClipTransform(p, id, t) || animation;
     });
@@ -3427,30 +3468,30 @@ void Editor::applyEffect(qint64 clipId, const QString& effect) {
     QString label;
     if (effect == QLatin1String("byn")) {
         values = {{QStringLiteral("grayscaleOn"), true}, {QStringLiteral("grayscale"), 1.0}};
-        label = QStringLiteral("Blanco y negro");
+        label = tr("Blanco y negro");
     } else if (effect == QLatin1String("tinte")) {
         values = {{QStringLiteral("tintOn"), true}};
-        label = QStringLiteral("Tinte");
+        label = tr("Tinte");
     } else if (effect == QLatin1String("desenfoque")) {
         values = {{QStringLiteral("blurOn"), true}};
-        label = QStringLiteral("Desenfoque");
+        label = tr("Desenfoque");
     } else if (effect == QLatin1String("esquinas")) {
         values = {{QStringLiteral("cornersOn"), true}};
-        label = QStringLiteral("Esquinas redondeadas");
+        label = tr("Esquinas redondeadas");
     } else if (effect == QLatin1String("sombra")) {
         values = {
             {QStringLiteral("shadowOn"), true},     {QStringLiteral("shadowColor"), "#000000"},
             {QStringLiteral("shadowOpacity"), 0.6}, {QStringLiteral("shadowSoftness"), 30.0},
             {QStringLiteral("shadowX"), 0.0},       {QStringLiteral("shadowY"), 12.0},
             {QStringLiteral("shadowSpread"), 0.0}};
-        label = QStringLiteral("Sombra");
+        label = tr("Sombra");
     } else if (effect == QLatin1String("resplandor")) {
         values = {
             {QStringLiteral("shadowOn"), true},     {QStringLiteral("shadowColor"), "#3AA8FF"},
             {QStringLiteral("shadowOpacity"), 0.9}, {QStringLiteral("shadowSoftness"), 40.0},
             {QStringLiteral("shadowX"), 0.0},       {QStringLiteral("shadowY"), 0.0},
             {QStringLiteral("shadowSpread"), 10.0}};
-        label = QStringLiteral("Resplandor");
+        label = tr("Resplandor");
     } else {
         return;
     }
@@ -3557,10 +3598,10 @@ void Editor::detectKeyColor(qint64 clipId, bool fallbackToGreen) {
                 }
                 if (same && (found || fallbackToGreen)) {
                     if (targets.size() > 1) {
-                        self->setClipsTransform(targets, values, QStringLiteral("Pantalla verde"));
+                        self->setClipsTransform(targets, values, tr("Pantalla verde"));
                     } else {
                         self->setClipTransform(static_cast<qint64>(id), values,
-                                               QStringLiteral("Pantalla verde"));
+                                               tr("Pantalla verde"));
                     }
                 }
                 emit self->keyColorDetected(found);
@@ -3593,7 +3634,7 @@ qint64 Editor::clipAtCanvas(double x, double y) const {
 
 void Editor::setClipVolume(qint64 clipId, double volumeDb) {
     const auto id = static_cast<ObjectId>(clipId);
-    edit(QStringLiteral("Volumen"),
+    edit(tr("Volumen"),
          [id, volumeDb](Project& p) { return sharkcut::setClipVolume(p, id, volumeDb); });
 }
 
@@ -3632,13 +3673,13 @@ QVariantList Editor::audioStreamList(const MediaItem& item, int selected) const 
     for (std::size_t i = 0; i < streams->size(); ++i) {
         const sharkcut::AudioStreamInfo& s = (*streams)[i];
         const QString title = QString::fromStdString(s.title).trimmed();
-        QString name = QStringLiteral("Pista %1").arg(i + 1);
+        QString name = tr("Pista %1").arg(i + 1);
         if (!title.isEmpty()) {
             name += QStringLiteral(" · ") + title;
         }
-        const QString channels = s.channels == 1   ? QStringLiteral("mono")
-                                 : s.channels == 2 ? QStringLiteral("estéreo")
-                                                   : QStringLiteral("%1 canales").arg(s.channels);
+        const QString channels = s.channels == 1   ? tr("mono")
+                                 : s.channels == 2 ? tr("estéreo")
+                                                   : tr("%1 canales").arg(s.channels);
         list.append(QVariantMap{
             {QStringLiteral("index"), static_cast<int>(i)},
             {QStringLiteral("name"), name},
@@ -3653,7 +3694,7 @@ QVariantList Editor::audioStreamList(const MediaItem& item, int selected) const 
 
 void Editor::setClipAudioStream(qint64 clipId, int stream) {
     const auto id = static_cast<ObjectId>(clipId);
-    edit(QStringLiteral("Pista de audio del archivo"),
+    edit(tr("Pista de audio del archivo"),
          [id, stream](Project& p) { return sharkcut::setClipAudioStream(p, id, stream); });
 }
 
@@ -3694,7 +3735,7 @@ void Editor::separateAudioStreams(qint64 clipId) {
         return;
     }
     std::vector<ObjectId> created;
-    const bool done = edit(QStringLiteral("Separar las pistas de audio"), [&](Project& p) {
+    const bool done = edit(tr("Separar las pistas de audio"), [&](Project& p) {
         for (const Target& t : targets) {
             const auto ids = sharkcut::separateAudioStreams(p, t.clip, t.streams, t.main);
             created.insert(created.end(), ids.begin(), ids.end());
@@ -3712,7 +3753,7 @@ void Editor::separateAudioStreams(qint64 clipId) {
 
 void Editor::unlinkSelection() {
     const std::vector<ObjectId> selected = m_selection;
-    edit(QStringLiteral("Desvincular audio y video"),
+    edit(tr("Desvincular audio y video"),
          [&selected](Project& p) { return sharkcut::unlinkClips(p, selected); });
 }
 
@@ -3895,7 +3936,7 @@ QVariantList Editor::transitions() const {
 QStringList Editor::transitionNames() const {
     QStringList names;
     for (const auto& info : sharkcut::kTransitions) {
-        names << fromView(info.name);
+        names << tableName("Transiciones", info.name);
     }
     return names;
 }
@@ -3903,7 +3944,7 @@ QStringList Editor::transitionNames() const {
 QStringList Editor::easingNames() const {
     QStringList names;
     for (std::size_t i = 0; i < sharkcut::kTransitionEasings; ++i) {
-        names << fromView(sharkcut::kEasings[i].name);
+        names << tableName("Curvas", sharkcut::kEasings[i].name);
     }
     return names;
 }
@@ -3911,15 +3952,15 @@ QStringList Editor::easingNames() const {
 QStringList Editor::keyframeEasingNames() const {
     QStringList names;
     for (const sharkcut::Easing e : sharkcut::kKeyframeEasings) {
-        names << fromView(sharkcut::kEasings[static_cast<std::size_t>(e)].name);
+        names << tableName("Curvas", sharkcut::kEasings[static_cast<std::size_t>(e)].name);
     }
     return names;
 }
 
 QStringList Editor::soundNames() const {
-    QStringList names{QStringLiteral("Ninguno")};
+    QStringList names{tr("Ninguno")};
     for (const auto& effect : sharkcut::kSoundEffects) {
-        names << fromView(effect.name);
+        names << tableName("Sonidos", effect.name);
     }
     return names;
 }
@@ -3929,7 +3970,7 @@ QStringList Editor::transitionSounds() const {
     for (const auto& info : sharkcut::kTransitions) {
         const sharkcut::SoundEffect* effect =
             sharkcut::soundEffect(sharkcut::defaultSoundFor(info.type));
-        names << (effect ? fromView(effect->name) : QString());
+        names << (effect ? tableName("Sonidos", effect->name) : QString());
     }
     return names;
 }
@@ -3940,12 +3981,12 @@ QVariantList Editor::transitionCatalog() const {
         const sharkcut::TransitionInfo& info = sharkcut::kTransitions[i];
         const sharkcut::SoundEffect* effect =
             sharkcut::soundEffect(sharkcut::defaultSoundFor(info.type));
-        const QString sound = effect ? fromView(effect->name) : QString();
-        const QString group = fromView(info.name);
+        const QString sound = effect ? tableName("Sonidos", effect->name) : QString();
+        const QString group = tableName("Transiciones", info.name);
         if (sharkcut::hasVariants(info.type)) {
             for (const sharkcut::TransitionVariantInfo& v : sharkcut::kTransitionVariants) {
                 list.append(QVariantMap{{QStringLiteral("group"), group},
-                                        {QStringLiteral("name"), fromView(v.name)},
+                                        {QStringLiteral("name"), tableName("Transiciones", v.name)},
                                         {QStringLiteral("typeIndex"), static_cast<int>(i)},
                                         {QStringLiteral("variant"), variantIndex(v.variant)},
                                         {QStringLiteral("sound"), sound}});
@@ -3964,7 +4005,8 @@ QVariantList Editor::transitionCatalog() const {
 QStringList Editor::transitionVariantNames() const {
     QStringList names;
     for (int i = 0; i < 3; ++i) {
-        names << fromView(sharkcut::transitionVariantInfo(variantFromIndex(i)).name);
+        names << tableName("Transiciones",
+                           sharkcut::transitionVariantInfo(variantFromIndex(i)).name);
     }
     return names;
 }
@@ -4046,7 +4088,7 @@ void Editor::addTransition(int track, qint64 cut, int typeIndex) {
     const sharkcut::TransitionInfo& info =
         sharkcut::kTransitions[static_cast<std::size_t>(typeIndex)];
     ObjectId created = 0;
-    const bool added = edit(QStringLiteral("Añadir transición"), [&](Project& p) {
+    const bool added = edit(tr("Añadir transición"), [&](Project& p) {
         sharkcut::TransitionParams params = info.defaults;
         // Las duraciones del catálogo son para 60 fps: el mismo tiempo en estos fps.
         const sharkcut::FrameRate rate = p.settings.frameRate;
@@ -4078,8 +4120,10 @@ void Editor::addTransition(int track, qint64 cut, int typeIndex) {
         m_selectedTransition = created;
         emit selectionChanged();
     } else if (created == 0) {
-        setError(QStringLiteral("Las transiciones van en el corte entre dos clips seguidos de una "
-                                "pista de video"));
+        setError([] {
+            return tr("Las transiciones van en el corte entre dos clips seguidos de una pista de "
+                      "video");
+        });
     }
 }
 
@@ -4090,7 +4134,7 @@ void Editor::addEffectClip(int track, qint64 frame, int typeIndex, int variant) 
     const sharkcut::TransitionInfo& info =
         sharkcut::kTransitions[static_cast<std::size_t>(typeIndex)];
     ObjectId created = 0;
-    edit(QStringLiteral("Añadir transición"), [&](Project& p) {
+    edit(tr("Añadir transición"), [&](Project& p) {
         const sharkcut::TransitionParams params = effectParams(p, info, variant);
         const sharkcut::FrameRate rate = p.settings.frameRate;
         std::size_t target = 0;
@@ -4145,7 +4189,7 @@ void Editor::addEffectClipAtPlayhead(int typeIndex, int variant) {
     const sharkcut::TransitionInfo& info =
         sharkcut::kTransitions[static_cast<std::size_t>(typeIndex)];
     ObjectId created = 0;
-    edit(QStringLiteral("Añadir transición"), [&](Project& p) {
+    edit(tr("Añadir transición"), [&](Project& p) {
         const sharkcut::TransitionParams params = effectParams(p, info, variant);
         // Su punto medio (el del cambio) en el cabezal, haya un corte ahí o no; la entrada
         // empieza en el cabezal y la salida acaba en él.
@@ -4257,7 +4301,7 @@ void Editor::attachTransitionAt(const QVariantMap& target, int typeIndex) {
     const sharkcut::TransitionInfo& info =
         sharkcut::kTransitions[static_cast<std::size_t>(typeIndex)];
     ObjectId created = 0;
-    const bool added = edit(QStringLiteral("Añadir transición"), [&](Project& p) {
+    const bool added = edit(tr("Añadir transición"), [&](Project& p) {
         const sharkcut::TransitionParams params = effectParams(p, info, variant);
         created = sharkcut::attachTransition(p, clip, params.variant, params);
         if (created == 0) {
@@ -4275,7 +4319,7 @@ void Editor::attachTransitionAt(const QVariantMap& target, int typeIndex) {
         m_selectedTransition = created;
         emit selectionChanged();
     } else {
-        setError(QStringLiteral("Esa transición no cabe en ese borde del clip"));
+        setError([] { return tr("Esa transición no cabe en ese borde del clip"); });
     }
 }
 
@@ -4295,8 +4339,10 @@ void Editor::attachTransitionAtPlayhead(int typeIndex, int variant) {
             return;
         }
     }
-    setError(QStringLiteral("Pon el cabezal cerca del inicio, del final o de un corte de un clip "
-                            "para pegarle la transición"));
+    setError([] {
+        return tr("Pon el cabezal cerca del inicio, del final o de un corte de un clip para "
+                  "pegarle la transición");
+    });
 }
 
 void Editor::setTransitionVariant(qint64 id, int variant) {
@@ -4306,13 +4352,15 @@ void Editor::setTransitionVariant(qint64 id, int variant) {
     if (!t || t->params.variant == v) {
         return;
     }
-    if (!edit(QStringLiteral("Variante de la transición"), [transition, v](Project& p) {
+    if (!edit(tr("Variante de la transición"), [transition, v](Project& p) {
             return sharkcut::setTransitionVariant(p, transition, v);
         })) {
-        setError(v == sharkcut::TransitionVariant::Cut
-                     ? QStringLiteral("Para que sea de corte hace falta otro clip pegado a ese "
-                                      "borde")
-                     : QStringLiteral("Esa variante no cabe en el clip"));
+        if (v == sharkcut::TransitionVariant::Cut) {
+            setError(
+                [] { return tr("Para que sea de corte hace falta otro clip pegado a ese borde"); });
+        } else {
+            setError([] { return tr("Esa variante no cabe en el clip"); });
+        }
     }
 }
 
@@ -4346,8 +4394,8 @@ QVariantList Editor::soundLibrary() const {
             if (e.category == category) {
                 list.append(QVariantMap{
                     {QStringLiteral("id"), fromView(e.id)},
-                    {QStringLiteral("name"), fromView(e.name)},
-                    {QStringLiteral("category"), fromView(e.category)},
+                    {QStringLiteral("name"), tableName("Sonidos", e.name)},
+                    {QStringLiteral("category"), tableName("Sonidos", e.category)},
                     {QStringLiteral("seconds"), static_cast<double>(e.durationUs) / 1e6}});
             }
         }
@@ -4361,7 +4409,7 @@ void Editor::addSound(const QString& id, int track, qint64 frame) {
         return;
     }
     ObjectId created = 0;
-    edit(QStringLiteral("Añadir sonido"), [&](Project& p) {
+    edit(tr("Añadir sonido"), [&](Project& p) {
         const ObjectId media = soundMedia(p, *effect);
         const std::int64_t at = std::max<qint64>(0, frame);
         if (track >= 0 && static_cast<std::size_t>(track) < p.tracks.size() &&
@@ -4401,8 +4449,8 @@ void Editor::toggleSoundPreview(const QString& id) {
                 useNull ? sharkcut::AudioOutput::Device::Null
                         : sharkcut::AudioOutput::Device::Default);
         } catch (const std::exception& e) {
-            setError(QStringLiteral("No se puede escuchar el sonido: %1")
-                         .arg(QString::fromUtf8(e.what())));
+            const QString reason = QString::fromUtf8(e.what());
+            setError([reason] { return tr("No se puede escuchar el sonido: %1").arg(reason); });
             return;
         }
     }
@@ -4458,7 +4506,7 @@ void Editor::addSoundAtPlayhead(const QString& id) {
     }
     ObjectId created = 0;
     const std::int64_t at = m_currentFrame;
-    edit(QStringLiteral("Añadir sonido"), [&](Project& p) {
+    edit(tr("Añadir sonido"), [&](Project& p) {
         const std::int64_t hit = sharkcut::rescale(effect->hitUs, sharkcut::kMicroseconds,
                                                    p.settings.frameRate.frameDuration());
         created = sharkcut::placeSoundHit(p, soundMedia(p, *effect), at, hit, kSoundVolumeDb);
@@ -4508,13 +4556,13 @@ void Editor::setEffectClip(qint64 clipId, const QVariantMap& values) {
     if (values.contains(QStringLiteral("length"))) {
         params.durationFrames = values.value(QStringLiteral("length")).toLongLong();
     }
-    edit(QStringLiteral("Cambiar la transición"),
+    edit(tr("Cambiar la transición"),
          [id, params](Project& p) { return sharkcut::setClipEffect(p, id, params); });
 }
 
 void Editor::removeTransition(qint64 id) {
     const auto transition = static_cast<ObjectId>(id);
-    if (edit(QStringLiteral("Quitar transición"),
+    if (edit(tr("Quitar transición"),
              [transition](Project& p) { return sharkcut::removeTransition(p, transition); })) {
         if (m_selectedTransition == transition) {
             m_selectedTransition = 0;
@@ -4544,11 +4592,13 @@ void Editor::setTransitionType(qint64 id, int typeIndex) {
     if (const sharkcut::Transition* t = project().transition(transition);
         t && t->params.variant != sharkcut::TransitionVariant::Cut &&
         !sharkcut::hasVariants(info.type)) {
-        setError(QStringLiteral("Al inicio o al final de un clip solo puede ir una transición con "
-                                "entrada y salida (por ahora, Fade)"));
+        setError([] {
+            return tr("Al inicio o al final de un clip solo puede ir una transición con entrada y "
+                      "salida (por ahora, Fade)");
+        });
         return;
     }
-    edit(QStringLiteral("Tipo de transición"), [&](Project& p) {
+    edit(tr("Tipo de transición"), [&](Project& p) {
         const sharkcut::Transition* t = p.transition(transition);
         if (!t || t->params.type == info.type) {
             return false;
@@ -4577,17 +4627,17 @@ void Editor::setTransitionValue(qint64 id, const QString& key, double value) {
     QString label;
     if (key == QLatin1String("intensity")) {
         params.intensity = value;
-        label = QStringLiteral("Intensidad de la transición");
+        label = tr("Intensidad de la transición");
     } else if (key == QLatin1String("blur")) {
         params.blur = value;
-        label = QStringLiteral("Desenfoque de la transición");
+        label = tr("Desenfoque de la transición");
     } else if (key == QLatin1String("easing")) {
         const auto index = static_cast<std::size_t>(std::max(0.0, value));
         if (index >= sharkcut::kTransitionEasings) {
             return;
         }
         params.easing = sharkcut::kEasings[index].easing;
-        label = QStringLiteral("Curva de la transición");
+        label = tr("Curva de la transición");
     } else {
         return;
     }
@@ -4598,14 +4648,14 @@ void Editor::setTransitionValue(qint64 id, const QString& key, double value) {
 
 void Editor::setTransitionLength(qint64 id, qint64 before, qint64 after) {
     const auto transition = static_cast<ObjectId>(id);
-    edit(QStringLiteral("Duración de la transición"), [transition, before, after](Project& p) {
+    edit(tr("Duración de la transición"), [transition, before, after](Project& p) {
         return sharkcut::setTransitionLength(p, transition, before, after);
     });
 }
 
 void Editor::setTransitionSound(qint64 id, int soundIndex) {
     const auto transition = static_cast<ObjectId>(id);
-    edit(QStringLiteral("Sonido de la transición"), [&](Project& p) {
+    edit(tr("Sonido de la transición"), [&](Project& p) {
         const sharkcut::Transition* t = p.transition(transition);
         if (!t) {
             return false;
@@ -5385,11 +5435,17 @@ void Editor::setBusy(bool busy) {
 }
 
 void Editor::setError(const QString& message) {
-    if (!message.isEmpty()) {
-        qWarning("%s", qUtf8Printable(message));
+    setError(message.isEmpty() ? LiveText() : LiveText([message] { return message; }));
+}
+
+void Editor::setError(LiveText message) {
+    const QString before = errorString();
+    m_error = std::move(message);
+    const QString after = errorString();
+    if (!after.isEmpty()) {
+        qWarning("%s", qUtf8Printable(after));
     }
-    if (m_errorString != message) {
-        m_errorString = message;
+    if (before != after) {
         emit errorStringChanged();
     }
 }

@@ -31,6 +31,10 @@ add_library(sharkcut_core STATIC
     export_settings.cpp
     shortcuts.h
     shortcuts.cpp
+    i18n.h
+    i18n.cpp
+    languages.h
+    languages.cpp
 )
 
 target_include_directories(sharkcut_core PUBLIC ${PROJECT_SOURCE_DIR}/src)

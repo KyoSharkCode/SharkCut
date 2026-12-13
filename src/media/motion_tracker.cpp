@@ -1,5 +1,6 @@
 #include "media/motion_tracker.h"
 
+#include "core/i18n.h"
 #include "media/video_decoder.h"
 
 #include <algorithm>
@@ -188,7 +189,7 @@ MotionTracker::MotionTracker(const VideoFrame& first, const TrackBox& box) {
     const double right = std::clamp(box.x + box.width, 0.0, 1.0) * first.width;
     const double bottom = std::clamp(box.y + box.height, 0.0, 1.0) * first.height;
     if (right - left < 8.0 || bottom - top < 8.0) {
-        throw std::invalid_argument("La zona a seguir es demasiado pequeña");
+        throw std::invalid_argument(trText("Media", "La zona a seguir es demasiado pequeña"));
     }
     m_factor = std::max(
         1, static_cast<int>(std::lround(std::max(right - left, bottom - top) / kPatchSize)));

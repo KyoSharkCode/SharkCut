@@ -20,7 +20,7 @@ Rectangle {
     Text {
         x: 14
         y: 10
-        text: "Propiedades"
+        text: qsTr("Propiedades")
         color: Theme.texto
         font.pixelSize: Theme.tamTexto
         font.bold: true
@@ -124,7 +124,7 @@ Rectangle {
                 function cambiar(valores) { panel.editor.setEffectClip(idClip, valores) }
 
                 Text {
-                    text: "TRANSICIÓN"
+                    text: qsTr("TRANSICIÓN")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 0.6
@@ -148,12 +148,12 @@ Rectangle {
                     }
                     Chip {
                         visible: propiedadesEfecto.ef.locked === true
-                        texto: "BLOQUEADA"
+                        texto: qsTr("BLOQUEADA")
                         colorTexto: Theme.aviso
                     }
                 }
                 Selector {
-                    etiqueta: "Tipo"
+                    etiqueta: qsTr("Tipo")
                     model: panel.editor.transitionNames
                     indice: propiedadesEfecto.ef.typeIndex !== undefined ? propiedadesEfecto.ef.typeIndex : 0
                     onElegido: (i) => propiedadesEfecto.cambiar({ typeIndex: i })
@@ -161,14 +161,14 @@ Rectangle {
                 // Entrada (desde negro), salida (a negro) o corte: solo en los tipos que la tienen.
                 Selector {
                     visible: propiedadesEfecto.ef.hasVariants === true
-                    etiqueta: "Variante"
+                    etiqueta: qsTr("Variante")
                     model: panel.editor.transitionVariantNames
                     indice: propiedadesEfecto.ef.variant || 0
                     onElegido: (i) => propiedadesEfecto.cambiar({ variant: i })
                 }
                 CampoNumero {
-                    etiqueta: "Duración"
-                    unidad: "fot."
+                    etiqueta: qsTr("Duración")
+                    unidad: qsTr("fot.")
                     paso: 0.25
                     desde: 2
                     hasta: 36000
@@ -176,7 +176,7 @@ Rectangle {
                     onCambiado: (v) => propiedadesEfecto.cambiar({ length: Math.round(v) })
                 }
                 Deslizador {
-                    etiqueta: "Intensidad"
+                    etiqueta: qsTr("Intensidad")
                     from: 0
                     to: 1
                     stepSize: 0.01
@@ -185,7 +185,7 @@ Rectangle {
                     onSoltado: (v) => propiedadesEfecto.cambiar({ intensity: v })
                 }
                 Deslizador {
-                    etiqueta: "Desenfoque de movimiento"
+                    etiqueta: qsTr("Desenfoque de movimiento")
                     from: 0
                     to: 1
                     stepSize: 0.01
@@ -194,7 +194,7 @@ Rectangle {
                     onSoltado: (v) => propiedadesEfecto.cambiar({ blur: v })
                 }
                 Selector {
-                    etiqueta: "Curva de movimiento"
+                    etiqueta: qsTr("Curva de movimiento")
                     model: panel.editor.easingNames
                     indice: propiedadesEfecto.ef.easingIndex !== undefined ? propiedadesEfecto.ef.easingIndex : 0
                     onElegido: (i) => propiedadesEfecto.cambiar({ easingIndex: i })
@@ -202,13 +202,13 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Se aplica a todo lo que hay debajo en su tramo. Muévela, córtala" + Atajos.hints.cuchilla + " o "
+                    text: qsTr("Se aplica a todo lo que hay debajo en su tramo. Muévela, córtala") + Atajos.hints.cuchilla + qsTr(" o "
                           + "recorta sus bordes en la línea de tiempo como un clip; al cambiar la "
-                          + "duración vuelve a verse entera. "
+                          + "duración vuelve a verse entera. ")
                           + (propiedades.sel.linked
-                             ? "Su sonido va enlazado: se mueve y se quita con ella, y al "
-                               + "recortarla cada uno conserva su duración."
-                             : "No tiene un sonido enlazado.")
+                             ? qsTr("Su sonido va enlazado: se mueve y se quita con ella, y al "
+                               + "recortarla cada uno conserva su duración.")
+                             : qsTr("No tiene un sonido enlazado."))
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -216,8 +216,8 @@ Rectangle {
                     visible: propiedades.sel.linked === true
                     Layout.fillWidth: true
                     icono: "desvincular"
-                    texto: "Desvincular la transición y su sonido"
-                    ayuda: "Para mover o quitar la transición y su sonido por separado"
+                    texto: qsTr("Desvincular la transición y su sonido")
+                    ayuda: qsTr("Para mover o quitar la transición y su sonido por separado")
                     onPulsado: panel.editor.unlinkSelection()
                 }
             }
@@ -232,11 +232,11 @@ Rectangle {
 
                 readonly property real fps: Math.max(1, panel.editor.fps)
                 function segundos(fotogramas) {
-                    return (fotogramas / fps).toFixed(2).replace(".", ",") + " s"
+                    return Idioma.number(fotogramas / fps, 2) + " s"
                 }
 
                 Text {
-                    text: "TRANSICIÓN SELECCIONADA"
+                    text: qsTr("TRANSICIÓN SELECCIONADA")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 0.6
@@ -260,12 +260,12 @@ Rectangle {
                     }
                     Chip {
                         visible: propiedades.hayTransicion && propiedades.tr.locked
-                        texto: "BLOQUEADA"
+                        texto: qsTr("BLOQUEADA")
                         colorTexto: Theme.aviso
                     }
                 }
                 Selector {
-                    etiqueta: "Tipo"
+                    etiqueta: qsTr("Tipo")
                     model: panel.editor.transitionNames
                     indice: propiedades.tr.typeIndex !== undefined ? propiedades.tr.typeIndex : 0
                     onElegido: (i) => panel.editor.setTransitionType(propiedades.tr.id, i)
@@ -273,14 +273,14 @@ Rectangle {
                 // Entrada: pegada al inicio de su clip; salida: al final; corte: entre dos.
                 Selector {
                     visible: propiedades.tr.hasVariants === true
-                    etiqueta: "Variante"
+                    etiqueta: qsTr("Variante")
                     model: panel.editor.transitionVariantNames
                     indice: propiedades.tr.variant || 0
                     onElegido: (i) => panel.editor.setTransitionVariant(propiedades.tr.id, i)
                 }
                 CampoNumero {
-                    etiqueta: "Duración"
-                    unidad: "fot."
+                    etiqueta: qsTr("Duración")
+                    unidad: qsTr("fot.")
                     paso: 0.25
                     desde: 2
                     hasta: (propiedades.tr.maxBefore || 0) + (propiedades.tr.maxAfter || 0)
@@ -300,18 +300,18 @@ Rectangle {
                     Layout.fillWidth: true
                     text: propiedadesTransicion.segundos(propiedades.tr.length || 0) + " · "
                           + (propiedades.tr.variant === 1
-                             ? "pegada al inicio del clip, hacia dentro"
+                             ? qsTr("pegada al inicio del clip, hacia dentro")
                              : propiedades.tr.variant === 2
-                               ? "pegada al final del clip, hacia dentro"
-                               : (propiedades.tr.before || 0) + " antes del corte y "
-                                 + (propiedades.tr.after || 0) + " después")
-                          + " (arrastra sus bordes en la línea de tiempo)"
+                               ? qsTr("pegada al final del clip, hacia dentro")
+                               : (propiedades.tr.before || 0) + qsTr(" antes del corte y ")
+                                 + (propiedades.tr.after || 0) + qsTr(" después"))
+                          + qsTr(" (arrastra sus bordes en la línea de tiempo)")
                     wrapMode: Text.WordWrap
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                 }
                 Deslizador {
-                    etiqueta: "Intensidad"
+                    etiqueta: qsTr("Intensidad")
                     from: 0
                     to: 1
                     stepSize: 0.01
@@ -320,7 +320,7 @@ Rectangle {
                     onSoltado: (v) => panel.editor.setTransitionValue(propiedades.tr.id, "intensity", v)
                 }
                 Deslizador {
-                    etiqueta: "Desenfoque de movimiento"
+                    etiqueta: qsTr("Desenfoque de movimiento")
                     from: 0
                     to: 1
                     stepSize: 0.01
@@ -329,7 +329,7 @@ Rectangle {
                     onSoltado: (v) => panel.editor.setTransitionValue(propiedades.tr.id, "blur", v)
                 }
                 Selector {
-                    etiqueta: "Curva de movimiento"
+                    etiqueta: qsTr("Curva de movimiento")
                     model: panel.editor.easingNames
                     indice: propiedades.tr.easingIndex !== undefined ? propiedades.tr.easingIndex : 0
                     onElegido: (i) => panel.editor.setTransitionValue(propiedades.tr.id, "easing", i)
@@ -337,7 +337,7 @@ Rectangle {
 
                 Separador {}
                 Selector {
-                    etiqueta: "Efecto de sonido"
+                    etiqueta: qsTr("Efecto de sonido")
                     model: panel.editor.soundNames
                     indice: propiedades.tr.soundIndex !== undefined ? propiedades.tr.soundIndex : 0
                     onElegido: (i) => panel.editor.setTransitionSound(propiedades.tr.id, i)
@@ -347,30 +347,30 @@ Rectangle {
                     Layout.fillWidth: true
                     spacing: 8
                     Deslizador {
-                        etiqueta: "Volumen del sonido"
+                        etiqueta: qsTr("Volumen del sonido")
                         from: -60
                         to: 15
                         stepSize: 0.5
                         valor: propiedades.tr.soundVolumeDb !== undefined ? propiedades.tr.soundVolumeDb : 0
-                        textoValor: valorActual <= -60 ? "Silencio"
-                                    : (valorActual > 0 ? "+" : "") + valorActual.toFixed(1) + " dB"
+                        textoValor: valorActual <= -60 ? qsTr("Silencio")
+                                    : (valorActual > 0 ? "+" : "") + Idioma.number(valorActual, 1) + " dB"
                         onSoltado: (v) => panel.editor.setClipVolume(propiedades.tr.soundClip, v)
                     }
                 }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "El sonido es un clip de audio normal: puedes moverlo o recortarlo en la "
+                    text: qsTr("El sonido es un clip de audio normal: puedes moverlo o recortarlo en la "
                           + "línea de tiempo. Se coloca con su golpe en el corte, en la primera pista "
-                          + "de audio libre."
+                          + "de audio libre.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "quitar"
-                    texto: "Quitar la transición"
-                    ayuda: "Quita la transición y su sonido" + Atajos.hints.quitar
+                    texto: qsTr("Quitar la transición")
+                    ayuda: qsTr("Quita la transición y su sonido") + Atajos.hints.quitar
                     onPulsado: panel.editor.removeTransition(propiedades.tr.id)
                 }
             }
@@ -387,10 +387,10 @@ Rectangle {
                     Layout.fillWidth: true
                     Text {
                         Layout.fillWidth: true
-                        text: propiedades.hayTexto ? "Texto · " + (propiedades.sel.videoTrack || "")
+                        text: propiedades.hayTexto ? qsTr("Texto · ") + (propiedades.sel.videoTrack || "")
                               : propiedades.sub.count > 1
-                              ? propiedades.sub.count + " subtítulos seleccionados"
-                              : "Subtítulo · " + (propiedades.sub.trackName || "")
+                              ? propiedades.sub.count + qsTr(" subtítulos seleccionados")
+                              : qsTr("Subtítulo · ") + (propiedades.sub.trackName || "")
                         color: Theme.texto
                         font.pixelSize: Theme.tamTexto
                         font.bold: true
@@ -398,7 +398,7 @@ Rectangle {
                     Chip {
                         visible: propiedades.hayTexto ? propiedades.sel.videoLocked === true
                                                       : propiedades.sub.locked === true
-                        texto: "BLOQUEADA"
+                        texto: qsTr("BLOQUEADA")
                         colorTexto: Theme.aviso
                     }
                 }
@@ -456,17 +456,17 @@ Rectangle {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     text: propiedades.hayTexto
-                          ? "Intro: nueva línea · Ctrl+Intro: aplicar. Se coloca en el visor o en "
-                            + "Video (más abajo), como un clip."
-                          : "Intro: nueva línea · Ctrl+Intro: aplicar · doble clic en la pista: "
-                            + "subtítulo nuevo."
+                          ? qsTr("Intro: nueva línea · Ctrl+Intro: aplicar. Se coloca en el visor o en "
+                            + "Video (más abajo), como un clip.")
+                          : qsTr("Intro: nueva línea · Ctrl+Intro: aplicar · doble clic en la pista: "
+                            + "subtítulo nuevo.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
 
                 Separador {}
                 Text {
-                    text: "ESTILO"
+                    text: qsTr("ESTILO")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 0.6
@@ -478,23 +478,23 @@ Rectangle {
                     spacing: 6
                     BotonIcono {
                         Layout.fillWidth: true
-                        texto: propiedades.sub.count > 1 ? "Seleccionados" : "Este subtítulo"
+                        texto: propiedades.sub.count > 1 ? qsTr("Seleccionados") : qsTr("Este subtítulo")
                         activo: !propiedades.estiloPista
                         implicitHeight: 26
                         onPulsado: propiedades.estiloPista = false
                     }
                     BotonIcono {
                         Layout.fillWidth: true
-                        texto: "Toda la pista"
+                        texto: qsTr("Toda la pista")
                         activo: propiedades.estiloPista
                         implicitHeight: 26
-                        ayuda: "El estilo de la pista: lo usan todos sus subtítulos"
+                        ayuda: qsTr("El estilo de la pista: lo usan todos sus subtítulos")
                         onPulsado: propiedades.estiloPista = true
                     }
                 }
                 Selector {
-                    etiqueta: "Ajuste guardado"
-                    model: ["Elegir…"].concat(panel.editor.captionPresets.map((p) => p.name))
+                    etiqueta: qsTr("Ajuste guardado")
+                    model: [qsTr("Elegir…")].concat(panel.editor.captionPresets.map((p) => p.name))
                     indice: 0
                     onElegido: (i) => {
                         if (i <= 0)
@@ -508,24 +508,24 @@ Rectangle {
                 }
                 SelectorFuente {
                     fuente: propiedades.estilo.font || ""
-                    onElegida: (f) => propiedades.aplicarEstilo({ font: f }, "Fuente")
+                    onElegida: (f) => propiedades.aplicarEstilo({ font: f }, qsTr("Fuente"))
                 }
                 CampoNumero {
-                    etiqueta: "Tamaño"
+                    etiqueta: qsTr("Tamaño")
                     unidad: "px"
                     paso: 0.5
                     desde: 8
                     hasta: 400
                     valor: propiedades.estilo.size || 64
                     onCambiando: (v) => propiedades.vistaEstilo({ size: v })
-                    onCambiado: (v) => propiedades.aplicarEstilo({ size: v }, "Tamaño")
+                    onCambiado: (v) => propiedades.aplicarEstilo({ size: v }, qsTr("Tamaño"))
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
                     Repeater {
-                        model: [{ clave: "bold", texto: "Negrita" }, { clave: "italic", texto: "Cursiva" },
-                                { clave: "uppercase", texto: "MAYÚSCULAS" }]
+                        model: [{ clave: "bold", texto: qsTr("Negrita") }, { clave: "italic", texto: qsTr("Cursiva") },
+                                { clave: "uppercase", texto: qsTr("MAYÚSCULAS") }]
                         delegate: BotonIcono {
                             required property var modelData
                             Layout.fillWidth: true
@@ -545,30 +545,30 @@ Rectangle {
                     Layout.fillWidth: true
                     spacing: 6
                     Repeater {
-                        model: [{ valor: -1, texto: "Izquierda" }, { valor: 0, texto: "Centro" },
-                                { valor: 1, texto: "Derecha" }]
+                        model: [{ valor: -1, texto: qsTr("Izquierda") }, { valor: 0, texto: qsTr("Centro") },
+                                { valor: 1, texto: qsTr("Derecha") }]
                         delegate: BotonIcono {
                             required property var modelData
                             Layout.fillWidth: true
                             texto: modelData.texto
                             implicitHeight: 26
                             activo: (propiedades.estilo.align || 0) === modelData.valor
-                            onPulsado: propiedades.aplicarEstilo({ align: modelData.valor }, "Alineación")
+                            onPulsado: propiedades.aplicarEstilo({ align: modelData.valor }, qsTr("Alineación"))
                         }
                     }
                 }
                 CampoColor {
-                    etiqueta: "Color"
+                    etiqueta: qsTr("Color")
                     color: propiedades.estilo.color || "#FFFFFF"
-                    onElegido: (c) => propiedades.aplicarEstilo({ color: c }, "Color")
+                    onElegido: (c) => propiedades.aplicarEstilo({ color: c }, qsTr("Color"))
                 }
                 CampoColor {
-                    etiqueta: "Contorno"
+                    etiqueta: qsTr("Contorno")
                     color: propiedades.estilo.outlineColor || "#000000"
-                    onElegido: (c) => propiedades.aplicarEstilo({ outlineColor: c }, "Contorno")
+                    onElegido: (c) => propiedades.aplicarEstilo({ outlineColor: c }, qsTr("Contorno"))
                 }
                 CampoNumero {
-                    etiqueta: "Grosor del contorno"
+                    etiqueta: qsTr("Grosor del contorno")
                     anchoEtiqueta: 140
                     unidad: "px"
                     paso: 0.1
@@ -577,15 +577,15 @@ Rectangle {
                     hasta: 40
                     valor: propiedades.estilo.outline !== undefined ? propiedades.estilo.outline : 6
                     onCambiando: (v) => propiedades.vistaEstilo({ outline: v })
-                    onCambiado: (v) => propiedades.aplicarEstilo({ outline: v }, "Contorno")
+                    onCambiado: (v) => propiedades.aplicarEstilo({ outline: v }, qsTr("Contorno"))
                 }
                 CampoColor {
-                    etiqueta: "Sombra"
+                    etiqueta: qsTr("Sombra")
                     color: propiedades.estilo.shadowColor || "#000000"
-                    onElegido: (c) => propiedades.aplicarEstilo({ shadowColor: c }, "Sombra")
+                    onElegido: (c) => propiedades.aplicarEstilo({ shadowColor: c }, qsTr("Sombra"))
                 }
                 CampoNumero {
-                    etiqueta: "Opacidad de la sombra"
+                    etiqueta: qsTr("Opacidad de la sombra")
                     anchoEtiqueta: 140
                     unidad: "%"
                     paso: 0.5
@@ -593,15 +593,15 @@ Rectangle {
                     hasta: 100
                     valor: (propiedades.estilo.shadow || 0) * 100
                     onCambiando: (v) => propiedades.vistaEstilo({ shadow: v / 100 })
-                    onCambiado: (v) => propiedades.aplicarEstilo({ shadow: v / 100 }, "Sombra")
+                    onCambiado: (v) => propiedades.aplicarEstilo({ shadow: v / 100 }, qsTr("Sombra"))
                 }
                 CampoColor {
-                    etiqueta: "Caja de fondo"
+                    etiqueta: qsTr("Caja de fondo")
                     color: propiedades.estilo.boxColor || "#000000"
-                    onElegido: (c) => propiedades.aplicarEstilo({ boxColor: c }, "Caja de fondo")
+                    onElegido: (c) => propiedades.aplicarEstilo({ boxColor: c }, qsTr("Caja de fondo"))
                 }
                 CampoNumero {
-                    etiqueta: "Opacidad de la caja"
+                    etiqueta: qsTr("Opacidad de la caja")
                     anchoEtiqueta: 140
                     unidad: "%"
                     paso: 0.5
@@ -609,20 +609,20 @@ Rectangle {
                     hasta: 100
                     valor: (propiedades.estilo.box || 0) * 100
                     onCambiando: (v) => propiedades.vistaEstilo({ box: v / 100 })
-                    onCambiado: (v) => propiedades.aplicarEstilo({ box: v / 100 }, "Caja de fondo")
+                    onCambiado: (v) => propiedades.aplicarEstilo({ box: v / 100 }, qsTr("Caja de fondo"))
                 }
                 Text {
                     Layout.topMargin: 4
-                    text: propiedades.hayTexto ? "LÍNEAS" : "POSICIÓN"
+                    text: propiedades.hayTexto ? qsTr("LÍNEAS") : qsTr("POSICIÓN")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 0.6
                 }
                 // Un texto se coloca como un clip (visor y Video): aquí solo su ancho.
                 Repeater {
-                    model: propiedades.hayTexto ? [{ clave: "maxWidth", nombre: "Ancho máximo" }]
-                         : [{ clave: "x", nombre: "Horizontal" }, { clave: "y", nombre: "Vertical" },
-                            { clave: "maxWidth", nombre: "Ancho máximo" }]
+                    model: propiedades.hayTexto ? [{ clave: "maxWidth", nombre: qsTr("Ancho máximo") }]
+                         : [{ clave: "x", nombre: qsTr("Horizontal") }, { clave: "y", nombre: qsTr("Vertical") },
+                            { clave: "maxWidth", nombre: qsTr("Ancho máximo") }]
                     delegate: CampoNumero {
                         required property var modelData
                         etiqueta: modelData.nombre
@@ -640,7 +640,7 @@ Rectangle {
                         onCambiado: (v) => {
                             const valores = {}
                             valores[modelData.clave] = v / 100
-                            propiedades.aplicarEstilo(valores, "Posición")
+                            propiedades.aplicarEstilo(valores, qsTr("Posición"))
                         }
                     }
                 }
@@ -651,9 +651,9 @@ Rectangle {
                     BotonIcono {
                         Layout.fillWidth: true
                         icono: "guardar"
-                        texto: "Guardar como ajuste…"
-                        ayuda: "Guarda este estilo con un nombre para aplicarlo después"
-                        onPulsado: dialogoAjuste.pedir("Nombre del ajuste", "", "Guardar",
+                        texto: qsTr("Guardar como ajuste…")
+                        ayuda: qsTr("Guarda este estilo con un nombre para aplicarlo después")
+                        onPulsado: dialogoAjuste.pedir(qsTr("Nombre del ajuste"), "", qsTr("Guardar"),
                             (nombre) => propiedades.hayTexto
                                         ? panel.editor.saveTextPreset(propiedades.sel.video, nombre)
                                         : panel.editor.saveCaptionPreset(nombre))
@@ -661,7 +661,7 @@ Rectangle {
                     BotonIcono {
                         icono: "restablecer"
                         visible: propiedades.sub.ownStyle === true && !propiedades.estiloPista
-                        ayuda: "Quitar su estilo propio: vuelve al de la pista"
+                        ayuda: qsTr("Quitar su estilo propio: vuelve al de la pista")
                         onPulsado: panel.editor.resetCaptionStyle()
                     }
                 }
@@ -686,7 +686,7 @@ Rectangle {
                             }
                             Ayuda {
                                 visible: zonaChipAjuste.containsMouse
-                                text: "Borrar este ajuste guardado"
+                                text: qsTr("Borrar este ajuste guardado")
                             }
                         }
                     }
@@ -694,16 +694,16 @@ Rectangle {
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "quitar"
-                    texto: propiedades.hayTexto ? "Quitar el texto"
-                           : propiedades.sub.count > 1 ? "Quitar los subtítulos" : "Quitar el subtítulo"
-                    ayuda: "Quitar" + Atajos.hints.quitar
+                    texto: propiedades.hayTexto ? qsTr("Quitar el texto")
+                           : propiedades.sub.count > 1 ? qsTr("Quitar los subtítulos") : qsTr("Quitar el subtítulo")
+                    ayuda: qsTr("Quitar") + Atajos.hints.quitar
                     onPulsado: panel.editor.removeSelection()
                 }
             }
 
             Text {
                 visible: !propiedades.hayTransicion && !propiedades.haySubtitulo
-                text: "CLIP SELECCIONADO"
+                text: qsTr("CLIP SELECCIONADO")
                 color: Theme.textoDesactivado
                 font.pixelSize: Theme.tamTextoPequeno
                 font.letterSpacing: 0.6
@@ -712,7 +712,7 @@ Rectangle {
                 visible: !propiedades.hayTransicion && !propiedades.haySubtitulo
                 Layout.fillWidth: true
                 text: panel.editor.selectionDescription.length > 0
-                      ? panel.editor.selectionDescription : "Ningún clip seleccionado"
+                      ? panel.editor.selectionDescription : qsTr("Ningún clip seleccionado")
                 color: panel.editor.selectionDescription.length > 0 ? Theme.texto
                                                                     : Theme.textoDesactivado
                 font.pixelSize: Theme.tamTexto
@@ -724,13 +724,13 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: propiedades.sel.count > 1
                       ? (propiedades.sel.videoCount > 0
-                         ? "Efectos y ajustes guardados (pestaña Efectos) se aplican a los "
-                           + propiedades.sel.videoCount + " clips de video seleccionados a la vez: "
+                         ? qsTr("Efectos y ajustes guardados (pestaña Efectos) se aplican a los ")
+                           + propiedades.sel.videoCount + qsTr(" clips de video seleccionados a la vez: "
                            + "arrástralos sobre uno de ellos o pulsa Aplicar. Para ver y cambiar "
-                           + "sus valores, selecciona un solo clip."
-                         : "Selecciona un solo clip para ver y cambiar sus propiedades.")
-                      : "Selecciona un clip en la línea de tiempo (o haz clic sobre él en el visor). "
-                        + "Para marcar varios, arrastra en una zona vacía de la línea de tiempo."
+                           + "sus valores, selecciona un solo clip.")
+                         : qsTr("Selecciona un solo clip para ver y cambiar sus propiedades."))
+                      : qsTr("Selecciona un clip en la línea de tiempo (o haz clic sobre él en el visor). "
+                        + "Para marcar varios, arrastra en una zona vacía de la línea de tiempo.")
                 color: Theme.textoDesactivado
                 font.pixelSize: Theme.tamTextoPequeno
             }
@@ -738,8 +738,8 @@ Rectangle {
                 visible: propiedades.sel.count > 1 && propiedades.sel.linked === true
                 Layout.fillWidth: true
                 icono: "desvincular"
-                texto: "Desvincular audio y video de todos"
-                ayuda: "Cada clip seleccionado queda separado de su audio (o de su video)"
+                texto: qsTr("Desvincular audio y video de todos")
+                ayuda: qsTr("Cada clip seleccionado queda separado de su audio (o de su video)")
                 onPulsado: panel.editor.unlinkSelection()
             }
 
@@ -751,14 +751,14 @@ Rectangle {
                 Icono { nombre: "video"; tam: 15; color: Theme.clipVideoClaro }
                 Text {
                     Layout.fillWidth: true
-                    text: "Video · " + (propiedades.sel.videoTrack || "")
+                    text: qsTr("Video · ") + (propiedades.sel.videoTrack || "")
                     color: Theme.texto
                     font.pixelSize: Theme.tamTexto
                     font.bold: true
                 }
                 Chip {
                     visible: propiedades.hayVideo && propiedades.sel.videoLocked
-                    texto: "BLOQUEADA"
+                    texto: qsTr("BLOQUEADA")
                     colorTexto: Theme.aviso
                 }
             }
@@ -772,7 +772,7 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
                 CampoNumero {
-                    etiqueta: "Duración"
+                    etiqueta: qsTr("Duración")
                     unidad: "s"
                     decimales: 2
                     paso: 0.05
@@ -786,9 +786,10 @@ Rectangle {
                     visible: !propiedades.hayTexto
                     Layout.fillWidth: true
                     icono: "reloj"
-                    texto: "Usar para las imágenes nuevas"
-                    ayuda: "Las imágenes que importes durarán " + duracionImagen.segundos.toFixed(2)
-                           + " s (ahora: " + panel.editor.stillSeconds.toFixed(2) + " s)"
+                    texto: qsTr("Usar para las imágenes nuevas")
+                    ayuda: qsTr("Las imágenes que importes durarán %1 s (ahora: %2 s)")
+                           .arg(Idioma.number(duracionImagen.segundos, 2))
+                           .arg(Idioma.number(panel.editor.stillSeconds, 2))
                     enabled: Math.abs(duracionImagen.segundos - panel.editor.stillSeconds) > 0.005
                     onPulsado: panel.editor.stillSeconds = duracionImagen.segundos
                 }
@@ -809,13 +810,13 @@ Rectangle {
                 }
                 Text {
                     Layout.topMargin: 4
-                    text: "VELOCIDAD"
+                    text: qsTr("VELOCIDAD")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 1
                 }
                 CampoNumero {
-                    etiqueta: "Velocidad"
+                    etiqueta: qsTr("Velocidad")
                     unidad: "×"
                     decimales: 2
                     paso: 0.01
@@ -834,9 +835,9 @@ Rectangle {
                             required property real modelData
                             Layout.fillWidth: true
                             implicitHeight: 26
-                            texto: modelData.toString().replace(".", ",") + "×"
+                            texto: Idioma.shortNumber(modelData, 2) + "×"
                             activo: Math.abs(velocidad.valor - modelData) < 0.0005
-                            ayuda: modelData === 1 ? "Velocidad normal" : "A " + texto
+                            ayuda: modelData === 1 ? qsTr("Velocidad normal") : qsTr("A ") + texto
                             onPulsado: velocidad.poner(modelData)
                         }
                     }
@@ -844,11 +845,11 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: (panel.iman ? "Con el imán, lo que va detrás se mueve con el clip. "
-                                      : "Sin el imán no se mueve nada: al ralentizar, el clip llega "
-                                        + "como mucho al siguiente. ")
-                          + "Ctrl + arrastrar un borde en la línea de tiempo también la cambia. "
-                          + "El sonido cambia de tono con la velocidad."
+                    text: (panel.iman ? qsTr("Con el imán, lo que va detrás se mueve con el clip. ")
+                                      : qsTr("Sin el imán no se mueve nada: al ralentizar, el clip llega "
+                                        + "como mucho al siguiente. "))
+                          + qsTr("Ctrl + arrastrar un borde en la línea de tiempo también la cambia. "
+                          + "El sonido cambia de tono con la velocidad.")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -861,25 +862,25 @@ Rectangle {
 
                 CampoAnimable {
                     clave: "x"
-                    etiqueta: "Posición X"
+                    etiqueta: qsTr("Posición X")
                     unidad: "px"
                     valor: propiedades.t.x || 0
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ x: v })
-                    onCambiado: (v) => propiedades.aplicar({ x: v }, "Posición")
+                    onCambiado: (v) => propiedades.aplicar({ x: v }, qsTr("Posición"))
                 }
                 CampoAnimable {
                     clave: "y"
-                    etiqueta: "Posición Y"
+                    etiqueta: qsTr("Posición Y")
                     unidad: "px"
                     valor: propiedades.t.y || 0
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ y: v })
-                    onCambiado: (v) => propiedades.aplicar({ y: v }, "Posición")
+                    onCambiado: (v) => propiedades.aplicar({ y: v }, qsTr("Posición"))
                 }
                 CampoAnimable {
                     clave: "scale"
-                    etiqueta: "Escala"
+                    etiqueta: qsTr("Escala")
                     unidad: "%"
                     decimales: 1
                     paso: 0.5
@@ -888,11 +889,11 @@ Rectangle {
                     valor: (propiedades.t.scale || 1) * 100
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ scale: v / 100 })
-                    onCambiado: (v) => propiedades.aplicar({ scale: v / 100 }, "Escala")
+                    onCambiado: (v) => propiedades.aplicar({ scale: v / 100 }, qsTr("Escala"))
                 }
                 CampoAnimable {
                     clave: "rotation"
-                    etiqueta: "Rotación"
+                    etiqueta: qsTr("Rotación")
                     unidad: "°"
                     decimales: 1
                     paso: 0.5
@@ -901,11 +902,11 @@ Rectangle {
                     valor: propiedades.t.rotation || 0
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ rotation: v })
-                    onCambiado: (v) => propiedades.aplicar({ rotation: v }, "Rotación")
+                    onCambiado: (v) => propiedades.aplicar({ rotation: v }, qsTr("Rotación"))
                 }
                 CampoAnimable {
                     clave: "opacity"
-                    etiqueta: "Opacidad"
+                    etiqueta: qsTr("Opacidad")
                     unidad: "%"
                     paso: 0.5
                     desde: 0
@@ -913,21 +914,21 @@ Rectangle {
                     valor: (propiedades.t.opacity !== undefined ? propiedades.t.opacity : 1) * 100
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ opacity: v / 100 })
-                    onCambiado: (v) => propiedades.aplicar({ opacity: v / 100 }, "Opacidad")
+                    onCambiado: (v) => propiedades.aplicar({ opacity: v / 100 }, qsTr("Opacidad"))
                 }
                 Text {
                     Layout.topMargin: 4
-                    text: "RECORTE"
+                    text: qsTr("RECORTE")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 0.6
                 }
                 Repeater {
                     model: [
-                        { clave: "cropLeft", nombre: "Izquierda" },
-                        { clave: "cropRight", nombre: "Derecha" },
-                        { clave: "cropTop", nombre: "Arriba" },
-                        { clave: "cropBottom", nombre: "Abajo" }
+                        { clave: "cropLeft", nombre: qsTr("Izquierda") },
+                        { clave: "cropRight", nombre: qsTr("Derecha") },
+                        { clave: "cropTop", nombre: qsTr("Arriba") },
+                        { clave: "cropBottom", nombre: qsTr("Abajo") }
                     ]
                     delegate: CampoAnimable {
                         required property var modelData
@@ -948,14 +949,14 @@ Rectangle {
                         onCambiado: (v) => {
                             const valores = {}
                             valores[modelData.clave] = v / 100
-                            propiedades.aplicar(valores, "Recorte")
+                            propiedades.aplicar(valores, qsTr("Recorte"))
                         }
                     }
                 }
                 // Curva de los keyframes del cabezal (hasta el siguiente).
                 Selector {
                     visible: propiedades.anim.keyEasing !== undefined && propiedades.anim.keyEasing >= 0
-                    etiqueta: "Curva del keyframe"
+                    etiqueta: qsTr("Curva del keyframe")
                     model: panel.editor.keyframeEasingNames
                     indice: Math.max(0, propiedades.anim.keyEasing || 0)
                     onElegido: (i) => panel.editor.setKeyframeEasing(propiedades.sel.video, i)
@@ -968,51 +969,51 @@ Rectangle {
                         visible: !propiedades.hayTexto // un texto no tiene un video que ajustar
                         Layout.fillWidth: true
                         icono: "ajustar"
-                        texto: "Ajustar"
-                        ayuda: "Ajustar al lienzo: se ve entero (con bandas si no encaja)"
+                        texto: qsTr("Ajustar")
+                        ayuda: qsTr("Ajustar al lienzo: se ve entero (con bandas si no encaja)")
                         onPulsado: panel.editor.fitClip(propiedades.sel.video, false)
                     }
                     BotonIcono {
                         visible: !propiedades.hayTexto // un texto no tiene un video que ajustar
                         Layout.fillWidth: true
                         icono: "rellenar"
-                        texto: "Rellenar"
-                        ayuda: "Rellenar el lienzo: sin bandas (p. ej. un video 16:9 en vertical)"
+                        texto: qsTr("Rellenar")
+                        ayuda: qsTr("Rellenar el lienzo: sin bandas (p. ej. un video 16:9 en vertical)")
                         onPulsado: panel.editor.fitClip(propiedades.sel.video, true)
                     }
                     BotonIcono {
                         icono: "girarIzquierda"
-                        ayuda: "Girar 90° a la izquierda (si estaba ajustado al lienzo, se vuelve a ajustar)"
+                        ayuda: qsTr("Girar 90° a la izquierda (si estaba ajustado al lienzo, se vuelve a ajustar)")
                         onPulsado: panel.editor.rotateClip(propiedades.sel.video, false)
                     }
                     BotonIcono {
                         icono: "girarDerecha"
-                        ayuda: "Girar 90° a la derecha (p. ej. un video horizontal en un lienzo vertical)"
+                        ayuda: qsTr("Girar 90° a la derecha (p. ej. un video horizontal en un lienzo vertical)")
                         onPulsado: panel.editor.rotateClip(propiedades.sel.video, true)
                     }
                     BotonIcono {
                         icono: "restablecer"
-                        ayuda: "Restablecer posición, escala, opacidad y recorte"
+                        ayuda: qsTr("Restablecer posición, escala, opacidad y recorte")
                         onPulsado: panel.editor.resetTransform(propiedades.sel.video)
                     }
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "estrella"
-                    texto: "Guardar como ajuste…"
-                    ayuda: "Guarda el aspecto del clip (y su animación) para aplicarlo a otros "
-                           + "desde la pestaña Efectos"
+                    texto: qsTr("Guardar como ajuste…")
+                    ayuda: qsTr("Guarda el aspecto del clip (y su animación) para aplicarlo a otros "
+                           + "desde la pestaña Efectos")
                     onPulsado: dialogoAjusteClip.guardar(propiedades.sel.video,
                                                          propiedades.anim.any === true)
                 }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Arrastra el número para cambiarlo (Mayús: más rápido, Ctrl: más fino) "
+                    text: qsTr("Arrastra el número para cambiarlo (Mayús: más rápido, Ctrl: más fino) "
                           + "o haz clic para escribirlo. En el visor: arrastra el clip para "
                           + "moverlo, sus esquinas para escalarlo y el círculo de arriba para "
                           + "girarlo (Mayús: de 15° en 15°). ⏱ anima la propiedad: "
-                          + "cada cambio en otro momento crea un keyframe ahí (◆)."
+                          + "cada cambio en otro momento crea un keyframe ahí (◆).")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -1023,7 +1024,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Text {
                         Layout.fillWidth: true
-                        text: "PUNTO DE ANCLAJE"
+                        text: qsTr("PUNTO DE ANCLAJE")
                         color: Theme.textoDesactivado
                         font.pixelSize: Theme.tamTextoPequeno
                         font.letterSpacing: 0.6
@@ -1036,18 +1037,18 @@ Rectangle {
                         implicitWidth: 24
                         implicitHeight: 22
                         activo: abierta
-                        ayuda: abierta ? "Ocultar la explicación" : "¿Qué es y cómo se usa?"
+                        ayuda: abierta ? qsTr("Ocultar la explicación") : qsTr("¿Qué es y cómo se usa?")
                         onPulsado: abierta = !abierta
                     }
                 }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Pega este clip a algo que se mueve en otro video (una mano, una cara, "
+                    text: qsTr("Pega este clip a algo que se mueve en otro video (una mano, una cara, "
                           + "un objeto…) para que lo acompañe solo: un texto, un emoji o un "
-                          + "desenfoque que siga a alguien."
+                          + "desenfoque que siga a alguien.")
                           + (ayudaAncla.abierta
-                             ? "\n\n1. Pon este clip en una pista por encima del video.\n"
+                             ? qsTr("\n\n1. Pon este clip en una pista por encima del video.\n"
                                + "2. Lleva el cabezal a un momento en que se vea lo que quieres "
                                + "seguir.\n"
                                + "3. Elige en «Seguir en» el video y pulsa «Marcar lo que se "
@@ -1055,7 +1056,7 @@ Rectangle {
                                + "4. Dibuja en el visor un recuadro sobre ello.\n\n"
                                + "SharkCut lo sigue desde el cabezal hacia delante y pone "
                                + "keyframes de posición (◆), que puedes retocar como cualquier "
-                               + "otro. Funciona mejor con algo que tenga textura y contraste."
+                               + "otro. Funciona mejor con algo que tenga textura y contraste.")
                              : "")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
@@ -1063,7 +1064,7 @@ Rectangle {
                 Selector {
                     id: selectorAncla
                     visible: objetivos.length > 0 && !panel.editor.anchoring
-                    etiqueta: "Seguir en"
+                    etiqueta: qsTr("Seguir en")
                     // Los clips que se ven en el cabezal: se recalcula al moverlo, pero no
                     // en cada fotograma de la reproducción.
                     property var objetivos: []
@@ -1088,8 +1089,8 @@ Rectangle {
                     visible: selectorAncla.objetivos.length === 0 && !panel.editor.anchoring
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Pon el cabezal donde se vea, junto a este clip, el video que tiene "
-                          + "lo que quieres seguir (una mano, una cara, un objeto…)."
+                    text: qsTr("Pon el cabezal donde se vea, junto a este clip, el video que tiene "
+                          + "lo que quieres seguir (una mano, una cara, un objeto…).")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -1097,12 +1098,12 @@ Rectangle {
                     visible: selectorAncla.objetivos.length > 0 && !panel.editor.anchoring
                     Layout.fillWidth: true
                     icono: "ancla"
-                    texto: panel.editor.anchorPicking ? "Dibuja un recuadro en el visor…"
-                                                      : "Marcar lo que se sigue"
+                    texto: panel.editor.anchorPicking ? qsTr("Dibuja un recuadro en el visor…")
+                                                      : qsTr("Marcar lo que se sigue")
                     activo: panel.editor.anchorPicking
                     enabled: propiedades.videoEditable
-                    ayuda: "Dibuja en el visor un recuadro sobre lo que se mueve; el clip lo "
-                           + "seguirá desde el cabezal hacia delante (Esc: cancelar)"
+                    ayuda: qsTr("Dibuja en el visor un recuadro sobre lo que se mueve; el clip lo "
+                           + "seguirá desde el cabezal hacia delante (Esc: cancelar)")
                     onPulsado: {
                         if (panel.editor.anchorPicking)
                             panel.editor.cancelAnchorPick()
@@ -1127,7 +1128,7 @@ Rectangle {
                         }
                     }
                     BotonIcono {
-                        texto: "Cancelar"
+                        texto: qsTr("Cancelar")
                         implicitHeight: 24
                         onPulsado: panel.editor.cancelAnchor()
                     }
@@ -1151,26 +1152,26 @@ Rectangle {
                 spacing: 8
                 Text {
                     Layout.fillWidth: true
-                    text: "Pantalla verde"
+                    text: qsTr("Pantalla verde")
                     color: Theme.texto
                     font.pixelSize: Theme.tamTexto
                     font.bold: true
                 }
                 BotonIcono {
-                    texto: propiedades.croma.enabled ? "Activada" : "Desactivada"
+                    texto: propiedades.croma.enabled ? qsTr("Activada") : qsTr("Desactivada")
                     activo: propiedades.croma.enabled === true
                     enabled: propiedades.videoEditable
                     implicitHeight: 26
-                    ayuda: "Vuelve transparente el color de fondo del clip"
+                    ayuda: qsTr("Vuelve transparente el color de fondo del clip")
                     onPulsado: propiedades.aplicar({ keyEnabled: !propiedades.croma.enabled },
-                                                   "Pantalla verde")
+                                                   qsTr("Pantalla verde"))
                 }
                 BotonIcono {
                     icono: "quitar"
                     enabled: propiedades.videoEditable
                     implicitHeight: 26
-                    ayuda: "Quitar el efecto de pantalla verde del clip"
-                    onPulsado: propiedades.aplicar({ keyRemove: true }, "Quitar pantalla verde")
+                    ayuda: qsTr("Quitar el efecto de pantalla verde del clip")
+                    onPulsado: propiedades.aplicar({ keyRemove: true }, qsTr("Quitar pantalla verde"))
                 }
             }
             ColumnLayout {
@@ -1200,14 +1201,14 @@ Rectangle {
                         }
                         Ayuda {
                             visible: zonaMuestraCroma.containsMouse
-                            text: "Elegir el color que se quita"
+                            text: qsTr("Elegir el color que se quita")
                         }
                         SelectorColor {
                             id: selectorCroma
                             y: muestraCroma.height + 4
                             color: propiedades.croma.color || "#00FF00"
                             onElegido: (c) => propiedades.aplicar({ keyEnabled: true, keyColor: c },
-                                                                  "Pantalla verde")
+                                                                  qsTr("Pantalla verde"))
                         }
                     }
                     TextField {
@@ -1229,34 +1230,34 @@ Rectangle {
                         onEditingFinished: {
                             const hex = text.startsWith("#") ? text : "#" + text
                             if (/^#[0-9a-fA-F]{6}$/.test(hex))
-                                propiedades.aplicar({ keyEnabled: true, keyColor: hex }, "Pantalla verde")
+                                propiedades.aplicar({ keyEnabled: true, keyColor: hex }, qsTr("Pantalla verde"))
                             // Al escribir se pierde el enlace: que siga al clip seleccionado.
                             text = Qt.binding(() => propiedades.croma.color || "")
                         }
                     }
                     BotonIcono {
-                        texto: "Verde"
+                        texto: qsTr("Verde")
                         implicitHeight: 26
-                        ayuda: "Verde puro (#00FF00), el de la mayoría de los efectos con fondo verde"
+                        ayuda: qsTr("Verde puro (#00FF00), el de la mayoría de los efectos con fondo verde")
                         onPulsado: propiedades.aplicar({ keyEnabled: true, keyColor: "#00FF00" },
-                                                       "Pantalla verde")
+                                                       qsTr("Pantalla verde"))
                     }
                     BotonIcono {
-                        texto: "Azul"
+                        texto: qsTr("Azul")
                         implicitHeight: 26
-                        ayuda: "Pantalla azul (#0047BB)"
+                        ayuda: qsTr("Pantalla azul (#0047BB)")
                         onPulsado: propiedades.aplicar({ keyEnabled: true, keyColor: "#0047BB" },
-                                                       "Pantalla verde")
+                                                       qsTr("Pantalla verde"))
                     }
                     Item { Layout.fillWidth: true }
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "gotero"
-                    texto: panel.editor.detectingKey ? "Buscando el color…" : "Detectar el color del fondo"
+                    texto: panel.editor.detectingKey ? qsTr("Buscando el color…") : qsTr("Detectar el color del fondo")
                     enabled: !panel.editor.detectingKey
-                    ayuda: "Busca el color de fondo en los bordes del fotograma que se ve y activa "
-                           + "la pantalla verde con él"
+                    ayuda: qsTr("Busca el color de fondo en los bordes del fotograma que se ve y activa "
+                           + "la pantalla verde con él")
                     onPulsado: {
                         avisoCroma.visible = false
                         panel.editor.detectKeyColor(propiedades.sel.video)
@@ -1267,8 +1268,8 @@ Rectangle {
                     Layout.fillWidth: true
                     visible: false
                     wrapMode: Text.WordWrap
-                    text: "No se encontró un color de fondo en los bordes de este fotograma. "
-                          + "Mueve el cabezal a un momento en que se vea el fondo o escribe el color."
+                    text: qsTr("No se encontró un color de fondo en los bordes de este fotograma. "
+                          + "Mueve el cabezal a un momento en que se vea el fondo o escribe el color.")
                     color: Theme.aviso
                     font.pixelSize: Theme.tamTextoPequeno
                     Connections {
@@ -1277,7 +1278,7 @@ Rectangle {
                     }
                 }
                 CampoNumero {
-                    etiqueta: "Similitud"
+                    etiqueta: qsTr("Similitud")
                     unidad: "%"
                     paso: 0.2
                     desde: 0
@@ -1285,10 +1286,10 @@ Rectangle {
                     valor: (propiedades.croma.similarity || 0) * 100
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ keySimilarity: v / 100 })
-                    onCambiado: (v) => propiedades.aplicar({ keySimilarity: v / 100 }, "Pantalla verde")
+                    onCambiado: (v) => propiedades.aplicar({ keySimilarity: v / 100 }, qsTr("Pantalla verde"))
                 }
                 CampoNumero {
-                    etiqueta: "Suavidad"
+                    etiqueta: qsTr("Suavidad")
                     unidad: "%"
                     paso: 0.2
                     desde: 0
@@ -1296,10 +1297,10 @@ Rectangle {
                     valor: (propiedades.croma.smoothness || 0) * 100
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ keySmoothness: v / 100 })
-                    onCambiado: (v) => propiedades.aplicar({ keySmoothness: v / 100 }, "Pantalla verde")
+                    onCambiado: (v) => propiedades.aplicar({ keySmoothness: v / 100 }, qsTr("Pantalla verde"))
                 }
                 CampoNumero {
-                    etiqueta: "Quitar reflejo"
+                    etiqueta: qsTr("Quitar reflejo")
                     unidad: "%"
                     paso: 0.2
                     desde: 0
@@ -1307,14 +1308,14 @@ Rectangle {
                     valor: (propiedades.croma.spill || 0) * 100
                     activo: propiedades.videoEditable
                     onCambiando: (v) => propiedades.vista({ keySpill: v / 100 })
-                    onCambiado: (v) => propiedades.aplicar({ keySpill: v / 100 }, "Pantalla verde")
+                    onCambiado: (v) => propiedades.aplicar({ keySpill: v / 100 }, qsTr("Pantalla verde"))
                 }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Similitud: cuánto se parece un color al del fondo para quitarlo (súbela "
+                    text: qsTr("Similitud: cuánto se parece un color al del fondo para quitarlo (súbela "
                           + "si quedan restos del fondo). Suavidad: borde gradual. Quitar reflejo: "
-                          + "elimina el tono del fondo que se cuela en los bordes."
+                          + "elimina el tono del fondo que se cuela en los bordes.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -1324,61 +1325,61 @@ Rectangle {
             CabeceraEfecto {
                 id: seccionByn
                 visible: propiedades.hayVideo && propiedades.fx.grayscaleOn === true
-                titulo: "Blanco y negro"
-                onQuitar: propiedades.aplicar({ grayscaleOn: false }, "Quitar blanco y negro")
+                titulo: qsTr("Blanco y negro")
+                onQuitar: propiedades.aplicar({ grayscaleOn: false }, qsTr("Quitar blanco y negro"))
             }
             CampoAnimable {
                 clave: "grayscale"
                 visible: seccionByn.visible
                 enabled: propiedades.videoEditable
-                etiqueta: "Intensidad"
+                etiqueta: qsTr("Intensidad")
                 unidad: "%"
                 paso: 0.5
                 desde: 0
                 hasta: 100
                 valor: (propiedades.fx.grayscale !== undefined ? propiedades.fx.grayscale : 1) * 100
                 onCambiando: (v) => propiedades.vista({ grayscale: v / 100 })
-                onCambiado: (v) => propiedades.aplicar({ grayscale: v / 100 }, "Blanco y negro")
+                onCambiado: (v) => propiedades.aplicar({ grayscale: v / 100 }, qsTr("Blanco y negro"))
             }
 
             CabeceraEfecto {
                 id: seccionTinte
                 visible: propiedades.hayVideo && propiedades.fx.tintOn === true
-                titulo: "Tinte"
-                onQuitar: propiedades.aplicar({ tintOn: false }, "Quitar tinte")
+                titulo: qsTr("Tinte")
+                onQuitar: propiedades.aplicar({ tintOn: false }, qsTr("Quitar tinte"))
             }
             CampoColor {
                 visible: seccionTinte.visible
                 enabled: propiedades.videoEditable
-                etiqueta: "Color"
+                etiqueta: qsTr("Color")
                 color: propiedades.fx.tintColor || "#FF8A3D"
-                onElegido: (c) => propiedades.aplicar({ tintColor: c }, "Color del tinte")
+                onElegido: (c) => propiedades.aplicar({ tintColor: c }, qsTr("Color del tinte"))
             }
             CampoAnimable {
                 clave: "tint"
                 visible: seccionTinte.visible
                 enabled: propiedades.videoEditable
-                etiqueta: "Intensidad"
+                etiqueta: qsTr("Intensidad")
                 unidad: "%"
                 paso: 0.5
                 desde: 0
                 hasta: 100
                 valor: (propiedades.fx.tint !== undefined ? propiedades.fx.tint : 1) * 100
                 onCambiando: (v) => propiedades.vista({ tint: v / 100 })
-                onCambiado: (v) => propiedades.aplicar({ tint: v / 100 }, "Tinte")
+                onCambiado: (v) => propiedades.aplicar({ tint: v / 100 }, qsTr("Tinte"))
             }
 
             CabeceraEfecto {
                 id: seccionDesenfoque
                 visible: propiedades.hayVideo && propiedades.fx.blurOn === true
-                titulo: "Desenfoque"
-                onQuitar: propiedades.aplicar({ blurOn: false }, "Quitar desenfoque")
+                titulo: qsTr("Desenfoque")
+                onQuitar: propiedades.aplicar({ blurOn: false }, qsTr("Quitar desenfoque"))
             }
             CampoAnimable {
                 clave: "blur"
                 visible: seccionDesenfoque.visible
                 enabled: propiedades.videoEditable
-                etiqueta: "Cantidad"
+                etiqueta: qsTr("Cantidad")
                 unidad: "px"
                 decimales: 1
                 paso: 0.2
@@ -1386,34 +1387,34 @@ Rectangle {
                 hasta: 200
                 valor: propiedades.fx.blur || 0
                 onCambiando: (v) => propiedades.vista({ blur: v })
-                onCambiado: (v) => propiedades.aplicar({ blur: v }, "Desenfoque")
+                onCambiado: (v) => propiedades.aplicar({ blur: v }, qsTr("Desenfoque"))
             }
 
             CabeceraEfecto {
                 id: seccionEsquinas
                 visible: propiedades.hayVideo && propiedades.fx.cornersOn === true
-                titulo: "Esquinas redondeadas"
-                onQuitar: propiedades.aplicar({ cornersOn: false }, "Quitar esquinas redondeadas")
+                titulo: qsTr("Esquinas redondeadas")
+                onQuitar: propiedades.aplicar({ cornersOn: false }, qsTr("Quitar esquinas redondeadas"))
             }
             CampoAnimable {
                 clave: "corners"
                 visible: seccionEsquinas.visible
                 enabled: propiedades.videoEditable
-                etiqueta: "Radio"
+                etiqueta: qsTr("Radio")
                 unidad: "px"
                 paso: 0.5
                 desde: 0
                 hasta: 2000
                 valor: propiedades.fx.corners || 0
                 onCambiando: (v) => propiedades.vista({ corners: v })
-                onCambiado: (v) => propiedades.aplicar({ corners: v }, "Esquinas redondeadas")
+                onCambiado: (v) => propiedades.aplicar({ corners: v }, qsTr("Esquinas redondeadas"))
             }
 
             CabeceraEfecto {
                 id: seccionSombra
                 visible: propiedades.hayVideo && propiedades.fx.shadowOn === true
-                titulo: "Sombra o resplandor"
-                onQuitar: propiedades.aplicar({ shadowOn: false }, "Quitar sombra")
+                titulo: qsTr("Sombra o resplandor")
+                onQuitar: propiedades.aplicar({ shadowOn: false }, qsTr("Quitar sombra"))
             }
             ColumnLayout {
                 visible: seccionSombra.visible
@@ -1421,17 +1422,17 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 6
                 CampoColor {
-                    etiqueta: "Color"
+                    etiqueta: qsTr("Color")
                     color: propiedades.fx.shadowColor || "#000000"
-                    onElegido: (c) => propiedades.aplicar({ shadowColor: c }, "Color de la sombra")
+                    onElegido: (c) => propiedades.aplicar({ shadowColor: c }, qsTr("Color de la sombra"))
                 }
                 Repeater {
                     model: [
-                        { clave: "shadowOpacity", nombre: "Opacidad", unidad: "%", factor: 100, desde: 0, hasta: 100 },
-                        { clave: "shadowSoftness", nombre: "Difuminado", unidad: "px", factor: 1, desde: 0, hasta: 200 },
-                        { clave: "shadowSpread", nombre: "Tamaño", unidad: "px", factor: 1, desde: 0, hasta: 200 },
-                        { clave: "shadowX", nombre: "Distancia X", unidad: "px", factor: 1, desde: -2000, hasta: 2000 },
-                        { clave: "shadowY", nombre: "Distancia Y", unidad: "px", factor: 1, desde: -2000, hasta: 2000 }
+                        { clave: "shadowOpacity", nombre: qsTr("Opacidad"), unidad: "%", factor: 100, desde: 0, hasta: 100 },
+                        { clave: "shadowSoftness", nombre: qsTr("Difuminado"), unidad: "px", factor: 1, desde: 0, hasta: 200 },
+                        { clave: "shadowSpread", nombre: qsTr("Tamaño"), unidad: "px", factor: 1, desde: 0, hasta: 200 },
+                        { clave: "shadowX", nombre: qsTr("Distancia X"), unidad: "px", factor: 1, desde: -2000, hasta: 2000 },
+                        { clave: "shadowY", nombre: qsTr("Distancia Y"), unidad: "px", factor: 1, desde: -2000, hasta: 2000 }
                     ]
                     delegate: CampoAnimable {
                         required property var modelData
@@ -1450,15 +1451,15 @@ Rectangle {
                         onCambiado: (v) => {
                             const valores = {}
                             valores[modelData.clave] = v / modelData.factor
-                            propiedades.aplicar(valores, "Sombra")
+                            propiedades.aplicar(valores, qsTr("Sombra"))
                         }
                     }
                 }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Sigue la forma del clip, también su transparencia y la pantalla verde. "
-                          + "Para un resplandor: color vivo, distancia 0 y algo de tamaño."
+                    text: qsTr("Sigue la forma del clip, también su transparencia y la pantalla verde. "
+                          + "Para un resplandor: color vivo, distancia 0 y algo de tamaño.")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -1472,14 +1473,14 @@ Rectangle {
                 Icono { nombre: "audio"; tam: 15; color: Theme.clipAudioClaro }
                 Text {
                     Layout.fillWidth: true
-                    text: "Audio · " + (propiedades.sel.audioTrack || "")
+                    text: qsTr("Audio · ") + (propiedades.sel.audioTrack || "")
                     color: Theme.texto
                     font.pixelSize: Theme.tamTexto
                     font.bold: true
                 }
                 Chip {
                     visible: propiedades.hayAudio && propiedades.sel.audioLocked
-                    texto: "BLOQUEADA"
+                    texto: qsTr("BLOQUEADA")
                     colorTexto: Theme.aviso
                 }
             }
@@ -1491,19 +1492,19 @@ Rectangle {
                 spacing: 8
                 Deslizador {
                     id: volumen
-                    etiqueta: "Volumen"
+                    etiqueta: qsTr("Volumen")
                     from: -60
                     to: 15
                     stepSize: 0.5
                     valor: propiedades.sel.volumeDb !== undefined ? propiedades.sel.volumeDb : 0
-                    textoValor: valorActual <= -60 ? "Silencio"
-                                : (valorActual > 0 ? "+" : "") + valorActual.toFixed(1) + " dB"
+                    textoValor: valorActual <= -60 ? qsTr("Silencio")
+                                : (valorActual > 0 ? "+" : "") + Idioma.number(valorActual, 1) + " dB"
                     onSoltado: (v) => panel.editor.setClipVolume(propiedades.sel.audio, v)
                 }
                 BotonIcono {
                     Layout.alignment: Qt.AlignBottom
                     texto: "0 dB"
-                    ayuda: "Volumen original"
+                    ayuda: qsTr("Volumen original")
                     implicitHeight: 26
                     onPulsado: panel.editor.setClipVolume(propiedades.sel.audio, 0)
                 }
@@ -1519,7 +1520,7 @@ Rectangle {
                 spacing: 6
                 Text {
                     Layout.topMargin: 4
-                    text: "PISTAS DEL ARCHIVO"
+                    text: qsTr("PISTAS DEL ARCHIVO")
                     color: Theme.textoDesactivado
                     font.pixelSize: Theme.tamTextoPequeno
                     font.letterSpacing: 0.6
@@ -1527,9 +1528,9 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: "Este archivo tiene " + parent.pistas.length + " pistas de audio. Elige "
+                    text: qsTr("Este archivo tiene ") + parent.pistas.length + qsTr(" pistas de audio. Elige "
                           + "cuál suena en este clip, o pon cada una en su propia pista de la línea "
-                          + "de tiempo para ajustarlas por separado."
+                          + "de tiempo para ajustarlas por separado.")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTextoPequeno
                 }
@@ -1540,19 +1541,19 @@ Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 28
                         texto: modelData.name + " · " + modelData.detail
-                               + (modelData.main ? " · principal" : "")
+                               + (modelData.main ? qsTr(" · principal") : "")
                         activo: modelData.selected === true
-                        ayuda: "Que suene esta pista del archivo en el clip"
+                        ayuda: qsTr("Que suene esta pista del archivo en el clip")
                         onPulsado: panel.editor.setClipAudioStream(propiedades.sel.audio, modelData.index)
                     }
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "audio"
-                    texto: "Cada pista en su propia pista de audio"
-                    ayuda: "Este clip se queda con la que suena; cada una de las demás va a una "
+                    texto: qsTr("Cada pista en su propia pista de audio")
+                    ayuda: qsTr("Este clip se queda con la que suena; cada una de las demás va a una "
                            + "pista de audio de debajo, con el mismo tramo (también los demás clips "
-                           + "de audio seleccionados)"
+                           + "de audio seleccionados)")
                     onPulsado: panel.editor.separateAudioStreams(propiedades.sel.audio)
                 }
             }
@@ -1563,8 +1564,8 @@ Rectangle {
                 visible: propiedades.uno && propiedades.sel.linked
                 Layout.fillWidth: true
                 icono: "desvincular"
-                texto: "Desvincular audio y video"
-                ayuda: "Para mover, recortar o quitar el video y su audio por separado"
+                texto: qsTr("Desvincular audio y video")
+                ayuda: qsTr("Para mover, recortar o quitar el video y su audio por separado")
                 onPulsado: panel.editor.unlinkSelection()
             }
         }
@@ -1593,7 +1594,7 @@ Rectangle {
                 icono: "quitar"
                 implicitHeight: 26
                 enabled: propiedades.videoEditable
-                ayuda: "Quitar el efecto «" + cabeceraEfecto.titulo + "»"
+                ayuda: qsTr("Quitar el efecto «") + cabeceraEfecto.titulo + "»"
                 onPulsado: cabeceraEfecto.quitar()
             }
         }
@@ -1629,8 +1630,8 @@ Rectangle {
         BotonKey {
             icono: "reloj"
             encendido: campoA.animada
-            ayuda: campoA.animada ? "Dejar de animar (se queda con el valor de ahora)"
-                                  : "Animar: los cambios en distintos momentos crean keyframes"
+            ayuda: campoA.animada ? qsTr("Dejar de animar (se queda con el valor de ahora)")
+                                  : qsTr("Animar: los cambios en distintos momentos crean keyframes")
             onPulsado: panel.editor.setPropertyAnimated(propiedades.sel.video, campoA.clave,
                                                         !campoA.animada)
         }
@@ -1638,21 +1639,21 @@ Rectangle {
             visible: campoA.animada
             icono: "anterior"
             enabled: campoA.info.prev === true
-            ayuda: "Keyframe anterior"
+            ayuda: qsTr("Keyframe anterior")
             onPulsado: panel.editor.goToKeyframe(propiedades.sel.video, campoA.clave, -1)
         }
         BotonKey {
             visible: campoA.animada
             icono: campoA.info.key ? "keyframeLleno" : "keyframe"
             encendido: campoA.info.key === true
-            ayuda: campoA.info.key ? "Quitar el keyframe del cabezal" : "Poner un keyframe en el cabezal"
+            ayuda: campoA.info.key ? qsTr("Quitar el keyframe del cabezal") : qsTr("Poner un keyframe en el cabezal")
             onPulsado: panel.editor.toggleKeyframe(propiedades.sel.video, campoA.clave)
         }
         BotonKey {
             visible: campoA.animada
             icono: "siguiente"
             enabled: campoA.info.next === true
-            ayuda: "Keyframe siguiente"
+            ayuda: qsTr("Keyframe siguiente")
             onPulsado: panel.editor.goToKeyframe(propiedades.sel.video, campoA.clave, 1)
         }
     }
@@ -1719,7 +1720,7 @@ Rectangle {
             }
             Ayuda {
                 visible: zonaMuestra.containsMouse
-                text: "Elegir el color"
+                text: qsTr("Elegir el color")
             }
             SelectorColor {
                 id: selector

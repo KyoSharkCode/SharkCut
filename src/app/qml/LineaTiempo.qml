@@ -411,13 +411,13 @@ Rectangle {
 
     // Velocidad para mostrar: «2×», «0,5×», «1,25×».
     function textoVelocidad(v) {
-        return (Math.round(v * 100) / 100).toString().replace(".", ",") + "×"
+        return Idioma.shortNumber(v, 2) + "×"
     }
 
     function textoVolumen(db) {
         if (db <= -60)
             return "−∞ dB"
-        return (db > 0 ? "+" : db < 0 ? "−" : "") + Math.abs(db).toFixed(1) + " dB"
+        return (db > 0 ? "+" : db < 0 ? "−" : "") + Idioma.number(Math.abs(db), 1) + " dB"
     }
 
     property bool seguirCabezal: true
@@ -476,19 +476,19 @@ Rectangle {
 
             BotonIcono {
                 icono: "seleccion"
-                ayuda: "Selección" + Atajos.hints.seleccion + ": mover clips (también a otra pista) y recortarlos"
+                ayuda: qsTr("Selección") + Atajos.hints.seleccion + qsTr(": mover clips (también a otra pista) y recortarlos")
                 activo: raiz.herramienta === "seleccion"
                 onPulsado: raiz.herramienta = "seleccion"
             }
             BotonIcono {
                 icono: "cuchilla"
-                ayuda: "Cuchilla" + Atajos.hints.cuchilla + ": dividir donde hagas clic"
+                ayuda: qsTr("Cuchilla") + Atajos.hints.cuchilla + qsTr(": dividir donde hagas clic")
                 activo: raiz.herramienta === "cuchilla"
                 onPulsado: raiz.herramienta = "cuchilla"
             }
             BotonIcono {
                 icono: "iman"
-                ayuda: "Imán" + Atajos.hints.iman + ": pegar a bordes y al cabezal"
+                ayuda: qsTr("Imán") + Atajos.hints.iman + qsTr(": pegar a bordes y al cabezal")
                 activo: raiz.iman
                 onPulsado: raiz.iman = !raiz.iman
             }
@@ -500,13 +500,13 @@ Rectangle {
             }
             BotonIcono {
                 icono: "dividir"
-                ayuda: "Dividir en el cabezal" + Atajos.hints.dividir
+                ayuda: qsTr("Dividir en el cabezal") + Atajos.hints.dividir
                 enabled: raiz.editor.frameCount > 0
                 onPulsado: raiz.editor.splitAtPlayhead()
             }
             BotonIcono {
                 icono: "quitar"
-                ayuda: "Quitar la selección" + Atajos.hints.quitar
+                ayuda: qsTr("Quitar la selección") + Atajos.hints.quitar
                 enabled: raiz.editor.selection.length > 0
                 onPulsado: raiz.editor.removeSelection()
             }
@@ -564,7 +564,7 @@ Rectangle {
                 }
                 BotonIcono {
                     icono: "mas"
-                    ayuda: "Nueva secuencia"
+                    ayuda: qsTr("Nueva secuencia")
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.nuevaSecuencia()
@@ -573,21 +573,21 @@ Rectangle {
                 // Zoom, en la esquina superior derecha.
                 BotonIcono {
                     icono: "alejar"
-                    ayuda: "Alejar" + Atajos.hints.alejar + " · Ctrl + rueda"
+                    ayuda: qsTr("Alejar") + Atajos.hints.alejar + qsTr(" · Ctrl + rueda")
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.alejar()
                 }
                 BotonIcono {
                     icono: "acercar"
-                    ayuda: "Acercar" + Atajos.hints.acercar + " · Ctrl + rueda"
+                    ayuda: qsTr("Acercar") + Atajos.hints.acercar + qsTr(" · Ctrl + rueda")
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.acercar()
                 }
                 BotonIcono {
                     icono: "ajustar"
-                    ayuda: "Ver todo" + Atajos.hints.verTodo + " · rueda: moverse en el tiempo · Alt + rueda: entre pistas"
+                    ayuda: qsTr("Ver todo") + Atajos.hints.verTodo + qsTr(" · rueda: moverse en el tiempo · Alt + rueda: entre pistas")
                     implicitWidth: 28
                     implicitHeight: 26
                     onPulsado: raiz.encajar()
@@ -640,21 +640,21 @@ Rectangle {
                             spacing: 4
                             BotonIcono {
                                 texto: "+V"
-                                ayuda: "Añadir una pista de video encima"
+                                ayuda: qsTr("Añadir una pista de video encima")
                                 implicitWidth: 27
                                 implicitHeight: 22
                                 onPulsado: raiz.editor.addTrack("video")
                             }
                             BotonIcono {
                                 texto: "+A"
-                                ayuda: "Añadir una pista de audio debajo"
+                                ayuda: qsTr("Añadir una pista de audio debajo")
                                 implicitWidth: 27
                                 implicitHeight: 22
                                 onPulsado: raiz.editor.addTrack("audio")
                             }
                             BotonIcono {
                                 texto: "+S"
-                                ayuda: "Añadir una pista de subtítulos (arriba)"
+                                ayuda: qsTr("Añadir una pista de subtítulos (arriba)")
                                 implicitWidth: 27
                                 implicitHeight: 22
                                 onPulsado: raiz.editor.addCaptionTrack()
@@ -844,7 +844,7 @@ Rectangle {
                                     x: Math.max(6, vista.contentX - subtitulo.x + 6)
                                     sourceComponent: Text {
                                         text: subtitulo.width > 200
-                                              ? subtitulo.dato.count + " subtítulos · clic: elegir uno · doble clic: acercar"
+                                              ? subtitulo.dato.count + qsTr(" subtítulos · clic: elegir uno · doble clic: acercar")
                                               : "×" + subtitulo.dato.count
                                         color: Theme.texto
                                         opacity: 0.7
@@ -887,8 +887,8 @@ Rectangle {
                                     }
                                     Ayuda {
                                         visible: zonaBloqueSub.containsMouse && !zonaBloqueSub.pressed
-                                        text: subtitulo.dato.count + " subtítulos muy cortos a este zoom: "
-                                              + "clic para elegir el de debajo, doble clic para acercar"
+                                        text: subtitulo.dato.count + qsTr(" subtítulos muy cortos a este zoom: "
+                                              + "clic para elegir el de debajo, doble clic para acercar")
                                     }
                                 }
                                 Rectangle {
@@ -1031,8 +1031,8 @@ Rectangle {
                                 Text {
                                     anchors.centerIn: parent
                                     text: parent.modelData === "video"
-                                          ? "Suelta aquí para crear una pista de video nueva"
-                                          : "Suelta aquí para crear una pista de audio nueva"
+                                          ? qsTr("Suelta aquí para crear una pista de video nueva")
+                                          : qsTr("Suelta aquí para crear una pista de audio nueva")
                                     color: Theme.acento
                                     font.pixelSize: Theme.tamTextoPequeno
                                 }
@@ -1175,7 +1175,7 @@ Rectangle {
                                                         }
                                                         Text {
                                                             anchors.verticalCenter: parent.verticalCenter
-                                                            text: "Calculando la onda…"
+                                                            text: qsTr("Calculando la onda…")
                                                             color: Theme.texto
                                                             font.pixelSize: Theme.tamTextoPequeno
                                                         }
@@ -1232,7 +1232,7 @@ Rectangle {
                                             // Una pista concreta de un archivo con varias: su número.
                                             text: elemento.modelData.name
                                                   + (!elemento.esVideo && elemento.modelData.audioStream >= 0
-                                                     ? " · pista " + (elemento.modelData.audioStream + 1) : "")
+                                                     ? qsTr(" · pista ") + (elemento.modelData.audioStream + 1) : "")
                                             color: Theme.texto
                                             // Contorno oscuro: legible sobre las miniaturas
                                             style: elemento.esVideo ? Text.Outline : Text.Normal
@@ -1342,7 +1342,7 @@ Rectangle {
                                         }
                                         Ayuda {
                                             visible: zonaRombo.containsMouse && !zonaRombo.pressed
-                                            text: "Keyframe: clic para ir, arrastra para moverlo"
+                                            text: qsTr("Keyframe: clic para ir, arrastra para moverlo")
                                         }
                                     }
                                 }
@@ -1354,7 +1354,7 @@ Rectangle {
                                     x: Math.max(6, vista.contentX - elemento.x + 6)
                                     sourceComponent: Text {
                                         text: elemento.width > 200
-                                              ? elemento.modelData.count + " clips · clic: elegir uno · doble clic: acercar"
+                                              ? elemento.modelData.count + qsTr(" clips · clic: elegir uno · doble clic: acercar")
                                               : "×" + elemento.modelData.count
                                         color: Theme.texto
                                         opacity: 0.7
@@ -1419,8 +1419,8 @@ Rectangle {
                                     }
                                     Ayuda {
                                         visible: zonaBloque.containsMouse && !zonaBloque.pressed
-                                        text: elemento.modelData.count + " clips muy cortos a este zoom: "
-                                              + "clic para elegir el de debajo, doble clic para acercar"
+                                        text: elemento.modelData.count + qsTr(" clips muy cortos a este zoom: "
+                                              + "clic para elegir el de debajo, doble clic para acercar")
                                     }
                                 }
 
@@ -1533,7 +1533,7 @@ Rectangle {
                                         }
                                         Ayuda {
                                             visible: borde.containsMouse && !borde.pressed
-                                            text: "Arrastra para recortar · Ctrl + arrastrar: cambiar la velocidad"
+                                            text: qsTr("Arrastra para recortar · Ctrl + arrastrar: cambiar la velocidad")
                                         }
                                         onPressed: (m) => {
                                             raiz.editor.select(elemento.modelData.id, false)
@@ -2046,10 +2046,10 @@ Rectangle {
                                         id: ayudaMarcador
                                         visible: zonaMarcador.containsMouse && marcador.arrastre < 0
                                         text: (marcador.modelData.name.length > 0 ? marcador.modelData.name
-                                                                                  : "Marcador")
+                                                                                  : qsTr("Marcador"))
                                               + " · " + raiz.editor.timecodeFor(marcador.modelData.frame)
-                                              + "\nM: marcador en el cabezal · Mayús+M / Ctrl+Mayús+M: "
-                                              + "al siguiente / anterior"
+                                              + qsTr("\nM: marcador en el cabezal · Mayús+M / Ctrl+Mayús+M: "
+                                              + "al siguiente / anterior")
                                     }
                                 }
                             }
@@ -2138,10 +2138,10 @@ Rectangle {
                 visible: raiz.editor.frameCount === 0
                 horizontalAlignment: Text.AlignHCenter
                 text: !raiz.editor.hasSequence
-                      ? "No hay ninguna secuencia abierta: abre una desde Medios (doble clic) o crea "
-                        + "una nueva con «+»."
-                      : "Arrastra medios desde la biblioteca (o archivos desde el explorador) a una pista: "
-                        + "el video a V1, la facecam a V2, la música a A2…"
+                      ? qsTr("No hay ninguna secuencia abierta: abre una desde Medios (doble clic) o crea "
+                        + "una nueva con «+».")
+                      : qsTr("Arrastra medios desde la biblioteca (o archivos desde el explorador) a una pista: "
+                        + "el video a V1, la facecam a V2, la música a A2…")
                 color: Theme.textoSecundario
                 font.pixelSize: Theme.tamTextoPequeno
                 elide: Text.ElideRight
@@ -2194,12 +2194,12 @@ Rectangle {
         readonly property int delMismoTipo: pista === null ? 0
             : raiz.editor.tracks.filter((t) => t.video === pista.video).length
         Action {
-            text: "Cerrar este hueco"
+            text: qsTr("Cerrar este hueco")
             enabled: menuPista.hayHueco
             onTriggered: raiz.editor.closeGap(menuPista.pista.index, menuPista.fotograma)
         }
         Action {
-            text: "Pegar en el cabezal" + Atajos.hints.pegar
+            text: qsTr("Pegar en el cabezal") + Atajos.hints.pegar
             enabled: raiz.editor.canPaste
             onTriggered: raiz.editor.pasteAtPlayhead()
         }
@@ -2207,36 +2207,36 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Añadir pista de video"
+            text: qsTr("Añadir pista de video")
             onTriggered: raiz.editor.addTrack("video")
         }
         Action {
-            text: "Añadir pista de audio"
+            text: qsTr("Añadir pista de audio")
             onTriggered: raiz.editor.addTrack("audio")
         }
         MenuSeparator {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Alto normal de esta pista"
+            text: qsTr("Alto normal de esta pista")
             enabled: menuPista.pista !== null && menuPista.pista.height !== raiz.alturaPista
             onTriggered: raiz.editor.setTrackHeight(menuPista.pista.index, raiz.alturaPista)
         }
         Action {
-            text: "Todas las pistas más altas (Alt++)"
+            text: qsTr("Todas las pistas más altas (Alt++)")
             onTriggered: raiz.altoDeTodas(1)
         }
         Action {
-            text: "Todas las pistas más bajas (Alt+−)"
+            text: qsTr("Todas las pistas más bajas (Alt+−)")
             onTriggered: raiz.altoDeTodas(-1)
         }
         MenuSeparator {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: menuPista.pista === null ? "Quitar pista"
-                  : "Quitar la pista " + menuPista.pista.name
-                    + (menuPista.pista.empty ? "" : " y sus clips")
+            text: menuPista.pista === null ? qsTr("Quitar pista")
+                  : qsTr("Quitar la pista ") + menuPista.pista.name
+                    + (menuPista.pista.empty ? "" : qsTr(" y sus clips"))
             enabled: menuPista.delMismoTipo > 1
             onTriggered: raiz.editor.removeTrack(menuPista.pista.index)
         }
@@ -2250,18 +2250,18 @@ Rectangle {
             popup()
         }
         Action {
-            text: "Añadir subtítulo en el cabezal"
+            text: qsTr("Añadir subtítulo en el cabezal")
             enabled: menuSubtitulos.pista !== null && !menuSubtitulos.pista.locked
             onTriggered: raiz.editor.addCaptionAtPlayhead(menuSubtitulos.pista.index)
         }
         Action {
-            text: "Volver a dividir…"
+            text: qsTr("Volver a dividir…")
             enabled: menuSubtitulos.pista !== null && !menuSubtitulos.pista.locked
                      && menuSubtitulos.pista.count > 0
             onTriggered: raiz.dividirSubtitulos(menuSubtitulos.pista.index)
         }
         Action {
-            text: "Exportar como .srt…"
+            text: qsTr("Exportar como .srt…")
             enabled: menuSubtitulos.pista !== null && menuSubtitulos.pista.count > 0
             onTriggered: raiz.exportarSrt(menuSubtitulos.pista.index)
         }
@@ -2269,13 +2269,13 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Añadir pista de subtítulos"
+            text: qsTr("Añadir pista de subtítulos")
             onTriggered: raiz.editor.addCaptionTrack()
         }
         Action {
-            text: menuSubtitulos.pista === null ? "Quitar pista"
-                  : "Quitar la pista " + menuSubtitulos.pista.name
-                    + (menuSubtitulos.pista.count > 0 ? " y sus subtítulos" : "")
+            text: menuSubtitulos.pista === null ? qsTr("Quitar pista")
+                  : qsTr("Quitar la pista ") + menuSubtitulos.pista.name
+                    + (menuSubtitulos.pista.count > 0 ? qsTr(" y sus subtítulos") : "")
             enabled: menuSubtitulos.pista !== null && !menuSubtitulos.pista.locked
             onTriggered: raiz.editor.removeCaptionTrack(menuSubtitulos.pista.index)
         }
@@ -2290,25 +2290,25 @@ Rectangle {
         }
         function renombrar(m) {
             const id = m.id
-            dialogoNombre.pedir("Nombre del marcador", m.name, "Aceptar",
+            dialogoNombre.pedir(qsTr("Nombre del marcador"), m.name, qsTr("Aceptar"),
                                 (nombre) => raiz.editor.renameMarker(id, nombre))
         }
         Action {
-            text: "Ir al marcador"
+            text: qsTr("Ir al marcador")
             onTriggered: {
                 raiz.editor.pause()
                 raiz.editor.seek(menuMarcador.marcador.frame)
             }
         }
         Action {
-            text: "Ponerle nombre…"
+            text: qsTr("Ponerle nombre…")
             onTriggered: menuMarcador.renombrar(menuMarcador.marcador)
         }
         MenuSeparator {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Quitar el marcador"
+            text: qsTr("Quitar el marcador")
             onTriggered: raiz.editor.removeMarker(menuMarcador.marcador.id)
         }
     }
@@ -2322,27 +2322,27 @@ Rectangle {
         }
         Action {
             text: menuClip.clipMenu !== null && menuClip.clipMenu.linkedEffect
-                  ? "Desvincular la transición y su sonido" : "Desvincular audio y video"
+                  ? qsTr("Desvincular la transición y su sonido") : qsTr("Desvincular audio y video")
             enabled: menuClip.clipMenu !== null && menuClip.clipMenu.link !== 0
             onTriggered: raiz.editor.unlinkSelection()
         }
         Action {
-            text: "Ajustar al lienzo"
+            text: qsTr("Ajustar al lienzo")
             enabled: menuClip.clipMenu !== null && menuClip.clipMenu.video
             onTriggered: raiz.editor.fitClip(menuClip.clipMenu.id, false)
         }
         Action {
-            text: "Rellenar el lienzo"
+            text: qsTr("Rellenar el lienzo")
             enabled: menuClip.clipMenu !== null && menuClip.clipMenu.video
             onTriggered: raiz.editor.fitClip(menuClip.clipMenu.id, true)
         }
         Action {
-            text: "Girar 90° a la derecha"
+            text: qsTr("Girar 90° a la derecha")
             enabled: menuClip.clipMenu !== null && menuClip.clipMenu.video
             onTriggered: raiz.editor.rotateClip(menuClip.clipMenu.id, true)
         }
         Action {
-            text: "Girar 90° a la izquierda"
+            text: qsTr("Girar 90° a la izquierda")
             enabled: menuClip.clipMenu !== null && menuClip.clipMenu.video
             onTriggered: raiz.editor.rotateClip(menuClip.clipMenu.id, false)
         }
@@ -2350,15 +2350,15 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Copiar" + Atajos.hints.copiar
+            text: qsTr("Copiar") + Atajos.hints.copiar
             onTriggered: raiz.editor.copySelection()
         }
         Action {
-            text: "Cortar" + Atajos.hints.cortar
+            text: qsTr("Cortar") + Atajos.hints.cortar
             onTriggered: raiz.editor.cutSelection()
         }
         Action {
-            text: "Pegar en el cabezal" + Atajos.hints.pegar
+            text: qsTr("Pegar en el cabezal") + Atajos.hints.pegar
             enabled: raiz.editor.canPaste
             onTriggered: raiz.editor.pasteAtPlayhead()
         }
@@ -2366,15 +2366,15 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Dividir en el cabezal" + Atajos.hints.dividir
+            text: qsTr("Dividir en el cabezal") + Atajos.hints.dividir
             onTriggered: raiz.editor.splitAtPlayhead()
         }
         Action {
-            text: "Quitar, dejando el hueco" + Atajos.hints.quitar
+            text: qsTr("Quitar, dejando el hueco") + Atajos.hints.quitar
             onTriggered: raiz.editor.removeSelection()
         }
         Action {
-            text: "Eliminar con rizo" + Atajos.hints.quitarConRizo
+            text: qsTr("Eliminar con rizo") + Atajos.hints.quitarConRizo
             onTriggered: raiz.editor.rippleDeleteSelection()
         }
     }
@@ -2387,7 +2387,7 @@ Rectangle {
             popup()
         }
         Action {
-            text: "Quitar el sonido de la transición"
+            text: qsTr("Quitar el sonido de la transición")
             enabled: menuTransicion.transicionMenu !== null && menuTransicion.transicionMenu.sound
             onTriggered: raiz.editor.setTransitionSound(menuTransicion.transicionMenu.id, 0)
         }
@@ -2395,7 +2395,7 @@ Rectangle {
             contentItem: Rectangle { implicitHeight: 1; color: Theme.borde }
         }
         Action {
-            text: "Quitar la transición"
+            text: qsTr("Quitar la transición")
             onTriggered: raiz.editor.removeTransition(menuTransicion.transicionMenu.id)
         }
     }
@@ -2427,7 +2427,7 @@ Rectangle {
                     return
                 raiz.editor.activateTab(tab.pestana.index)
                 const id = tab.pestana.sequence
-                dialogoNombre.pedir("Renombrar secuencia", tab.pestana.name, "Renombrar",
+                dialogoNombre.pedir(qsTr("Renombrar secuencia"), tab.pestana.name, qsTr("Renombrar"),
                                     (nombre) => raiz.editor.renameSequence(id, nombre))
             }
         }
@@ -2564,8 +2564,8 @@ Rectangle {
                                             : (cabecera.pista.muted ? "silencio" : "sonido")
                 aviso: cabecera.pista.video ? cabecera.pista.hidden : cabecera.pista.muted
                 ayuda: cabecera.pista.video
-                       ? (cabecera.pista.hidden ? "Mostrar la pista" : "Ocultar la pista (no se ve ni se exporta)")
-                       : (cabecera.pista.muted ? "Activar el sonido de la pista" : "Silenciar la pista (no suena ni se exporta)")
+                       ? (cabecera.pista.hidden ? qsTr("Mostrar la pista") : qsTr("Ocultar la pista (no se ve ni se exporta)"))
+                       : (cabecera.pista.muted ? qsTr("Activar el sonido de la pista") : qsTr("Silenciar la pista (no suena ni se exporta)"))
                 onPulsado: cabecera.pista.video
                            ? raiz.editor.setTrackHidden(cabecera.pista.index, !cabecera.pista.hidden)
                            : raiz.editor.setTrackMuted(cabecera.pista.index, !cabecera.pista.muted)
@@ -2573,8 +2573,8 @@ Rectangle {
             BotonPista {
                 icono: cabecera.pista.locked ? "candado" : "candadoAbierto"
                 aviso: cabecera.pista.locked
-                ayuda: cabecera.pista.locked ? "Desbloquear la pista"
-                                             : "Bloquear la pista (sus clips no se pueden editar)"
+                ayuda: cabecera.pista.locked ? qsTr("Desbloquear la pista")
+                                             : qsTr("Bloquear la pista (sus clips no se pueden editar)")
                 onPulsado: raiz.editor.setTrackLocked(cabecera.pista.index, !cabecera.pista.locked)
             }
         }
@@ -2617,15 +2617,15 @@ Rectangle {
             BotonPista {
                 icono: cabeceraSub.pista.hidden ? "ojoCerrado" : "ojo"
                 aviso: cabeceraSub.pista.hidden
-                ayuda: cabeceraSub.pista.hidden ? "Mostrar los subtítulos"
-                                                : "Ocultar los subtítulos (no se ven ni se exportan)"
+                ayuda: cabeceraSub.pista.hidden ? qsTr("Mostrar los subtítulos")
+                                                : qsTr("Ocultar los subtítulos (no se ven ni se exportan)")
                 onPulsado: raiz.editor.setCaptionTrackHidden(cabeceraSub.pista.index, !cabeceraSub.pista.hidden)
             }
             BotonPista {
                 icono: cabeceraSub.pista.locked ? "candado" : "candadoAbierto"
                 aviso: cabeceraSub.pista.locked
-                ayuda: cabeceraSub.pista.locked ? "Desbloquear la pista"
-                                                : "Bloquear la pista (sus subtítulos no se pueden editar)"
+                ayuda: cabeceraSub.pista.locked ? qsTr("Desbloquear la pista")
+                                                : qsTr("Bloquear la pista (sus subtítulos no se pueden editar)")
                 onPulsado: raiz.editor.setCaptionTrackLocked(cabeceraSub.pista.index, !cabeceraSub.pista.locked)
             }
         }

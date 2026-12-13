@@ -67,7 +67,7 @@ void Editor::setPropertyAnimated(qint64 clipId, const QString& property, bool an
     const auto id = static_cast<ObjectId>(clipId);
     const std::int64_t frame = m_currentFrame;
     m_previewClip = 0;
-    edit(animated ? QStringLiteral("Animar") : QStringLiteral("Dejar de animar"),
+    edit(animated ? tr("Animar") : tr("Dejar de animar"),
          [id, p, animated, frame](Project& project) {
              return sharkcut::setPropertyAnimated(project, id, *p, animated, frame);
          });
@@ -88,11 +88,11 @@ void Editor::toggleKeyframe(qint64 clipId, const QString& property) {
     const double value = sharkcut::transformField(sharkcut::transformAt(*clip, frame), *p);
     m_previewClip = 0;
     if (exists) {
-        edit(QStringLiteral("Quitar keyframe"), [id, p, frame](Project& project) {
+        edit(tr("Quitar keyframe"), [id, p, frame](Project& project) {
             return sharkcut::removeKeyframe(project, id, *p, frame);
         });
     } else {
-        edit(QStringLiteral("Añadir keyframe"), [id, p, frame, value](Project& project) {
+        edit(tr("Añadir keyframe"), [id, p, frame, value](Project& project) {
             return sharkcut::setKeyframe(project, id, *p, frame, value);
         });
     }
@@ -130,14 +130,14 @@ void Editor::setKeyframeEasing(qint64 clipId, int index) {
     const auto id = static_cast<ObjectId>(clipId);
     const sharkcut::Easing easing = sharkcut::kKeyframeEasings[static_cast<std::size_t>(index)];
     const std::int64_t frame = m_currentFrame;
-    edit(QStringLiteral("Curva del keyframe"), [id, frame, easing](Project& project) {
+    edit(tr("Curva del keyframe"), [id, frame, easing](Project& project) {
         return sharkcut::setKeyframeEasing(project, id, frame, easing);
     });
 }
 
 void Editor::moveKeyframes(qint64 clipId, qint64 from, qint64 to) {
     const auto id = static_cast<ObjectId>(clipId);
-    edit(QStringLiteral("Mover keyframe"), [id, from, to](Project& project) {
+    edit(tr("Mover keyframe"), [id, from, to](Project& project) {
         return sharkcut::moveKeyframes(project, id, from, to);
     });
 }

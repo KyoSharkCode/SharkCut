@@ -96,7 +96,7 @@ Popup {
         spacing: 12
 
         Text {
-            text: "Atajos de teclado"
+            text: qsTr("Atajos de teclado")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
@@ -104,9 +104,9 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Pulsa + junto a una acción y luego la tecla o combinación que quieras (Esc "
+            text: qsTr("Pulsa + junto a una acción y luego la tecla o combinación que quieras (Esc "
                   + "cancela). × quita una tecla y ↺ vuelve a las de fábrica. Valen para todos "
-                  + "los proyectos; dentro de un campo de texto, las teclas sueltas escriben."
+                  + "los proyectos; dentro de un campo de texto, las teclas sueltas escriben.")
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -124,7 +124,7 @@ Popup {
                 anchors.leftMargin: 10
                 anchors.rightMargin: 10
                 color: Theme.texto
-                placeholderText: "Buscar una acción o una tecla"
+                placeholderText: qsTr("Buscar una acción o una tecla")
                 placeholderTextColor: Theme.textoDesactivado
                 font.pixelSize: Theme.tamTexto
                 background: null
@@ -151,18 +151,18 @@ Popup {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     text: dialogo.choque
-                          ? "«" + dialogo.choque.text + "» ya la usa «" + dialogo.choque.users.join("», «")
-                            + "». ¿Pasarla a esta acción?"
+                          ? "«" + dialogo.choque.text + qsTr("» ya la usa «") + dialogo.choque.users.join("», «")
+                            + qsTr("». ¿Pasarla a esta acción?")
                           : ""
                     color: Theme.texto
                     font.pixelSize: Theme.tamTextoPequeno
                 }
                 Boton {
-                    texto: "Cancelar"
+                    texto: qsTr("Cancelar")
                     onPulsado: dialogo.choque = null
                 }
                 Boton {
-                    texto: "Usarla aquí"
+                    texto: qsTr("Usarla aquí")
                     acentuado: true
                     onPulsado: {
                         const c = dialogo.choque
@@ -258,7 +258,7 @@ Popup {
                                     }
                                     Ayuda {
                                         visible: zonaQuitar.containsMouse
-                                        text: "Quitar esta tecla"
+                                        text: qsTr("Quitar esta tecla")
                                     }
                                 }
                             }
@@ -266,14 +266,14 @@ Popup {
                     }
                     Text {
                         visible: fila.grabandoAqui
-                        text: "Pulsa la tecla…"
+                        text: qsTr("Pulsa la tecla…")
                         color: Theme.acento
                         font.pixelSize: Theme.tamTextoPequeno
                         font.bold: true
                     }
                     Text {
                         visible: !fila.grabandoAqui && fila.modelData.keys.length === 0
-                        text: "Sin atajo"
+                        text: qsTr("Sin atajo")
                         color: Theme.textoDesactivado
                         font.pixelSize: Theme.tamTextoPequeno
                     }
@@ -282,7 +282,7 @@ Popup {
                         implicitWidth: 28
                         implicitHeight: 26
                         activo: fila.grabandoAqui
-                        ayuda: fila.grabandoAqui ? "Pulsa la tecla (Esc: cancelar)" : "Añadir una tecla"
+                        ayuda: fila.grabandoAqui ? qsTr("Pulsa la tecla (Esc: cancelar)") : qsTr("Añadir una tecla")
                         onPulsado: fila.grabandoAqui ? dialogo.grabando = "" : dialogo.empezar(fila.modelData.id)
                     }
                     BotonIcono {
@@ -291,7 +291,7 @@ Popup {
                         implicitHeight: 26
                         opacity: fila.modelData.isDefault ? 0 : 1
                         enabled: !fila.modelData.isDefault
-                        ayuda: "Volver a las de fábrica"
+                        ayuda: qsTr("Volver a las de fábrica")
                         onPulsado: Atajos.reset(fila.modelData.id)
                     }
                 }
@@ -302,7 +302,7 @@ Popup {
             Layout.fillWidth: true
             spacing: 8
             Boton {
-                texto: dialogo.confirmandoTodo ? "¿Seguro? Pulsa otra vez" : "Restaurar todos"
+                texto: dialogo.confirmandoTodo ? qsTr("¿Seguro? Pulsa otra vez") : qsTr("Restaurar todos")
                 enabled: Atajos.customized
                 onPulsado: {
                     if (!dialogo.confirmandoTodo) {
@@ -316,7 +316,7 @@ Popup {
             }
             Item { Layout.fillWidth: true }
             Boton {
-                texto: "Cerrar"
+                texto: qsTr("Cerrar")
                 acentuado: true
                 onPulsado: dialogo.close()
             }

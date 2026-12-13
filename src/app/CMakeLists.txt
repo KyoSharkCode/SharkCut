@@ -51,6 +51,8 @@ qt_add_qml_module(SharkCut
         appinfo.cpp
         shortcuts.h
         shortcuts.cpp
+        language.h
+        language.cpp
         videoviewer.h
         videoviewer.cpp
         compositionsource.h
@@ -82,6 +84,23 @@ qt_add_qml_module(SharkCut
         waveforms.cpp
     RESOURCES
         icons/sharkcut.png
+)
+
+# Translations: the texts are written in Spanish; each other language has its .ts file in
+# i18n/ (edited with Qt Linguist or by hand, refreshed with the update_translations
+# target) and is built into the app as :/i18n/sharkcut_<code>.qm. The family's other
+# languages (ja, de, ko, zh) are added here one by one, together with their .ts file and
+# `available` in core/languages.h.
+set(SHARKCUT_TRANSLATED_LANGUAGES en)
+set(sharkcut_ts_files)
+foreach(lang IN LISTS SHARKCUT_TRANSLATED_LANGUAGES)
+    list(APPEND sharkcut_ts_files i18n/sharkcut_${lang}.ts)
+endforeach()
+qt_add_translations(SharkCut
+    TS_FILES ${sharkcut_ts_files}
+    SOURCE_TARGETS SharkCut sharkcut_core sharkcut_media sharkcut_audio sharkcut_render sharkcut_speech
+    RESOURCE_PREFIX /i18n
+    LUPDATE_OPTIONS -source-language es -tr-function-alias translate+=trText -locations none -no-obsolete
 )
 
 # Icono y versión del ejecutable en Windows (generados por tools/icono/generar_icono.py).
@@ -129,7 +148,8 @@ install(TARGETS SharkCut
 qt_generate_deploy_qml_app_script(
     TARGET SharkCut
     OUTPUT_SCRIPT deploy_script
-    NO_TRANSLATIONS
+    # Qt's own texts (standard dialogs) in the app's languages
+    DEPLOY_TOOL_OPTIONS --translations es,en
 )
 install(SCRIPT ${deploy_script})
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/presets/sfx

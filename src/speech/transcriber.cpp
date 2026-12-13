@@ -1,5 +1,6 @@
 #include "speech/transcriber.h"
 
+#include "core/i18n.h"
 #include "core/project_file.h" // pathFromUtf8
 
 #include <whisper.h>
@@ -55,14 +56,15 @@ ContextPtr loadModel(const std::string& path) {
     Loader loader;
     loader.in.open(pathFromUtf8(path), std::ios::binary);
     if (!loader.in) {
-        throw SpeechError("No se encuentra el modelo de transcripción");
+        throw SpeechError(trText("Speech", "No se encuentra el modelo de transcripción"));
     }
     whisper_model_loader callbacks{&loader, loaderRead, loaderEof, loaderClose};
     whisper_context_params params = whisper_context_default_params();
     params.use_gpu = true; // si se compiló con CUDA o Vulkan
     ContextPtr context(whisper_init_with_params(&callbacks, params));
     if (!context) {
-        throw SpeechError("El modelo de transcripción está dañado o no es válido");
+        throw SpeechError(
+            trText("Speech", "El modelo de transcripción está dañado o no es válido"));
     }
     return context;
 }
@@ -150,7 +152,8 @@ bool isSpeechModelDownloaded(const std::string& folder, const SpeechModel& model
 std::vector<TimedWord> transcribe(const std::string& modelPath, AudioSource& source,
                                   std::int64_t samples, const TranscribeOptions& options) {
     if (!speechCpuSupported()) {
-        throw SpeechError("Este procesador no tiene AVX2, que hace falta para transcribir");
+        throw SpeechError(
+            trText("Speech", "Este procesador no tiene AVX2, que hace falta para transcribir"));
     }
     const ContextPtr context = loadModel(modelPath);
     const auto isCancelled = [&options] { return options.cancelled && options.cancelled(); };
@@ -199,7 +202,8 @@ std::vector<TimedWord> transcribe(const std::string& modelPath, AudioSource& sou
             const int result =
                 whisper_full(context.get(), params, pending.data(), static_cast<int>(length));
             if (result != 0 && !isCancelled()) {
-                throw SpeechError("La transcripción falló (código " + std::to_string(result) + ")");
+                throw SpeechError(fillArgs(trText("Speech", "La transcripción falló (código %1)"),
+                                           {std::to_string(result)}));
             }
             const std::int64_t offsetUs = consumed * 1'000'000 / kRate;
             const int segments = whisper_full_n_segments(context.get());

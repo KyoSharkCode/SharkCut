@@ -1,5 +1,8 @@
 #include "shortcuts.h"
 
+#include "language.h"
+
+#include <QCoreApplication>
 #include <QKeyCombination>
 #include <QKeySequence>
 #include <QSettings>
@@ -16,12 +19,21 @@ QString fromStd(const std::string& text) {
     return QString::fromStdString(text);
 }
 
+// Names and groups of the actions, in the language of the interface (core/shortcuts.h
+// marks them with QT_TRANSLATE_NOOP("Atajos", …)).
+QString translated(std::string_view text) {
+    return QCoreApplication::translate("Atajos", std::string(text).c_str());
+}
+
 } // namespace
 
 Shortcuts::Shortcuts(QObject* parent)
     : QObject(parent),
       m_map(sharkcut::ShortcutMap::fromJson(
-          QSettings().value(QLatin1String(kSettingsKey)).toString().toStdString())) {}
+          QSettings().value(QLatin1String(kSettingsKey)).toString().toStdString())) {
+    // Names, groups and key texts come back in the new language.
+    connect(&Language::instance(), &Language::changed, this, &Shortcuts::changed);
+}
 
 QVariantMap Shortcuts::keys() const {
     QVariantMap map;
@@ -58,8 +70,8 @@ QVariantList Shortcuts::actions() const {
                 {QStringLiteral("text"), fromStd(sharkcut::shortcutDisplayText(key))}});
         }
         list.append(QVariantMap{{QStringLiteral("id"), fromView(action.id)},
-                                {QStringLiteral("group"), fromView(action.group)},
-                                {QStringLiteral("name"), fromView(action.name)},
+                                {QStringLiteral("group"), translated(action.group)},
+                                {QStringLiteral("name"), translated(action.name)},
                                 {QStringLiteral("isDefault"), m_map.isDefault(action.id)},
                                 {QStringLiteral("keys"), keys}});
     }
@@ -107,7 +119,7 @@ QStringList Shortcuts::usersOf(const QString& key, const QString& exceptId) cons
     QStringList names;
     for (std::string_view id : m_map.usersOf(key.toStdString(), exceptId.toStdString())) {
         if (const sharkcut::ShortcutAction* action = sharkcut::shortcutAction(id)) {
-            names << fromView(action->name);
+            names << translated(action->name);
         }
     }
     return names;

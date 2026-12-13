@@ -50,13 +50,13 @@ Item {
                     ColumnLayout {
                         spacing: 0
                         Text {
-                            text: "SharkCut"
+                            text: qsTr("SharkCut")
                             color: Theme.texto
                             font.pixelSize: Theme.tamNombreApp
                             font.bold: true
                         }
                         Text {
-                            text: "Versión " + AppInfo.appVersion
+                            text: qsTr("Versión ") + AppInfo.appVersion
                             color: Theme.textoSecundario
                             font.pixelSize: Theme.tamTextoPequeno
                         }
@@ -68,7 +68,7 @@ Item {
                     Layout.topMargin: 8
                     implicitHeight: 40
                     icono: "nuevo"
-                    texto: "Nuevo proyecto"
+                    texto: qsTr("Nuevo proyecto")
                     ayuda: "Ctrl+N"
                     acentuado: true
                     onPulsado: pagina.nuevoProyecto()
@@ -77,12 +77,12 @@ Item {
                     Layout.fillWidth: true
                     implicitHeight: 40
                     icono: "abrir"
-                    texto: "Abrir proyecto…"
+                    texto: qsTr("Abrir proyecto…")
                     ayuda: "Ctrl+O"
                     onPulsado: pagina.abrirProyecto()
                 }
 
-                Etiqueta { texto: "Abiertos"; Layout.topMargin: 10 }
+                Etiqueta { texto: qsTr("Abiertos"); Layout.topMargin: 10 }
                 Repeater {
                     model: pagina.editor.projects
                     delegate: Rectangle {
@@ -113,7 +113,7 @@ Item {
                             }
                             Text {
                                 visible: abierto.modelData.modified
-                                text: "Sin guardar"
+                                text: qsTr("Sin guardar")
                                 color: Theme.acento
                                 font.pixelSize: Theme.tamTextoPequeno
                             }
@@ -133,13 +133,13 @@ Item {
                 Item { Layout.fillHeight: true }
 
                 // Diagnóstico: útil si algo va lento o no se ve.
-                Etiqueta { texto: "Sistema" }
+                Etiqueta { texto: qsTr("Sistema") }
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 2
                     columnSpacing: 12
                     rowSpacing: 4
-                    Dato { texto: "API gráfica" }
+                    Dato { texto: qsTr("API gráfica") }
                     Dato {
                         texto: pagina.apiGrafica
                         valor: true
@@ -147,37 +147,37 @@ Item {
                     }
                     Dato { texto: "Qt" }
                     Dato { texto: AppInfo.qtVersion; valor: true }
-                    Dato { texto: "Sistema" }
+                    Dato { texto: qsTr("Sistema") }
                     Dato { texto: AppInfo.operatingSystem; valor: true }
-                    Dato { texto: "Compilación" }
+                    Dato { texto: qsTr("Compilación") }
                     Dato { texto: AppInfo.buildType; valor: true }
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "info"
-                    texto: "Hardware y codificadores"
-                    ayuda: "La GPU detectada, cómo se decodifica y con qué se exporta"
+                    texto: qsTr("Hardware y codificadores")
+                    ayuda: qsTr("La GPU detectada, cómo se decodifica y con qué se exporta")
                     onPulsado: sistema.open()
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "teclado"
-                    texto: "Atajos de teclado"
-                    ayuda: "Cambia las teclas de cada acción a tu gusto"
+                    texto: qsTr("Atajos de teclado")
+                    ayuda: qsTr("Cambia las teclas de cada acción a tu gusto")
                     onPulsado: pagina.atajos()
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "carpeta"
-                    texto: "Caché de medios"
-                    ayuda: "Dónde se guardan las ondas y los proxies, cuánto ocupan y vaciarla"
+                    texto: qsTr("Caché de medios")
+                    ayuda: qsTr("Dónde se guardan las ondas y los proxies, cuánto ocupan y vaciarla")
                     onPulsado: cache.open()
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "carpeta"
-                    texto: "Abrir la carpeta de registros"
-                    ayuda: "Lo que pasó en cada sesión (y si se cerró por un fallo), para enviarlo"
+                    texto: qsTr("Abrir la carpeta de registros")
+                    ayuda: qsTr("Lo que pasó en cada sesión (y si se cerró por un fallo), para enviarlo")
                     onPulsado: pagina.editor.openLogFolder()
                 }
 
@@ -185,7 +185,7 @@ Item {
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "importar"
-                    texto: Updater.state === "buscando" ? "Buscando…" : "Buscar actualizaciones"
+                    texto: Updater.state === "buscando" ? qsTr("Buscando…") : qsTr("Buscar actualizaciones")
                     enabled: Updater.state !== "buscando" && Updater.state !== "descargando"
                     onPulsado: Updater.check(false)
                 }
@@ -199,16 +199,16 @@ Item {
                 }
                 BotonIcono {
                     Layout.fillWidth: true
-                    texto: "Buscar al abrir SharkCut"
+                    texto: qsTr("Buscar al abrir SharkCut")
                     activo: Updater.autoCheck
-                    ayuda: "Al abrir, mira si hay una versión nueva y te la ofrece"
+                    ayuda: qsTr("Al abrir, mira si hay una versión nueva y te la ofrece")
                     onPulsado: Updater.autoCheck = !Updater.autoCheck
                 }
                 BotonIcono {
                     Layout.fillWidth: true
                     icono: "info"
-                    texto: "Acerca de SharkCut"
-                    ayuda: "Versión, licencia y créditos"
+                    texto: qsTr("Acerca de SharkCut")
+                    ayuda: qsTr("Versión, licencia y créditos")
                     onPulsado: acercaDe.open()
                 }
             }
@@ -243,7 +243,7 @@ Item {
                         anchors.margins: 14
                         spacing: 8
                         Text {
-                            text: "SharkCut no se cerró bien la última vez"
+                            text: qsTr("SharkCut no se cerró bien la última vez")
                             color: Theme.aviso
                             font.pixelSize: Theme.tamTexto
                             font.bold: true
@@ -251,9 +251,9 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
-                            text: "Hay cambios sin guardar que se copiaron automáticamente. Al "
+                            text: qsTr("Hay cambios sin guardar que se copiaron automáticamente. Al "
                                   + "recuperar un proyecto se abre con esos cambios; guárdalo para "
-                                  + "conservarlos."
+                                  + "conservarlos.")
                             color: Theme.textoSecundario
                             font.pixelSize: Theme.tamTextoPequeno
                         }
@@ -269,7 +269,7 @@ Item {
                                     spacing: 1
                                     Text {
                                         Layout.fillWidth: true
-                                        text: copia.modelData.name + "  ·  copia del "
+                                        text: copia.modelData.name + qsTr("  ·  copia del ")
                                               + copia.modelData.date
                                         color: Theme.texto
                                         font.pixelSize: Theme.tamTexto
@@ -279,21 +279,21 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: copia.modelData.path.length > 0 ? copia.modelData.path
-                                              : "Proyecto que aún no se había guardado"
+                                              : qsTr("Proyecto que aún no se había guardado")
                                         color: Theme.textoSecundario
                                         font.pixelSize: Theme.tamTextoPequeno
                                         elide: Text.ElideMiddle
                                     }
                                 }
                                 BotonIcono {
-                                    texto: "Descartar"
-                                    ayuda: "Borra la copia (el archivo del proyecto no se toca)"
+                                    texto: qsTr("Descartar")
+                                    ayuda: qsTr("Borra la copia (el archivo del proyecto no se toca)")
                                     implicitHeight: 32
                                     onPulsado: pagina.editor.discardRecovery(copia.modelData.key)
                                 }
                                 BotonIcono {
                                     icono: "restablecer"
-                                    texto: "Recuperar"
+                                    texto: qsTr("Recuperar")
                                     acentuado: true
                                     implicitHeight: 32
                                     enabled: !pagina.editor.fileBusy
@@ -308,7 +308,7 @@ Item {
                 }
 
                 Text {
-                    text: "Recientes"
+                    text: qsTr("Recientes")
                     color: Theme.texto
                     font.pixelSize: Theme.tamTitulo
                     font.bold: true
@@ -369,7 +369,7 @@ Item {
                                 Text {
                                     Layout.fillWidth: true
                                     text: reciente.modelData.exists ? reciente.modelData.folder
-                                          : "No se encuentra: " + reciente.modelData.folder
+                                          : qsTr("No se encuentra: ") + reciente.modelData.folder
                                     color: reciente.modelData.exists ? Theme.textoSecundario
                                                                      : Theme.aviso
                                     font.pixelSize: Theme.tamTextoPequeno
@@ -383,7 +383,7 @@ Item {
                             }
                             BotonIcono {
                                 icono: "cerrar"
-                                ayuda: "Quitar de la lista (no borra el archivo)"
+                                ayuda: qsTr("Quitar de la lista (no borra el archivo)")
                                 implicitWidth: 28
                                 implicitHeight: 26
                                 onPulsado: pagina.editor.forgetRecentProject(reciente.modelData.path)
@@ -397,7 +397,7 @@ Item {
                     visible: recientes.count === 0
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "Aquí aparecerán los proyectos que abras o guardes."
+                    text: qsTr("Aquí aparecerán los proyectos que abras o guardes.")
                     color: Theme.textoSecundario
                     font.pixelSize: Theme.tamTexto
                 }

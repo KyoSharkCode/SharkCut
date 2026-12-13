@@ -12,6 +12,15 @@ Popup {
     // Se llama para cerrar la app e instalar (la ventana pregunta por lo que no se guardó).
     signal cerrarEInstalar()
 
+    // Release notes come in Spanish, then "---" and "## In English": show only the part in
+    // the app's language (the Spanish one when there is no English part).
+    function notasDelIdioma(notas, idioma) {
+        const partes = notas.split(/^---\s*$/m)
+        if (idioma === "en" && partes.length > 1)
+            return partes.slice(1).join("---").replace(/^\s*##\s*In English\s*$/m, "").trim()
+        return partes[0].trim()
+    }
+
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: 480
@@ -32,13 +41,13 @@ Popup {
         spacing: 12
 
         Text {
-            text: "SharkCut " + Updater.latestVersion + " está disponible"
+            text: qsTr("SharkCut ") + Updater.latestVersion + qsTr(" está disponible")
             color: Theme.texto
             font.pixelSize: Theme.tamTitulo
             font.bold: true
         }
         Text {
-            text: "Tienes la versión " + Updater.currentVersion + "."
+            text: qsTr("Tienes la versión ") + Updater.currentVersion + "."
             color: Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
         }
@@ -60,7 +69,7 @@ Popup {
                 Text {
                     id: novedades
                     width: vistaNovedades.width - 12
-                    text: Updater.notes
+                    text: dialogo.notasDelIdioma(Updater.notes, Idioma.current)
                     textFormat: Text.MarkdownText
                     wrapMode: Text.WordWrap
                     color: Theme.texto
@@ -98,8 +107,8 @@ Popup {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: dialogo.estado === "lista"
-                  ? "Descargada. Al cerrar SharkCut se instala (te pregunta antes por los "
-                    + "proyectos sin guardar) y se vuelve a abrir sola."
+                  ? qsTr("Descargada. Al cerrar SharkCut se instala (te pregunta antes por los "
+                    + "proyectos sin guardar) y se vuelve a abrir sola.")
                   : Updater.message
             color: dialogo.estado === "error" ? Theme.error : Theme.textoSecundario
             font.pixelSize: Theme.tamTextoPequeno
@@ -110,12 +119,12 @@ Popup {
             Layout.topMargin: 6
             spacing: 8
             Boton {
-                texto: "Ver en GitHub"
+                texto: qsTr("Ver en GitHub")
                 onPulsado: Updater.openReleasePage()
             }
             Item { Layout.fillWidth: true }
             Boton {
-                texto: dialogo.estado === "descargando" ? "Cancelar" : "Más tarde"
+                texto: dialogo.estado === "descargando" ? qsTr("Cancelar") : qsTr("Más tarde")
                 onPulsado: {
                     if (dialogo.estado === "descargando")
                         Updater.cancelDownload()
@@ -126,8 +135,8 @@ Popup {
             Boton {
                 visible: dialogo.estado !== "descargando"
                 acentuado: true
-                texto: dialogo.estado === "lista" ? "Cerrar e instalar"
-                       : Updater.canInstall ? "Descargar e instalar" : "Ir a la descarga"
+                texto: dialogo.estado === "lista" ? qsTr("Cerrar e instalar")
+                       : Updater.canInstall ? qsTr("Descargar e instalar") : qsTr("Ir a la descarga")
                 onPulsado: {
                     if (dialogo.estado === "lista") {
                         Updater.installOnExit()

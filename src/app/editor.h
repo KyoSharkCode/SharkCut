@@ -30,6 +30,7 @@
 #include <map>
 
 #include <array>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -100,21 +101,22 @@ class Editor : public CompositionSource {
     // Transiciones de la línea de tiempo: {id, track, cut, before, after, name, sound}
     Q_PROPERTY(QVariantList transitions READ transitions NOTIFY projectChanged)
     // Catálogos para la interfaz: transiciones, curvas y efectos de sonido ("Ninguno" el 0)
-    Q_PROPERTY(QStringList transitionNames READ transitionNames CONSTANT)
-    Q_PROPERTY(QStringList easingNames READ easingNames CONSTANT)
+    Q_PROPERTY(QStringList transitionNames READ transitionNames NOTIFY languageChanged)
+    Q_PROPERTY(QStringList easingNames READ easingNames NOTIFY languageChanged)
     // Curvas de los keyframes (índices de setKeyframeEasing)
-    Q_PROPERTY(QStringList keyframeEasingNames READ keyframeEasingNames CONSTANT)
-    Q_PROPERTY(QStringList soundNames READ soundNames CONSTANT)
+    Q_PROPERTY(QStringList keyframeEasingNames READ keyframeEasingNames NOTIFY languageChanged)
+    Q_PROPERTY(QStringList soundNames READ soundNames NOTIFY languageChanged)
     // Biblioteca de efectos de sonido (pestaña Sonidos), por grupos:
     // [{id, name, category, seconds}].
-    Q_PROPERTY(QVariantList soundLibrary READ soundLibrary CONSTANT)
+    Q_PROPERTY(QVariantList soundLibrary READ soundLibrary NOTIFY languageChanged)
     // Sonido que lleva por defecto cada transición ("" = ninguno), en el orden de transitionNames
-    Q_PROPERTY(QStringList transitionSounds READ transitionSounds CONSTANT)
+    Q_PROPERTY(QStringList transitionSounds READ transitionSounds NOTIFY languageChanged)
     // Pestaña Transiciones, por grupos: [{group, name, typeIndex, variant, sound}]. Fade
     // sale tres veces (Entrada, Salida y Corte: variant 1, 2 y 0); las demás, una (corte).
-    Q_PROPERTY(QVariantList transitionCatalog READ transitionCatalog CONSTANT)
+    Q_PROPERTY(QVariantList transitionCatalog READ transitionCatalog NOTIFY languageChanged)
     // Variantes para Propiedades: ["Corte", "Entrada", "Salida"] (índices de `variant`).
-    Q_PROPERTY(QStringList transitionVariantNames READ transitionVariantNames CONSTANT)
+    Q_PROPERTY(
+        QStringList transitionVariantNames READ transitionVariantNames NOTIFY languageChanged)
     // Cómo se colocan las transiciones al soltarlas o con su botón: "clip" (como un clip en
     // la línea de tiempo, afecta a todo lo de debajo) o "clips" (pegadas a los clips: al
     // inicio, al final o en el corte entre dos). Se recuerda (QSettings).
@@ -190,6 +192,8 @@ class Editor : public CompositionSource {
     Q_PROPERTY(bool exporting READ exporting NOTIFY exportChanged)
     Q_PROPERTY(double exportProgress READ exportProgress NOTIFY exportChanged)
     Q_PROPERTY(QString exportMessage READ exportMessage NOTIFY exportChanged)
+    // The last export ended with an error (exportMessage says why).
+    Q_PROPERTY(bool exportFailed READ exportFailed NOTIFY exportChanged)
     // Reproducción
     Q_PROPERTY(bool playing READ playing NOTIFY playingChanged)
     // Velocidad de reproducción (J/K/L): 0 en pausa, 1 normal, 2/4/8 hacia delante,
@@ -286,7 +290,8 @@ public:
     QVariantList recentProjects() const { return m_recentProjects; }
     QVariantList recoverableProjects() const { return m_recoverable; }
     double exportProgress() const { return m_exportProgress; }
-    QString exportMessage() const { return m_exportMessage; }
+    QString exportMessage() const { return m_exportMessage ? m_exportMessage() : QString(); }
+    bool exportFailed() const { return m_exportFailed; }
 
     bool playing() const { return m_playing; }
     int playbackSpeed() const { return m_playing ? m_speed : 0; }
@@ -302,7 +307,7 @@ public:
     QString durationTimecode() const;
     bool muted() const { return m_muted; }
     void setMuted(bool muted);
-    QString errorString() const { return m_errorString; }
+    QString errorString() const { return m_error ? m_error() : QString(); }
 
     sharkcut::CompositorInput composition() const override;
     QSize canvasSize() const override;
@@ -564,7 +569,7 @@ public:
     bool anchoring() const { return m_anchor != nullptr; }
     double anchorProgress() const { return m_anchorProgress; }
     // Estado o resultado del último anclaje (vacío si no hay nada que contar).
-    QString anchorMessage() const { return m_anchorMessage; }
+    QString anchorMessage() const { return m_anchorMessage ? m_anchorMessage() : QString(); }
 
     // --- Subtítulos (editor_captions.cpp) ---
     QVariantList captionTracks() const;
@@ -633,7 +638,9 @@ public:
     double transcribeProgress() const { return m_transcribeProgress; }
     QVariantList speechModels() const { return m_speechModels; }
     Q_INVOKABLE void checkSpeechModels();
-    QString transcribeMessage() const { return m_transcribeMessage; }
+    QString transcribeMessage() const {
+        return m_transcribeMessage ? m_transcribeMessage() : QString();
+    }
     // Transcribe el audio de la secuencia activa y crea con lo dicho una pista de
     // subtítulos nueva (un paso de deshacer). Las opciones son las del diálogo de
     // relayoutCaptionTrack más {language ("es", "en", "auto"), audioTrack (−1 = toda la
@@ -781,6 +788,9 @@ signals:
     void transcriptionChanged();
     void speechModelsChanged();
     void previewSoundChanged();
+    // The language of the interface changed: the catalogs (transitions, curves, sounds…)
+    // come back with their names in the new one.
+    void languageChanged();
     void captionsCreated(int count);
     void captionsExported(const QString& path);
     void keyColorDetected(bool found);
@@ -929,7 +939,13 @@ private:
     void advanceShuttle(sharkcut::FrameRate rate);
     void setPlaying(bool playing);
     void setBusy(bool busy);
-    void setError(const QString& message);
+    // A text for the interface that is built again each time it is read, so it follows the
+    // language (Language::changed). Empty function = no text.
+    using LiveText = std::function<QString()>;
+    void setError(const QString& message); // a fixed text ("" clears it)
+    void setError(LiveText message);
+    // Refreshes the texts built here after the language changes.
+    void retranslate();
     void finishImport(quint64 uid, std::vector<sharkcut::MediaItem> items, QStringList errors,
                       qint64 placeAt, int track, qint64 folder);
     // Cierra las pestañas cuya secuencia ya no existe (tras deshacer o quitarla).
@@ -1021,7 +1037,7 @@ private:
     qint64 m_shuttleFrom = 0;
     bool m_busy = false;
     bool m_muted = false;
-    QString m_errorString;
+    LiveText m_error;
     // Apartado de información (hardwareInfo).
     QString m_renderDevice;
     QString m_renderApi;
@@ -1080,7 +1096,7 @@ private:
     sharkcut::ObjectId m_anchorPickClip = 0;
     sharkcut::ObjectId m_anchorPickTarget = 0;
     double m_anchorProgress = 0.0;
-    QString m_anchorMessage;
+    LiveText m_anchorMessage;
     void finishAnchor(const std::shared_ptr<AnchorJob>& job);
 
     struct Transcription;
@@ -1095,8 +1111,8 @@ private:
     QString m_previewSound;
     quint64 m_previewRequest = 0;
     bool m_previewStarted = false;
-    QString m_transcribeMessage;
-    void setTranscribeState(double progress, const QString& message);
+    LiveText m_transcribeMessage;
+    void setTranscribeState(double progress, LiveText message);
     // Al cerrar: cancela la transcripción y espera a que pare la descarga.
     void shutdownTranscription();
     void startDownload(const std::shared_ptr<Transcription>& job);
@@ -1111,7 +1127,8 @@ private:
     QThreadPool m_recoveryPool; // un hilo: escrituras y borrados en orden
     quint64 m_exportSession = 0;
     double m_exportProgress = 0.0;
-    QString m_exportMessage;
+    LiveText m_exportMessage;
+    bool m_exportFailed = false;
 
     std::array<double, 2> m_meter{-60.0, -60.0};
     QElapsedTimer m_meterTimer;

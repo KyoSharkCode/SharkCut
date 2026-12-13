@@ -38,23 +38,23 @@ QString summary(const ClipPreset& preset) {
     const PresetParts& parts = preset.parts;
     QStringList list;
     if (parts.placement) {
-        list << QStringLiteral("Colocación");
+        list << Editor::tr("Colocación");
     }
     if (parts.opacity) {
-        list << QStringLiteral("Opacidad");
+        list << Editor::tr("Opacidad");
     }
     if (parts.crop) {
-        list << QStringLiteral("Recorte");
+        list << Editor::tr("Recorte");
     }
     if (parts.effects) {
-        list << QStringLiteral("Efectos");
+        list << Editor::tr("Efectos");
     }
     if (parts.chroma) {
-        list << QStringLiteral("Pantalla verde");
+        list << Editor::tr("Pantalla verde");
     }
     if (preset.animated()) {
-        list << (preset.anchor == PresetAnchor::End ? QStringLiteral("Animación desde el final")
-                                                    : QStringLiteral("Animación desde el inicio"));
+        list << (preset.anchor == PresetAnchor::End ? Editor::tr("Animación desde el final")
+                                                    : Editor::tr("Animación desde el inicio"));
     }
     return list.join(QStringLiteral(" · "));
 }
@@ -109,7 +109,7 @@ bool Editor::saveClipPreset(qint64 clipId, const QString& name, const QVariantMa
     parts.chroma = part("chroma");
     parts.animation = part("animation");
     if (!parts.placement && !parts.opacity && !parts.crop && !parts.effects && !parts.chroma) {
-        setError(QStringLiteral("El ajuste no lleva nada: marca al menos una parte"));
+        setError([] { return tr("El ajuste no lleva nada: marca al menos una parte"); });
         return false;
     }
     const PresetAnchor anchor =
@@ -138,14 +138,14 @@ void Editor::applyClipPreset(qint64 clipId, const QString& name) {
     const ClipPreset preset = *it;
     // A todos los seleccionados si el clip es uno de ellos.
     const std::vector<ObjectId> targets = effectTargets(static_cast<ObjectId>(clipId));
-    const bool changed = edit(QStringLiteral("Aplicar el ajuste «%1»").arg(name),
-                              [&targets, &preset](sharkcut::Project& p) {
-                                  bool any = false;
-                                  for (ObjectId id : targets) {
-                                      any = sharkcut::applyPreset(p, id, preset) || any;
-                                  }
-                                  return any;
-                              });
+    const bool changed =
+        edit(tr("Aplicar el ajuste «%1»").arg(name), [&targets, &preset](sharkcut::Project& p) {
+            bool any = false;
+            for (ObjectId id : targets) {
+                any = sharkcut::applyPreset(p, id, preset) || any;
+            }
+            return any;
+        });
     if (changed) {
         emit effectApplied(QStringLiteral("ajuste:") + name);
     }
@@ -158,7 +158,7 @@ bool Editor::renameClipPreset(const QString& name, const QString& newName) {
     }
     auto list = loadClipPresets();
     if (std::any_of(list.begin(), list.end(), byName(trimmed))) {
-        setError(QStringLiteral("Ya hay un ajuste llamado «%1»").arg(trimmed));
+        setError([trimmed] { return tr("Ya hay un ajuste llamado «%1»").arg(trimmed); });
         return false;
     }
     const auto it = std::find_if(list.begin(), list.end(), byName(name));

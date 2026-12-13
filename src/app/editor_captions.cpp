@@ -100,10 +100,11 @@ CaptionStyle styleWith(CaptionStyle s, const QVariantMap& values) {
 }
 
 // Ajustes de fábrica: neutros (sin marca), para empezar.
+// Names in Spanish (as saved in older settings); the interface shows builtinName().
 std::vector<std::pair<QString, CaptionStyle>> builtinPresets() {
     std::vector<std::pair<QString, CaptionStyle>> list;
     CaptionStyle classic; // los valores por defecto
-    list.emplace_back(QStringLiteral("Clásico"), classic);
+    list.emplace_back(QStringLiteral(QT_TRANSLATE_NOOP("Editor", "Clásico")), classic);
 
     CaptionStyle shorts;
     shorts.size = 84;
@@ -112,7 +113,7 @@ std::vector<std::pair<QString, CaptionStyle>> builtinPresets() {
     shorts.outline = 9;
     shorts.y = 0.62;
     shorts.maxWidth = 0.8;
-    list.emplace_back(QStringLiteral("Shorts amarillo"), shorts);
+    list.emplace_back(QStringLiteral(QT_TRANSLATE_NOOP("Editor", "Shorts amarillo")), shorts);
 
     CaptionStyle big;
     big.size = 96;
@@ -121,7 +122,7 @@ std::vector<std::pair<QString, CaptionStyle>> builtinPresets() {
     big.shadow = 0.5;
     big.y = 0.5;
     big.maxWidth = 0.8;
-    list.emplace_back(QStringLiteral("Grande centrado"), big);
+    list.emplace_back(QStringLiteral(QT_TRANSLATE_NOOP("Editor", "Grande centrado")), big);
 
     CaptionStyle box;
     box.size = 54;
@@ -129,14 +130,26 @@ std::vector<std::pair<QString, CaptionStyle>> builtinPresets() {
     box.outline = 0;
     box.box = 0.65;
     box.y = 0.86;
-    list.emplace_back(QStringLiteral("Caja negra"), box);
+    list.emplace_back(QStringLiteral(QT_TRANSLATE_NOOP("Editor", "Caja negra")), box);
 
     CaptionStyle thin;
     thin.size = 60;
     thin.outline = 3;
     thin.shadow = 0.7;
-    list.emplace_back(QStringLiteral("Contorno fino con sombra"), thin);
+    list.emplace_back(QStringLiteral(QT_TRANSLATE_NOOP("Editor", "Contorno fino con sombra")),
+                      thin);
     return list;
+}
+
+// Name of a factory preset in the language of the interface.
+QString builtinName(const QString& name) {
+    return QCoreApplication::translate("Editor", name.toUtf8().constData());
+}
+
+// Is `name` that factory preset (in the language of the interface or in Spanish)?
+bool isBuiltin(const QString& builtin, const QString& name) {
+    return name.compare(builtin, Qt::CaseInsensitive) == 0 ||
+           name.compare(builtinName(builtin), Qt::CaseInsensitive) == 0;
 }
 
 constexpr auto kPresetsKey = "subtitulos/ajustes";
@@ -235,7 +248,7 @@ QVariantMap Editor::selectedCaption() const {
 QVariantList Editor::captionPresets() const {
     QVariantList list;
     for (const auto& [name, style] : builtinPresets()) {
-        list.append(QVariantMap{{QStringLiteral("name"), name},
+        list.append(QVariantMap{{QStringLiteral("name"), builtinName(name)},
                                 {QStringLiteral("builtin"), true},
                                 {QStringLiteral("style"), styleToMap(style)}});
     }
@@ -251,7 +264,7 @@ QVariantList Editor::captionPresets() const {
 
 int Editor::addCaptionTrack() {
     int created = -1;
-    edit(QStringLiteral("Añadir pista de subtítulos"), [&created](Project& p) {
+    edit(tr("Añadir pista de subtítulos"), [&created](Project& p) {
         created = static_cast<int>(sharkcut::addCaptionTrack(p));
         return true;
     });
@@ -259,21 +272,20 @@ int Editor::addCaptionTrack() {
 }
 
 void Editor::removeCaptionTrack(int track) {
-    edit(QStringLiteral("Quitar pista de subtítulos"), [track](Project& p) {
+    edit(tr("Quitar pista de subtítulos"), [track](Project& p) {
         return track >= 0 && sharkcut::removeCaptionTrack(p, static_cast<std::size_t>(track));
     });
 }
 
 void Editor::setCaptionTrackHidden(int track, bool hidden) {
-    edit(hidden ? QStringLiteral("Ocultar subtítulos") : QStringLiteral("Mostrar subtítulos"),
-         [track, hidden](Project& p) {
-             return track >= 0 &&
-                    sharkcut::setCaptionTrackHidden(p, static_cast<std::size_t>(track), hidden);
-         });
+    edit(hidden ? tr("Ocultar subtítulos") : tr("Mostrar subtítulos"), [track, hidden](Project& p) {
+        return track >= 0 &&
+               sharkcut::setCaptionTrackHidden(p, static_cast<std::size_t>(track), hidden);
+    });
 }
 
 void Editor::setCaptionTrackLocked(int track, bool locked) {
-    edit(locked ? QStringLiteral("Bloquear subtítulos") : QStringLiteral("Desbloquear subtítulos"),
+    edit(locked ? tr("Bloquear subtítulos") : tr("Desbloquear subtítulos"),
          [track, locked](Project& p) {
              return track >= 0 &&
                     sharkcut::setCaptionTrackLocked(p, static_cast<std::size_t>(track), locked);
@@ -287,14 +299,14 @@ void Editor::addCaptionAtPlayhead(int track) {
     const std::int64_t length =
         std::max<std::int64_t>(1, project().settings.frameRate.nominal() * 3);
     ObjectId created = 0;
-    const bool done = edit(QStringLiteral("Añadir subtítulo"), [&](Project& p) {
+    const bool done = edit(tr("Añadir subtítulo"), [&](Project& p) {
         std::size_t t = 0;
         if (p.captionTracks.empty()) {
             t = sharkcut::addCaptionTrack(p);
         } else if (track >= 0 && static_cast<std::size_t>(track) < p.captionTracks.size()) {
             t = static_cast<std::size_t>(track);
         }
-        created = sharkcut::addCaption(p, t, frame, length, "Texto");
+        created = sharkcut::addCaption(p, t, frame, length, tr("Texto").toStdString());
         return created != 0;
     });
     if (done) {
@@ -303,7 +315,8 @@ void Editor::addCaptionAtPlayhead(int track) {
         m_selectedCaptions = {created};
         emit selectionChanged();
     } else {
-        setError(QStringLiteral("Ya hay un subtítulo en el cabezal (o la pista está bloqueada)"));
+        setError(
+            [] { return tr("Ya hay un subtítulo en el cabezal (o la pista está bloqueada)"); });
     }
 }
 
@@ -393,7 +406,7 @@ void Editor::moveCaptions(qint64 id, qint64 delta) {
         return;
     }
     std::vector<ObjectId> group = movingGroup(m_selectedCaptions, static_cast<ObjectId>(id));
-    edit(QStringLiteral("Mover subtítulos"), [&group, delta](Project& p) {
+    edit(tr("Mover subtítulos"), [&group, delta](Project& p) {
         // Primero los que van por delante, para que ninguno choque con otro del grupo.
         std::sort(group.begin(), group.end(), [&p, delta](ObjectId a, ObjectId b) {
             const Caption* ca = p.caption(a);
@@ -436,26 +449,26 @@ QVariantMap Editor::captionRoom(qint64 id) const {
 }
 
 void Editor::trimCaption(qint64 id, qint64 start, qint64 end) {
-    edit(QStringLiteral("Recortar subtítulo"), [id, start, end](Project& p) {
+    edit(tr("Recortar subtítulo"), [id, start, end](Project& p) {
         return sharkcut::trimCaption(p, static_cast<ObjectId>(id), start, end);
     });
 }
 
 void Editor::trimCaptionEdge(qint64 id, bool end, qint64 frame) {
-    edit(QStringLiteral("Recortar subtítulo"), [id, end, frame](Project& p) {
+    edit(tr("Recortar subtítulo"), [id, end, frame](Project& p) {
         return sharkcut::trimCaptionEdge(p, static_cast<ObjectId>(id), end, frame);
     });
 }
 
 void Editor::splitCaption(qint64 id, qint64 frame) {
-    edit(QStringLiteral("Dividir subtítulo"), [id, frame](Project& p) {
+    edit(tr("Dividir subtítulo"), [id, frame](Project& p) {
         return sharkcut::splitCaptionsAt(p, frame, {static_cast<ObjectId>(id)});
     });
 }
 
 void Editor::setCaptionText(qint64 id, const QString& text) {
     const std::string utf8 = text.toStdString();
-    edit(QStringLiteral("Texto del subtítulo"), [id, &utf8](Project& p) {
+    edit(tr("Texto del subtítulo"), [id, &utf8](Project& p) {
         return sharkcut::setCaptionText(p, static_cast<ObjectId>(id), utf8);
     });
 }
@@ -514,7 +527,7 @@ void Editor::setCaptionStyle(const QVariantMap& values, bool wholeTrack, const Q
     const std::vector<ObjectId> captions = m_selectedCaptions;
     const std::vector<std::size_t> tracks = selectedCaptionTracks();
     const bool changed =
-        edit(label.isEmpty() ? QStringLiteral("Estilo de subtítulos") : label, [&](Project& p) {
+        edit(label.isEmpty() ? tr("Estilo de subtítulos") : label, [&](Project& p) {
             if (!wholeTrack) {
                 return sharkcut::setCaptionStyle(p, captions, *style);
             }
@@ -536,10 +549,10 @@ void Editor::applyCaptionPreset(const QString& name, bool wholeTrack) {
         if (preset.value(QStringLiteral("name")).toString() == name) {
             m_captionPreview.reset();
             // El ajuste entero sustituye al estilo (no se mezcla con el anterior).
-            const CaptionStyle style = styleWith({}, preset.value(QStringLiteral("style")).toMap());
+            const CaptionStyle style = presetStyle(name);
             const std::vector<ObjectId> captions = m_selectedCaptions;
             const std::vector<std::size_t> tracks = selectedCaptionTracks();
-            edit(QStringLiteral("Ajuste «%1»").arg(name), [&](Project& p) {
+            edit(tr("Ajuste «%1»").arg(name), [&](Project& p) {
                 if (!wholeTrack) {
                     return sharkcut::setCaptionStyle(p, captions, style);
                 }
@@ -557,7 +570,7 @@ void Editor::applyCaptionPreset(const QString& name, bool wholeTrack) {
 void Editor::resetCaptionStyle() {
     m_captionPreview.reset();
     const std::vector<ObjectId> captions = m_selectedCaptions;
-    edit(QStringLiteral("Estilo de la pista"),
+    edit(tr("Estilo de la pista"),
          [&captions](Project& p) { return sharkcut::setCaptionStyle(p, captions, std::nullopt); });
 }
 
@@ -573,9 +586,10 @@ void Editor::saveStylePreset(const QString& name, const CaptionStyle& style) {
         return;
     }
     for (const auto& [builtin, ignored] : builtinPresets()) {
-        if (builtin.compare(trimmed, Qt::CaseInsensitive) == 0) {
-            setError(
-                QStringLiteral("«%1» es un ajuste de fábrica: elige otro nombre").arg(trimmed));
+        if (isBuiltin(builtin, trimmed)) {
+            setError([trimmed] {
+                return tr("«%1» es un ajuste de fábrica: elige otro nombre").arg(trimmed);
+            });
             return;
         }
     }
@@ -616,6 +630,12 @@ sharkcut::CaptionLayout Editor::captionLayoutFrom(const QVariantMap& values) {
 }
 
 CaptionStyle Editor::presetStyle(const QString& name) const {
+    // A factory preset also by its Spanish name (saved before the app had languages).
+    for (const auto& [builtin, style] : builtinPresets()) {
+        if (builtin == name || builtinName(builtin) == name) {
+            return styleWith({}, styleToMap(style));
+        }
+    }
     for (const QVariant& v : captionPresets()) {
         const QVariantMap preset = v.toMap();
         if (preset.value(QStringLiteral("name")).toString() == name) {
@@ -627,7 +647,7 @@ CaptionStyle Editor::presetStyle(const QString& name) const {
 
 void Editor::relayoutCaptionTrack(int track, const QVariantMap& values) {
     const sharkcut::CaptionLayout layout = captionLayoutFrom(values);
-    if (edit(QStringLiteral("Dividir subtítulos"), [track, &layout](Project& p) {
+    if (edit(tr("Dividir subtítulos"), [track, &layout](Project& p) {
             return track >= 0 &&
                    sharkcut::relayoutCaptions(p, static_cast<std::size_t>(track), layout);
         })) {
@@ -658,11 +678,12 @@ void Editor::importSrt(const QUrl& file) {
                     return;
                 }
                 if (captions.empty()) {
-                    self->setError(QStringLiteral("No se encontraron subtítulos en %1")
-                                       .arg(QFileInfo(path).fileName()));
+                    const QString file = QFileInfo(path).fileName();
+                    self->setError(
+                        [file] { return tr("No se encontraron subtítulos en %1").arg(file); });
                     return;
                 }
-                self->edit(QStringLiteral("Importar subtítulos"), [&captions](Project& p) {
+                self->edit(tr("Importar subtítulos"), [&captions](Project& p) {
                     const std::size_t t = sharkcut::addCaptionTrack(p);
                     sharkcut::setCaptions(p, t, std::move(captions));
                     return true;
@@ -699,7 +720,7 @@ void Editor::exportSrt(int track, const QUrl& file) {
                 if (ok) {
                     emit self->captionsExported(path);
                 } else {
-                    self->setError(QStringLiteral("No se pudo guardar %1").arg(path));
+                    self->setError([path] { return tr("No se pudo guardar %1").arg(path); });
                 }
             },
             Qt::QueuedConnection);
@@ -743,14 +764,14 @@ void Editor::addText(int track, qint64 at, const QString& preset) {
         }
     }
     sharkcut::TextClip text;
-    text.text = "Texto";
+    text.text = tr("Texto").toStdString();
     if (!preset.isEmpty()) {
         text.style = presetStyle(preset);
     } else {
         text.style.size = 96.0; // un título: más grande que un subtítulo
     }
     ObjectId created = 0;
-    const bool done = edit(QStringLiteral("Añadir texto"), [&](Project& p) {
+    const bool done = edit(tr("Añadir texto"), [&](Project& p) {
         std::size_t track = above;
         if (track >= p.tracks.size() || p.tracks[track].kind != sharkcut::TrackKind::Video) {
             track = sharkcut::addTrack(p, sharkcut::TrackKind::Video);
@@ -774,8 +795,7 @@ void Editor::setClipText(qint64 clipId, const QString& text) {
     }
     sharkcut::TextClip changed = *clip->text;
     changed.text = text.toStdString();
-    edit(QStringLiteral("Texto"),
-         [&](Project& p) { return sharkcut::setClipText(p, id, std::move(changed)); });
+    edit(tr("Texto"), [&](Project& p) { return sharkcut::setClipText(p, id, std::move(changed)); });
 }
 
 void Editor::previewTextStyle(qint64 clipId, const QVariantMap& values) {
@@ -802,9 +822,9 @@ void Editor::setTextStyle(qint64 clipId, const QVariantMap& values, const QStrin
     sharkcut::TextClip text = textOf(*clip);
     text.style = styleWith(text.style, values);
     m_textPreview.reset();
-    const bool changed =
-        edit(label.isEmpty() ? QStringLiteral("Estilo del texto") : label,
-             [&](Project& p) { return sharkcut::setClipText(p, id, std::move(text)); });
+    const bool changed = edit(label.isEmpty() ? tr("Estilo del texto") : label, [&](Project& p) {
+        return sharkcut::setClipText(p, id, std::move(text));
+    });
     if (!changed) {
         emit selectedClipChanged();
         emit compositionChanged();
@@ -820,7 +840,7 @@ void Editor::applyTextPreset(qint64 clipId, const QString& name) {
     sharkcut::TextClip text = *clip->text;
     text.style = presetStyle(name);
     m_textPreview.reset();
-    edit(QStringLiteral("Ajuste «%1»").arg(name),
+    edit(tr("Ajuste «%1»").arg(name),
          [&](Project& p) { return sharkcut::setClipText(p, id, std::move(text)); });
 }
 

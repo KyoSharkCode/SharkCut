@@ -1,6 +1,7 @@
 #include "updater.h"
 
 #include "core/version.h"
+#include "language.h"
 #include "modeldownload.h"
 
 #include <QCoreApplication>
@@ -34,7 +35,10 @@ QString& pendingInstaller() {
 
 } // namespace
 
-Updater::Updater(QObject* parent) : QObject(parent), m_network(new QNetworkAccessManager(this)) {}
+Updater::Updater(QObject* parent) : QObject(parent), m_network(new QNetworkAccessManager(this)) {
+    // The message is rebuilt in the new language.
+    connect(&Language::instance(), &Language::changed, this, &Updater::changed);
+}
 
 Updater::~Updater() {
     cancelDownload();
@@ -63,9 +67,9 @@ void Updater::setAutoCheck(bool on) {
     }
 }
 
-void Updater::setState(const QString& state, const QString& message) {
+void Updater::setState(const QString& state, Message message) {
     m_state = state;
-    m_message = message;
+    m_message = std::move(message);
     emit changed();
 }
 
@@ -74,7 +78,7 @@ void Updater::check(bool quiet) {
         (quiet && !autoCheck())) {
         return;
     }
-    setState(QStringLiteral("buscando"), QStringLiteral("Buscando actualizaciones…"));
+    setState(QStringLiteral("buscando"), [] { return tr("Buscando actualizaciones…"); });
     // SHARKCUT_UPDATE_FEED: otra dirección con el mismo JSON (para probar sin publicar).
     const QString feed = qEnvironmentVariable("SHARKCUT_UPDATE_FEED");
     QNetworkRequest request{QUrl(feed.isEmpty() ? QString::fromLatin1(kLatestRelease) : feed)};
@@ -87,22 +91,24 @@ void Updater::check(bool quiet) {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status == 404) {
             // Aún no hay ninguna versión publicada.
-            setState(QStringLiteral("aldia"), QStringLiteral("Tienes la última versión"));
+            setState(QStringLiteral("aldia"), [] { return tr("Tienes la última versión"); });
             return;
         }
         if (reply->error() != QNetworkReply::NoError) {
             qWarning("Actualizaciones: %s", qUtf8Printable(reply->errorString()));
+            const QString reason = reply->errorString();
             setState(quiet ? QString() : QStringLiteral("error"),
-                     quiet ? QString()
-                           : QStringLiteral("No se pudo comprobar (¿sin conexión?): %1")
-                                 .arg(reply->errorString()));
+                     quiet ? Message() : Message([reason] {
+                         return tr("No se pudo comprobar (¿sin conexión?): %1").arg(reason);
+                     }));
             return;
         }
         const QJsonObject release = QJsonDocument::fromJson(reply->readAll()).object();
         const QString tag = release.value(QStringLiteral("tag_name")).toString();
         if (!sharkcut::isNewerVersion(tag.toStdString(), SHARKCUT_VERSION)) {
+            const QString version = currentVersion();
             setState(QStringLiteral("aldia"),
-                     QStringLiteral("Tienes la última versión (%1)").arg(currentVersion()));
+                     [version] { return tr("Tienes la última versión (%1)").arg(version); });
             return;
         }
         m_latest = tag.startsWith(QLatin1Char('v')) ? tag.mid(1) : tag;
@@ -128,8 +134,9 @@ void Updater::check(bool quiet) {
             }
         }
         qInfo("Actualizaciones: hay una versión nueva, %s", qUtf8Printable(m_latest));
+        const QString latest = m_latest;
         setState(QStringLiteral("disponible"),
-                 QStringLiteral("SharkCut %1 está disponible").arg(m_latest));
+                 [latest] { return tr("SharkCut %1 está disponible").arg(latest); });
         emit updateFound();
     });
 }
@@ -146,33 +153,35 @@ void Updater::download() {
     }
     QDir().mkpath(QFileInfo(m_installerPath).absolutePath());
     auto* thread = new QThread;
-    auto* download =
-        new ModelDownload(QUrl(m_installerUrl), m_installerPath, m_installerSize,
-                          m_installerSha256.toLatin1(), QStringLiteral("la actualización"));
+    auto* download = new ModelDownload(QUrl(m_installerUrl), m_installerPath, m_installerSize,
+                                       m_installerSha256.toLatin1(), tr("la actualización"));
     download->moveToThread(thread);
     m_thread = thread;
     m_download = download;
     m_progress = 0.0;
+    const QString latest = m_latest;
     setState(QStringLiteral("descargando"),
-             QStringLiteral("Descargando SharkCut %1…").arg(m_latest));
+             [latest] { return tr("Descargando SharkCut %1…").arg(latest); });
     connect(thread, &QThread::started, download, &ModelDownload::start);
     connect(download, &ModelDownload::progress, this, [this](double fraction) {
         m_progress = fraction;
         emit changed();
     });
-    connect(
-        download, &ModelDownload::finished, this, [this, thread](bool ok, const QString& error) {
-            thread->quit();
-            m_thread = nullptr;
-            m_download = nullptr;
-            if (ok) {
-                setState(QStringLiteral("lista"),
-                         QStringLiteral("SharkCut %1 está listo para instalarse").arg(m_latest));
-            } else {
-                setState(error.isEmpty() ? QStringLiteral("disponible") : QStringLiteral("error"),
-                         error);
-            }
-        });
+    connect(download, &ModelDownload::finished, this,
+            [this, thread, latest](bool ok, const QString& error) {
+                thread->quit();
+                m_thread = nullptr;
+                m_download = nullptr;
+                if (ok) {
+                    setState(QStringLiteral("lista"), [latest] {
+                        return tr("SharkCut %1 está listo para instalarse").arg(latest);
+                    });
+                } else {
+                    setState(error.isEmpty() ? QStringLiteral("disponible")
+                                             : QStringLiteral("error"),
+                             error.isEmpty() ? Message() : Message([error] { return error; }));
+                }
+            });
     connect(thread, &QThread::finished, download, &QObject::deleteLater);
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();

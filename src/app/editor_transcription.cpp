@@ -72,9 +72,9 @@ void Editor::checkSpeechModels() {
     });
 }
 
-void Editor::setTranscribeState(double progress, const QString& message) {
+void Editor::setTranscribeState(double progress, LiveText message) {
     m_transcribeProgress = progress;
-    m_transcribeMessage = message;
+    m_transcribeMessage = std::move(message);
     emit transcriptionChanged();
 }
 
@@ -98,9 +98,10 @@ void Editor::createCaptions(const QVariantMap& options) {
         }
     }
     if (!job->snapshot.hasAudibleAudio()) {
-        setError(
-            QStringLiteral("No hay audio que transcribir: la secuencia no tiene clips de audio "
-                           "que suenen"));
+        setError([] {
+            return tr("No hay audio que transcribir: la secuencia no tiene clips de audio que "
+                      "suenen");
+        });
         return;
     }
     job->layout = captionLayoutFrom(options);
@@ -115,7 +116,7 @@ void Editor::createCaptions(const QVariantMap& options) {
     qInfo("Subtítulos: transcribir %lld fotogramas (idioma %s, modelo %s, audio %d)",
           static_cast<long long>(job->snapshot.length()), job->language.c_str(), job->model.file,
           chosen);
-    setTranscribeState(0.0, QStringLiteral("Comprobando el modelo de transcripción…"));
+    setTranscribeState(0.0, [] { return tr("Comprobando el modelo de transcripción…"); });
 
     // ¿Está ya el modelo? (en otro hilo: nada de disco en el de la interfaz)
     QPointer<Editor> self(this);
@@ -149,15 +150,19 @@ void Editor::startDownload(const std::shared_ptr<Transcription>& job) {
     job->downloadThread = thread;
     job->download = download;
     const QString total = megabytes(static_cast<double>(job->model.size));
-    setTranscribeState(0.0, QStringLiteral("Descargando el modelo de transcripción (solo la "
-                                           "primera vez): 0 de %1 MB…")
-                                .arg(total));
+    setTranscribeState(0.0, [total] {
+        return tr("Descargando el modelo de transcripción (solo la primera vez): %1 de %2 MB…")
+            .arg(megabytes(0.0), total);
+    });
     connect(thread, &QThread::started, download, &ModelDownload::start);
     connect(download, &ModelDownload::progress, this, [this, job, total](double fraction) {
         if (m_transcription == job) {
-            setTranscribeState(fraction, QStringLiteral("Descargando el modelo de transcripción "
-                                                        "(solo la primera vez): %1 de %2 MB…")
-                                             .arg(megabytes(fraction * job->model.size), total));
+            const QString done = megabytes(fraction * static_cast<double>(job->model.size));
+            setTranscribeState(fraction, [done, total] {
+                return tr("Descargando el modelo de transcripción (solo la primera vez): %1 de %2 "
+                          "MB…")
+                    .arg(done, total);
+            });
         }
     });
     connect(download, &ModelDownload::finished, this,
@@ -181,7 +186,7 @@ void Editor::startDownload(const std::shared_ptr<Transcription>& job) {
 
 void Editor::startTranscription(const std::shared_ptr<Transcription>& job) {
     qInfo("Subtítulos: transcribiendo con %s", qUtf8Printable(job->modelPath));
-    setTranscribeState(0.0, QStringLiteral("Transcribiendo el audio…"));
+    setTranscribeState(0.0, [] { return tr("Transcribiendo el audio…"); });
     checkSpeechModels(); // si se acaba de descargar, el diálogo ya lo dice
     QPointer<Editor> self(this);
     QThreadPool::globalInstance()->start([self, job] {
@@ -205,8 +210,9 @@ void Editor::startTranscription(const std::shared_ptr<Transcription>& job) {
                     QCoreApplication::instance(),
                     [self, job, p, percent] {
                         if (self && self->m_transcription == job) {
-                            self->setTranscribeState(
-                                p, QStringLiteral("Transcribiendo el audio… %1 %").arg(percent));
+                            self->setTranscribeState(p, [percent] {
+                                return tr("Transcribiendo el audio… %1 %").arg(percent);
+                            });
                         }
                     },
                     Qt::QueuedConnection);
@@ -239,14 +245,14 @@ void Editor::finishTranscription(const std::shared_ptr<Transcription>& job,
         return;
     }
     if (!error.isEmpty()) {
-        setError(QStringLiteral("No se pudieron crear los subtítulos: %1").arg(error));
+        setError([error] { return tr("No se pudieron crear los subtítulos: %1").arg(error); });
         return;
     }
     std::vector<sharkcut::Caption> captions =
         sharkcut::layoutCaptions(words, job->layout, job->snapshot.settings.frameRate);
     sharkcut::limitCaptionsTo(captions, sharkcut::mediaEnd(job->snapshot));
     if (captions.empty()) {
-        setError(QStringLiteral("No se encontró voz en el audio de la secuencia"));
+        setError([] { return tr("No se encontró voz en el audio de la secuencia"); });
         return;
     }
     const sharkcut::CaptionStyle style = job->style;
@@ -255,7 +261,7 @@ void Editor::finishTranscription(const std::shared_ptr<Transcription>& job,
         sharkcut::setCaptions(p, track, captions);
         return true;
     };
-    const QString label = QStringLiteral("Crear subtítulos");
+    const QString label = tr("Crear subtítulos");
     if (m_activeProject == job->project && activeSequenceId() == job->sequence) {
         edit(label, change);
     } else if (OpenProject* open = findProject(job->project)) {

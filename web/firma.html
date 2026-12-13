@@ -11,11 +11,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="texto.css">
 </head>
-<body>
+<body data-titulo-es="SharkCut · Firma del código" data-titulo-en="SharkCut · Code signing policy">
+<nav class="idioma" aria-label="Idioma / Language">
+  <button type="button" data-idioma="es" aria-pressed="true">ES</button>
+  <button type="button" data-idioma="en" aria-pressed="false">EN</button>
+</nav>
 <main>
-  <a class="volver" href="./"><img src="icono.png" alt=""> SharkCut</a>
+  <a class="volver enlace-idioma" href="./"><img src="icono.png" alt=""> SharkCut</a>
+
+  <div class="es">
   <h1>Política de firma del código</h1>
-  <p class="fecha">Última actualización: 23 de octubre de 2026</p>
+  <p class="fecha">Última actualización: 13 de diciembre de 2026</p>
 
   <div class="tarjeta">
     <h2>Estado</h2>
@@ -56,30 +62,73 @@
 
     <h2>Privacidad</h2>
     <p>SharkCut no envía información a otros sistemas salvo en lo que explica su
-      <a href="privacidad.html">política de privacidad</a>: buscar actualizaciones en GitHub al abrirse
+      <a class="enlace-idioma" href="privacidad.html">política de privacidad</a>: buscar actualizaciones en GitHub al abrirse
       (se puede desactivar) y descargar el modelo de subtítulos cuando el usuario los crea.</p>
 
     <h2>Avisos</h2>
     <p>Si crees que un archivo firmado con el certificado de SharkCut no viene de este proyecto o se ha
       usado mal, avisa en <a href="https://github.com/KyoSharkCode/SharkCut/issues">GitHub</a>.</p>
 
-    <h2 lang="en">In English</h2>
-    <div lang="en">
-      <p><b>Status:</b> pending. SharkCut is applying for free code signing provided by SignPath.io,
-        with a certificate by SignPath Foundation. Until it is approved, releases are not signed.</p>
-      <p><b>What is signed:</b> <code>SharkCut.exe</code> and the installer of each release, built only
-        by GitHub Actions from the public repository, on a <code>vX.Y.Z</code> tag. Third-party libraries
-        (Qt, FFmpeg) are shipped as published by their authors and are not signed with this certificate.</p>
-      <p><b>Team roles:</b> committer and reviewer: KyoSumiVT (@KyoSharkCode); approver: KyoSumiVT.
-        Every signing request is approved manually. Team accounts must use multi-factor authentication.</p>
-      <p><b>Privacy:</b> this program does not transfer information to other networked systems except as
-        described in the <a href="privacidad.html">privacy policy</a>: an update check against GitHub on
-        startup (can be turned off) and downloading the speech recognition model when the user creates
-        subtitles.</p>
-    </div>
+  </div>
   </div>
 
-  <footer>© 2026 KyoSumiVT · <a href="./">Descargar SharkCut</a> · <a href="privacidad.html">Privacidad</a></footer>
+  <div class="en">
+  <h1>Code signing policy</h1>
+  <p class="fecha">Last updated: December 13, 2026</p>
+
+  <div class="tarjeta">
+    <h2>Status</h2>
+    <!-- When SignPath Foundation approves the project, replace this paragraph with:
+         "Free code signing provided by SignPath.io, certificate by SignPath Foundation." -->
+    <p class="resumen"><b>Pending.</b> SharkCut is applying for free code signing provided by
+      <a href="https://signpath.io">SignPath.io</a>, with a certificate by
+      <a href="https://signpath.org">SignPath Foundation</a>. Until it is approved, releases are not
+      signed and Windows may show a warning when you install them.</p>
+
+    <h2>What is signed</h2>
+    <ul>
+      <li>The SharkCut executable (<code>SharkCut.exe</code>) and the installer
+        (<code>SharkCut-X.Y.Z-Setup.exe</code>) of each release published on
+        <a href="https://github.com/KyoSharkCode/SharkCut/releases">GitHub Releases</a>.</li>
+      <li>Only what is built from this project's source code is signed. Third-party libraries shipped
+        with SharkCut (Qt, FFmpeg…) are distributed as published by their authors, without signing them
+        with the SharkCut certificate.</li>
+    </ul>
+
+    <h2>How it is built</h2>
+    <ul>
+      <li>Everything that is signed is built by GitHub Actions from the public source code of the
+        <a href="https://github.com/KyoSharkCode/SharkCut">KyoSharkCode/SharkCut</a> repository, with the
+        <code>.github/workflows/build.yml</code> workflow. Nothing built on a personal computer is ever
+        signed.</li>
+      <li>Signing only happens when a release is published: a <code>vX.Y.Z</code> tag on the main
+        branch, which must match the project version.</li>
+      <li>Every signing request is approved manually by an approver before the release is published.</li>
+    </ul>
+
+    <h2>Team roles</h2>
+    <ul>
+      <li><b>Committer and reviewer:</b> KyoSumiVT (<a href="https://github.com/KyoSharkCode">@KyoSharkCode</a>).
+        All changes reach the main branch through pull requests that she reviews.</li>
+      <li><b>Approver:</b> KyoSumiVT.</li>
+    </ul>
+    <p>Team accounts on GitHub and SignPath must use multi-factor authentication.</p>
+
+    <h2>Privacy</h2>
+    <p>This program will not transfer any information to other networked systems unless specifically
+      requested by the user or the person installing or operating it, except as described in its
+      <a class="enlace-idioma" href="privacidad.html">privacy policy</a>: an update check against GitHub
+      on startup (can be turned off) and downloading the subtitle model when the user creates
+      subtitles.</p>
+
+    <h2>Reports</h2>
+    <p>If you think a file signed with the SharkCut certificate does not come from this project or has
+      been misused, report it on <a href="https://github.com/KyoSharkCode/SharkCut/issues">GitHub</a>.</p>
+  </div>
+  </div>
+
+  <footer>© 2026 KyoSumiVT · <a class="enlace-idioma" href="./"><span class="es">Descargar SharkCut</span><span class="en">Download SharkCut</span></a> · <a class="enlace-idioma" href="privacidad.html"><span class="es">Privacidad</span><span class="en">Privacy</span></a></footer>
 </main>
+<script src="idioma.js"></script>
 </body>
 </html>

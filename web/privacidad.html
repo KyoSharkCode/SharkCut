@@ -11,12 +11,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="texto.css">
 </head>
-<body>
+<body data-titulo-es="SharkCut · Privacidad" data-titulo-en="SharkCut · Privacy">
 <!-- El mismo texto que PRIVACIDAD.md en el repositorio: cambiar los dos a la vez. -->
+<nav class="idioma" aria-label="Idioma / Language">
+  <button type="button" data-idioma="es" aria-pressed="true">ES</button>
+  <button type="button" data-idioma="en" aria-pressed="false">EN</button>
+</nav>
 <main>
-  <a class="volver" href="./"><img src="icono.png" alt=""> SharkCut</a>
+  <a class="volver enlace-idioma" href="./"><img src="icono.png" alt=""> SharkCut</a>
+
+  <div class="es">
   <h1>Política de privacidad</h1>
-  <p class="fecha">Última actualización: 23 de octubre de 2026</p>
+  <p class="fecha">Última actualización: 13 de diciembre de 2026</p>
 
   <div class="tarjeta">
     <h2>En resumen</h2>
@@ -58,24 +64,94 @@
         para investigar errores y <b>nunca se envían solos</b>: solo los recibe alguien si tú decides
         mandarlos (por ejemplo, adjuntándolos a un <i>issue</i> de GitHub). Pueden incluir las rutas
         de los archivos que abriste.</li>
-      <li><b>Copias de recuperación</b> de los proyectos sin guardar, los ajustes de la app y la lista
-        de proyectos recientes.</li>
-      <li><b>Cachés</b> de cada proyecto (proxies, miniaturas y ondas de audio), junto al archivo del
-        proyecto.</li>
+      <li><b>Copias de recuperación</b> de los proyectos sin guardar, los ajustes de la app (como el
+        idioma y tus atajos de teclado) y la lista de proyectos recientes.</li>
+      <li><b>La caché de medios</b> (proxies y ondas de audio), común a todos tus proyectos. Por
+        defecto va en la carpeta de caché de tu usuario; puedes verla, cambiarla de sitio o vaciarla
+        en Ajustes → Caché de medios.</li>
     </ul>
-    <p>Para borrarlo todo, desinstala SharkCut y borra su carpeta de datos y las carpetas
-      <code>.sharkp.cache</code> de tus proyectos.</p>
+    <p>Para borrarlo todo, vacía la caché de medios, desinstala SharkCut y borra su carpeta de datos
+      (<code>%APPDATA%\KyoSumiVT\SharkCut</code>).</p>
 
     <h2>Esta página</h2>
     <p>La página de descarga está alojada en GitHub Pages, consulta la última versión a GitHub y carga
-      sus tipografías de Google Fonts. No usa cookies ni estadísticas propias.</p>
+      sus tipografías de Google Fonts. No usa cookies ni estadísticas propias, y no guarda el idioma
+      que eliges.</p>
 
     <h2>Cambios y contacto</h2>
     <p>Si esta política cambia, se actualizará aquí, con su fecha. Para cualquier duda, abre un
       <i>issue</i> en <a href="https://github.com/KyoSharkCode/SharkCut/issues">GitHub</a>.</p>
   </div>
+  </div>
 
-  <footer>© 2026 KyoSumiVT · <a href="./">Descargar SharkCut</a> · <a href="firma.html">Firma del código</a></footer>
+  <div class="en">
+  <h1>Privacy policy</h1>
+  <p class="fecha">Last updated: December 13, 2026</p>
+
+  <div class="tarjeta">
+    <h2>In short</h2>
+    <p class="resumen"><b>SharkCut does not collect any data about you.</b> It has no accounts, ads,
+      usage statistics or telemetry. Your videos, projects and logs stay on your computer.</p>
+
+    <h2>What SharkCut does not do</h2>
+    <ul>
+      <li>It does not send your videos, audio, images, projects or subtitles anywhere. Editing,
+        exporting and transcribing subtitles all happen on your computer.</li>
+      <li>It does not collect usage statistics, crash reports or identifiers of your computer.</li>
+      <li>It does not use cookies, ads or analytics services.</li>
+    </ul>
+
+    <h2>When it connects to the internet</h2>
+    <p>SharkCut only connects in these cases:</p>
+    <ol>
+      <li><b>Checking for updates.</b> When it opens, it asks GitHub (<code>api.github.com</code>)
+        which is the latest published version. You can turn this off in the Projects tab (“Check when
+        SharkCut opens”) and check by hand with “Check for updates”. If you accept an update, the
+        installer is downloaded from GitHub.</li>
+      <li><b>Downloading the subtitle model.</b> The first time you create automatic subtitles,
+        SharkCut downloads the speech recognition model from Hugging Face
+        (<code>huggingface.co</code>). Only the model is downloaded: your audio never leaves your
+        computer.</li>
+      <li><b>Opening links.</b> If you click a link (GitHub, this page, the licenses…), it opens in
+        your browser.</li>
+    </ol>
+    <p>In those connections, GitHub and Hugging Face receive what any website you visit receives:
+      your IP address and technical details of the request (when checking for updates, also the
+      version of SharkCut you use). What they do with that data is governed by their own privacy
+      policies:
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> and
+      <a href="https://huggingface.co/privacy">Hugging Face</a>.</p>
+
+    <h2>What is kept on your computer</h2>
+    <ul>
+      <li><b>Logs of each session</b> (the last 8) and, if SharkCut closes because of a crash, a crash
+        dump (<code>ultimo-cierre.dmp</code>), in the app's data folder. They help investigate errors
+        and <b>are never sent by themselves</b>: someone only gets them if you decide to send them
+        (for example, by attaching them to a GitHub <i>issue</i>). They may include the paths of the
+        files you opened.</li>
+      <li><b>Recovery copies</b> of unsaved projects, the app's settings (such as the language and your
+        keyboard shortcuts) and the list of recent projects.</li>
+      <li><b>The media cache</b> (proxies and audio waveforms), shared by all your projects. By default
+        it lives in your user's cache folder; you can see it, move it or empty it in Settings → Media
+        cache.</li>
+    </ul>
+    <p>To delete everything, empty the media cache, uninstall SharkCut and delete its data folder
+      (<code>%APPDATA%\KyoSumiVT\SharkCut</code>).</p>
+
+    <h2>This page</h2>
+    <p>The download page is hosted on GitHub Pages, asks GitHub for the latest version and loads its
+      fonts from Google Fonts. It uses no cookies or statistics of its own, and it does not store the
+      language you choose.</p>
+
+    <h2>Changes and contact</h2>
+    <p>If this policy changes, it will be updated here, with its date. For any question, open an
+      <i>issue</i> on <a href="https://github.com/KyoSharkCode/SharkCut/issues">GitHub</a>.</p>
+  </div>
+  </div>
+
+  <footer>© 2026 KyoSumiVT · <a class="enlace-idioma" href="./"><span class="es">Descargar SharkCut</span><span class="en">Download SharkCut</span></a>
+    · <a class="enlace-idioma" href="firma.html"><span class="es">Firma del código</span><span class="en">Code signing</span></a></footer>
 </main>
+<script src="idioma.js"></script>
 </body>
 </html>

@@ -683,7 +683,7 @@ Window {
                                            : "1/" + editor.previewDivisor
                                     activo: editor.previewDivisor > 1
                                     ayuda: qsTr("Resolución de la vista previa (clic para cambiarla): ")
-                                           + (editor.previewDivisor === 1 ? "completa"
+                                           + (editor.previewDivisor === 1 ? qsTr("completa")
                                               : editor.previewDivisor === 2 ? qsTr("la mitad") : qsTr("un cuarto"))
                                            + qsTr(". A menos resolución va más fluida en equipos modestos; "
                                            + "no crea archivos y la exportación sale siempre completa")

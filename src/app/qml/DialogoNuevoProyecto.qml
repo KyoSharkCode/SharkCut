@@ -19,9 +19,9 @@ Popup {
     signal crear(string nombre, int ancho, int alto, int fps, int fpsDen)
 
     readonly property var lienzos: [
-        { nombre: qsTr("Horizontal 16:9"), tam: "1920×1080", uso: qsTr("YouTube, VODs"), ancho: 1920, alto: 1080, que: "horizontal" },
-        { nombre: qsTr("Vertical 9:16"), tam: "1080×1920", uso: qsTr("Shorts, TikTok, Reels"), ancho: 1080, alto: 1920, que: "vertical" },
-        { nombre: qsTr("Cuadrado 1:1"), tam: "1080×1080", uso: "Instagram", ancho: 1080, alto: 1080, que: "cuadrado" },
+        { nombre: qsTr("Horizontal 16:9"), tam: "1920×1080", uso: qsTr("YouTube, VODs"), ancho: 1920, alto: 1080, que: qsTr("horizontal") },
+        { nombre: qsTr("Vertical 9:16"), tam: "1080×1920", uso: qsTr("Shorts, TikTok, Reels"), ancho: 1080, alto: 1920, que: qsTr("vertical") },
+        { nombre: qsTr("Cuadrado 1:1"), tam: "1080×1080", uso: "Instagram", ancho: 1080, alto: 1080, que: qsTr("cuadrado") },
         { nombre: qsTr("A medida"), tam: "", uso: qsTr("El tamaño que quieras"), ancho: 0, alto: 0, que: qsTr("a medida") }
     ]
     // "Como el primer clip" (num 0) solo al crear.

@@ -12,6 +12,15 @@ Popup {
     // Se llama para cerrar la app e instalar (la ventana pregunta por lo que no se guardó).
     signal cerrarEInstalar()
 
+    // Release notes come in Spanish, then "---" and "## In English": show only the part in
+    // the app's language (the Spanish one when there is no English part).
+    function notasDelIdioma(notas, idioma) {
+        const partes = notas.split(/^---\s*$/m)
+        if (idioma === "en" && partes.length > 1)
+            return partes.slice(1).join("---").replace(/^\s*##\s*In English\s*$/m, "").trim()
+        return partes[0].trim()
+    }
+
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: 480
@@ -60,7 +69,7 @@ Popup {
                 Text {
                     id: novedades
                     width: vistaNovedades.width - 12
-                    text: Updater.notes
+                    text: dialogo.notasDelIdioma(Updater.notes, Idioma.current)
                     textFormat: Text.MarkdownText
                     wrapMode: Text.WordWrap
                     color: Theme.texto

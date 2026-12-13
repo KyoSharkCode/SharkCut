@@ -230,8 +230,24 @@ C++/Qt; las demás son Rust + egui.
   Tooltips: qml/Ayuda.qml (el del tema, 500 ms; nada de ToolTip adjunto, que toma el estilo
   de la plataforma). Medidas y tiempos del tema: Theme.qml (tamMono y fuenteMono para los
   códigos de tiempo, radioMenu, radioLista, opacidadDesactivado, duracionAnimacion).
-  Ajustes de la app: qml/DialogoAjustes.qml (rueda dentada de la barra superior; lleva a
-  Atajos, Caché y Hardware).
+  Ajustes de la app: qml/DialogoAjustes.qml (rueda dentada de la barra superior: Idioma, y
+  lleva a Atajos, Caché y Hardware).
+  Idiomas (Qt Linguist; hoy español, el de origen, e inglés): textos de QML con qsTr, de C++
+  de src/app con tr() (los nombres de las tablas, con QCoreApplication::translate y su
+  contexto fijo: "Transiciones", "Sonidos", "Curvas", "Atajos"); el núcleo sin Qt usa
+  sharkcut::trText(contexto, texto) (src/core/i18n.h, contextos "Project", "Media",
+  "Audio", "Speech", "Export") y QT_TRANSLATE_NOOP en las tablas; plantillas con %1 y
+  fillArgs. La tabla de idiomas está en src/core/languages.h (los seis de la familia, con
+  `available` y la fuente de respaldo de Windows para japonés, coreano y chino); el
+  singleton QML `Idioma` (src/app/language.h) carga los .qm, cambia en vivo
+  (QQmlEngine::retranslate), guarda la elección en QSettings "idioma" (por defecto, el de
+  Windows; si no está, inglés) y formatea números (Idioma.number/shortNumber: nada de
+  toFixed en textos visibles). Lo que se compara o se guarda (claves, nombres de ajustes,
+  ids) no se traduce. Traducciones: src/app/i18n/sharkcut_<código>.ts; tras cambiar textos,
+  `cmake --build --preset <preset> --target update_translations` y completar el .ts (sin
+  entradas `unfinished`). Añadir un idioma: SHARKCUT_TRANSLATED_LANGUAGES en
+  src/app/CMakeLists.txt, `available` en languages.cpp, --translations del despliegue y su
+  .ts.
   AudioOutput::takePeakLevels alimenta el medidor de la mezcla.
   Rastro de la reproducción: PlaybackTrace (playbacktrace.h) apunta en el registro los
   clips que no tienen fotograma o se congelan al reproducir (con DecodeWorker::status) y
@@ -272,7 +288,8 @@ C++/Qt; las demás son Rust + egui.
   *-Setup.exe con ModelDownload (SHA-256 del `digest`) y lo ejecuta en silencio al cerrar.
   Instalador: installer/SharkCut.iss (Inno Setup, sin administrador; AppId fijo, no se
   cambia nunca; acceso directo en la carpeta «SharkApps» del menú Inicio, con
-  AppUserModelID KyoSumiVT.SharkCut, el mismo que pone main.cpp). Icono:
+  AppUserModelID KyoSumiVT.SharkCut, el mismo que pone main.cpp; en español e inglés, con
+  [CustomMessages] y {cm:…}). Icono:
   src/app/icons y web/icono.png (tools/icono/generar_icono.py: la aleta entre olas); en la
   app, qml/LogoAleta.qml (el mismo dibujo) y la aleta suelta en Trazos «aleta» (también el
   tirador del cabezal). Licencias de terceros: licenses/.
@@ -282,7 +299,11 @@ C++/Qt; las demás son Rust + egui.
   cmake/FFmpeg.cmake). Firma con SignPath preparada en build.yml, desactivada mientras no
   haya variables (docs/FIRMA.md). Página de descarga: web/ (GitHub Pages,
   .github/workflows/pages.yml), con privacidad.html (= PRIVACIDAD.md), firma.html y
-  roadmap.html (= docs/ROADMAP.md, la hoja de ruta, con textos para el público).
+  roadmap.html (= docs/ROADMAP.md, la hoja de ruta, con textos para el público). La web es
+  bilingüe: cada texto en un elemento `.es` y otro `.en`, botones ES/EN, `?lang=en` e idioma
+  del navegador por defecto, sin guardar nada (web/idioma.js en las páginas de texto).
+  Las novedades (docs/novedades) llevan el español, `---` y `## In English`: la web y el
+  aviso de actualización muestran solo la parte de su idioma.
   Textos legales: MARCA.md (nombre, logo e icono fuera de la GPL), CONTRIBUTING.md (no se
   aceptan cambios de código), PRIVACIDAD.md; © 2026 KyoSumiVT. «Acerca de»:
   qml/DialogoAcercaDe.qml (botón en Proyectos: versión, ©, GPL + marca, créditos y código;

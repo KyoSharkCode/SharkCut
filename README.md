@@ -28,7 +28,8 @@ contenido: editar VODs largos de stream y sacar de ellos clips y shorts.
   Ctrl + arrastrar su borde.
 - **Punto de anclaje.** Pega un texto o una imagen a algo que se mueve en el video y lo
   sigue solo.
-- **A tu manera.** Atajos de teclado personalizables y pistas de la altura que quieras.
+- **A tu manera.** En español o en inglés, atajos de teclado personalizables y pistas de
+  la altura que quieras.
 - **Rápido por la GPU.** Decodifica y exporta con la tarjeta gráfica (NVIDIA), en H.264 o
   H.265.
 - **Edición no destructiva.** Tus archivos originales nunca se modifican.

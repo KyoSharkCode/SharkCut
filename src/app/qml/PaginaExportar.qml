@@ -53,6 +53,15 @@ Item {
         preset = nombre
     }
 
+    // The preset's note and warning are texts: rebuild them in the new language.
+    Connections {
+        target: Idioma
+        function onChanged() {
+            if (pagina.preset !== "")
+                pagina.valoresPreset = pagina.editor.exportPreset(pagina.idSecuencia, pagina.preset)
+        }
+    }
+
     function cargar() {
         const a = editor.exportSettings
         codec = a.codec
@@ -80,7 +89,8 @@ Item {
     onVisibleChanged: if (visible) cargar()
     onIdSecuenciaChanged: if (visible && idSecuencia !== ultimaSecuencia) reiniciarSecuencia()
 
-    readonly property var tamanos: editor.exportSizes(idSecuencia)
+    // Idioma.current: the size labels follow a language change.
+    readonly property var tamanos: Idioma.current !== "" ? editor.exportSizes(idSecuencia) : []
     readonly property var tamano: {
         for (const t of tamanos) {
             if (Math.abs(t.scale - escala) < 1e-6)
@@ -609,7 +619,7 @@ Item {
                                   : qsTr("Se usa la GPU para codificar si está disponible (NVENC en una "
                                     + "tarjeta NVIDIA). Si ya existe un archivo con ese nombre, se "
                                     + "guarda como «nombre (2)».")
-                            color: pagina.editor.exportMessage.startsWith("No se") ? Theme.aviso
+                            color: pagina.editor.exportFailed ? Theme.aviso
                                                                                    : Theme.textoSecundario
                             font.pixelSize: Theme.tamTextoPequeno
                             wrapMode: Text.WordWrap

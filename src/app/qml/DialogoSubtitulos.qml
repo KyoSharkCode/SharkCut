@@ -123,7 +123,9 @@ Popup {
             etiqueta: qsTr("Estilo")
             readonly property var nombres: dialogo.editor.captionPresets.map((p) => p.name)
             model: nombres
-            indice: Math.max(0, nombres.indexOf(recuerdo.ajuste))
+            // The remembered name may be the Spanish one of a factory style.
+            indice: Math.max(0, nombres.indexOf(recuerdo.ajuste) >= 0 ? nombres.indexOf(recuerdo.ajuste)
+                                : nombres.indexOf(qsTranslate("Editor", recuerdo.ajuste)))
             onElegido: (i) => recuerdo.ajuste = nombres[i]
         }
 

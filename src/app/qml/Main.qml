@@ -791,7 +791,7 @@ Window {
                 visible: editor.exportMessage.length > 0 && !ventana.enExportar
                 Layout.maximumWidth: 520
                 text: editor.exportMessage
-                color: editor.exportMessage.startsWith("No se") ? Theme.aviso : Theme.textoSecundario
+                color: editor.exportFailed ? Theme.aviso : Theme.textoSecundario
                 font.pixelSize: Theme.tamTextoPequeno
                 elide: Text.ElideMiddle
             }

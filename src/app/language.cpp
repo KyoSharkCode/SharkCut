@@ -103,10 +103,14 @@ void Language::apply(const QString& code) {
     QCoreApplication::removeTranslator(&m_app);
     QCoreApplication::removeTranslator(&m_qt);
     // Spanish is the language the texts are written in: it only needs Qt's translation.
+    bool loaded = false;
     if (code != QLatin1String("es") &&
         m_app.load(QStringLiteral(":/i18n/sharkcut_%1.qm").arg(code))) {
         QCoreApplication::installTranslator(&m_app);
+        loaded = true;
     }
+    qInfo("Language: %s%s", qUtf8Printable(code),
+          code == QLatin1String("es") || loaded ? "" : " (translation file not found)");
     if (m_qt.load(QLocale(code), QStringLiteral("qtbase"), QStringLiteral("_"),
                   QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
         QCoreApplication::installTranslator(&m_qt);

@@ -7,8 +7,6 @@ import SharkCut
 Popup {
     id: dialogo
 
-    // Página de Ko-fi para apoyar SharkCut. Mientras esté vacía, no se muestra el botón.
-    readonly property string enlaceKofi: "https://ko-fi.com/kyosumi"
     readonly property string repositorio: "https://github.com/KyoSharkCode/SharkCut"
 
     parent: Overlay.overlay
@@ -158,13 +156,6 @@ Popup {
                 onPulsado: Qt.openUrlExternally("https://kyosharkcode.github.io/SharkCut/privacidad.html")
             }
             Item { Layout.fillWidth: true }
-            BotonIcono {
-                visible: dialogo.enlaceKofi.length > 0
-                icono: "corazon"
-                texto: "Apoya SharkCut"
-                acentuado: true
-                onPulsado: Qt.openUrlExternally(dialogo.enlaceKofi)
-            }
             Boton {
                 texto: "Cerrar"
                 onPulsado: dialogo.close()

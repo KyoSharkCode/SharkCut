@@ -12,6 +12,11 @@
 #include <QQuickWindow>
 #include <QSGRendererInterface>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <shobjidl.h>
+#endif
+
 namespace {
 
 // Un clic fuera del campo de texto que tiene el teclado (un valor de Propiedades, el
@@ -45,6 +50,9 @@ int main(int argc, char* argv[]) {
     // En Windows el motor de render usa Direct3D 11: es la API que comparte
     // texturas con NVDEC (decodificación) y NVENC (exportación).
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);
+    // Same AppUserModelID as the Start menu shortcut (installer), like every Shark app:
+    // the taskbar groups the window with its shortcut.
+    SetCurrentProcessExplicitAppUserModelID(L"KyoSumiVT.SharkCut");
 #endif
 
     QGuiApplication app(argc, argv);

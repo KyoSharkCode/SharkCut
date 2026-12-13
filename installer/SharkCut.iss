@@ -30,6 +30,8 @@ AppPublisherURL=https://kyosharkcode.github.io/SharkCut/
 AppSupportURL=https://github.com/KyoSharkCode/SharkCut/issues
 AppUpdatesURL=https://kyosharkcode.github.io/SharkCut/
 DefaultDirName={autopf}\SharkCut
+; Every Shark app goes into the "SharkApps" folder of the Start menu.
+DefaultGroupName=SharkApps
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 PrivilegesRequired=lowest
@@ -59,9 +61,14 @@ Name: "escritorio"; Description: "Crear un acceso directo en el escritorio"; Gro
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
+[InstallDelete]
+; Versions before 0.2.1 left a loose shortcut in the Start menu: it now lives in SharkApps.
+Type: files; Name: "{autoprograms}\SharkCut.lnk"
+
 [Icons]
-Name: "{autoprograms}\SharkCut"; Filename: "{app}\bin\SharkCut.exe"
-Name: "{autodesktop}\SharkCut"; Filename: "{app}\bin\SharkCut.exe"; Tasks: escritorio
+; AppUserModelID = the one the app sets (main.cpp): the taskbar groups them.
+Name: "{group}\SharkCut"; Filename: "{app}\bin\SharkCut.exe"; AppUserModelID: "KyoSumiVT.SharkCut"
+Name: "{autodesktop}\SharkCut"; Filename: "{app}\bin\SharkCut.exe"; AppUserModelID: "KyoSumiVT.SharkCut"; Tasks: escritorio
 
 [Registry]
 ; Proyectos .sharkp: se abren con SharkCut (doble clic) y llevan su icono.

@@ -160,6 +160,11 @@ void AudioOutput::reset(std::int64_t baseSample, std::uint64_t requestId) {
 
 void AudioOutput::setPlaying(bool playing) {
     d->playing.store(playing, std::memory_order_release);
+    if (!playing) {
+        // Wait for a callback already in flight: once this returns, the clock and the
+        // peak levels no longer move. Only this thread waits; the callback never does.
+        std::lock_guard lock(d->consumerMutex);
+    }
 }
 
 bool AudioOutput::playing() const {
